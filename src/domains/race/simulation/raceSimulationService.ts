@@ -18,6 +18,7 @@ import type { NpcAIManager } from "@/domains/agents/simulation/npcCycleAI";
 import type { StaffMember } from "@/domains/staff/model/staffTypes";
 import type { RunnerBonuses } from "@/domains/race/simulation/engine/runnerBuilder";
 import { MIN_GATE, GATE_SORT_FALLBACK } from "@/domains/race/model/gateConstants";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 
 /**
  * Race simulation orchestration with dependency injection
@@ -96,8 +97,9 @@ export function buildRaceField(dependencies: RaceSimulationDependencies): RaceFi
 
   // 2. Fill remaining spots with AI horses
   const tier = getTierForRaceClass(race.raceClass);
+  const jumpBias = isJumpsDiscipline(race.discipline);
   while (entriesData.length < race.fieldSize) {
-    const aiHorse = generateHorse({ tier }, rng);
+    const aiHorse = generateHorse({ tier, jumpBias }, rng);
     fillerHorses.push(aiHorse);
     const jk = generateJockey({ tier, rng });
     fillerJockeys.push(jk);
@@ -108,7 +110,7 @@ export function buildRaceField(dependencies: RaceSimulationDependencies): RaceFi
   // Empty-field guard: always return at least 1 runner so downstream
   // simulation doesn't have to handle a completely empty field.
   if (entriesData.length === 0) {
-    const aiHorse = generateHorse({ tier }, rng);
+    const aiHorse = generateHorse({ tier, jumpBias }, rng);
     fillerHorses.push(aiHorse);
     const jk = generateJockey({ tier, rng });
     fillerJockeys.push(jk);

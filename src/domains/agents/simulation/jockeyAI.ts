@@ -20,6 +20,7 @@ import { calculateRaceRating } from "@/domains/horse/simulation/stats";
 import { getCompatibility } from "@/domains/jockey/simulation/compatibility";
 import { createLearningState, getSuccessRate, type LearningState } from "./learningModule";
 import { getJockeyAge } from "@/domains/jockey/model/jockeyPerson";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 
 export interface JockeyAIState {
   personalityState: ReturnType<typeof getPersonalityAIState>;
@@ -134,6 +135,11 @@ export function calculateJockeySuitability(
       score += 8;
     }
     if (surface === "Dirt" && traits.includes("dirt_specialist")) {
+      score += 8;
+    }
+
+    // Jumps specialist on hurdle/chase entries
+    if (isJumpsDiscipline(race.discipline) && traits.includes("jumps_specialist")) {
       score += 8;
     }
 

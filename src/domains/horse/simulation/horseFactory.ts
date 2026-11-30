@@ -325,12 +325,20 @@ export function generateHorse(
     hemisphere?: Hemisphere;
     age?: number;
     gender?: HorseGender;
+    jumpBias?: boolean;
   } = {},
   rng: Rng = nondeterministicRng(),
   namingContext?: Partial<NamingContext>,
 ): Horse {
   const tier = opts.tier ?? "budget";
   const genotype = generateGenotype(rng, tier);
+
+  // Jumps-race filler bias: boost jumping loci so fields don't mass-DNF.
+  if (opts.jumpBias) {
+    genotype.stats.jumping = genotype.stats.jumping.map(
+      () => [rng.range(3, 5), rng.range(3, 5)] as Locus,
+    );
+  }
   const age = opts.age ?? Math.floor(rng.next() < 0.2 ? rng.range(2, 3) : rng.range(2, 6));
   const gender = opts.gender ?? rollGender(rng);
   const hemisphere: Hemisphere = opts.hemisphere ?? (rng.next() < 0.5 ? "Northern" : "Southern");

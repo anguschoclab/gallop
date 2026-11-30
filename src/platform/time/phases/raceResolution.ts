@@ -73,10 +73,11 @@ export const raceResolutionPhase: PipelinePhase = {
       const liveIntent = resolutionIntents.get(race.id);
       if (liveIntent && liveIntent.results.length > 0) {
         // Use the live results directly — do NOT re-simulate
-        const result = liveIntent.results.map(({ horseId, position, time }) => ({
+        const result = liveIntent.results.map(({ horseId, position, time, dnfReason }) => ({
           horseId,
           position,
           time,
+          dnfReason,
         }));
         updatedRaces[race.id] = {
           ...race,
