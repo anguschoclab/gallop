@@ -79,6 +79,30 @@ export function HorseRaceHistorySection({
                     </div>
                     <div className="text-[10px] font-mono text-foreground/30">Day {r.day}</div>
                   </div>
+                  {(r.raceFormat === "hurdle" || r.raceFormat === "chase") && (
+                    <Badge
+                      variant="outline"
+                      className="text-[9px] rounded-none border-amber-500/40 text-amber-500 uppercase"
+                    >
+                      {r.raceFormat}
+                    </Badge>
+                  )}
+                  {r.dnfReason && (
+                    <Badge
+                      variant="outline"
+                      className="text-[9px] rounded-none border-red-600/60 text-red-500 uppercase"
+                    >
+                      {r.dnfReason === "brought_down"
+                        ? "BD"
+                        : r.dnfReason === "pulled_up"
+                          ? "PU"
+                          : r.dnfReason === "unseated"
+                            ? "UR"
+                            : r.dnfReason === "refused"
+                              ? "R"
+                              : "F"}
+                    </Badge>
+                  )}
                   {r.grade && (
                     <Badge
                       variant="outline"
