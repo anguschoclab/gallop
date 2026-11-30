@@ -3,8 +3,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   GRADE_OPTIONS,
   DISTANCE_OPTIONS,
+  DISCIPLINE_OPTIONS,
   type GradeFilter,
   type DistanceFilter,
+  type DisciplineFilter,
 } from "@/domains/race/application/hooks/useRaceBrowserFilters";
 
 interface Props {
@@ -16,6 +18,8 @@ interface Props {
   setTrackFilter: (v: string) => void;
   distanceFilter: DistanceFilter;
   setDistanceFilter: (v: DistanceFilter) => void;
+  disciplineFilter: DisciplineFilter;
+  setDisciplineFilter: (v: DisciplineFilter) => void;
   allCountries: string[];
   allTracks: string[];
   gradeLabel: Record<GradeFilter, string>;
@@ -31,6 +35,8 @@ export function RaceBrowserFilterBar({
   setTrackFilter,
   distanceFilter,
   setDistanceFilter,
+  disciplineFilter,
+  setDisciplineFilter,
   allCountries,
   allTracks,
   gradeLabel,
@@ -101,6 +107,25 @@ export function RaceBrowserFilterBar({
               </SelectTrigger>
               <SelectContent>
                 {DISTANCE_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-foreground">Discipline</label>
+            <Select
+              value={disciplineFilter}
+              onValueChange={(v) => setDisciplineFilter(v as DisciplineFilter)}
+            >
+              <SelectTrigger className="w-[150px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DISCIPLINE_OPTIONS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>
                     {opt.label}
                   </SelectItem>

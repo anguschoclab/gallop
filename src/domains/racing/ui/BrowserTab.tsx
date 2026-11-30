@@ -16,6 +16,8 @@ export function BrowserTab() {
     setTrackFilter,
     distanceFilter,
     setDistanceFilter,
+    disciplineFilter,
+    setDisciplineFilter,
     allCountries,
     allTracks,
     filteredRaces,
@@ -43,6 +45,8 @@ export function BrowserTab() {
         setTrackFilter={setTrackFilter}
         distanceFilter={distanceFilter}
         setDistanceFilter={setDistanceFilter}
+        disciplineFilter={disciplineFilter}
+        setDisciplineFilter={setDisciplineFilter}
         allCountries={allCountries}
         allTracks={allTracks}
         gradeLabel={gradeLabel}

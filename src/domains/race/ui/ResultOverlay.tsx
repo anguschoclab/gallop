@@ -251,6 +251,18 @@ export function ResultOverlay({ race, runners, onClose, hideResults }: ResultOve
                             >
                               {r.name}
                             </Link>
+                            {r.dnfReason && (
+                              <Badge
+                                variant="outline"
+                                className="border-red-600/60 text-red-500 uppercase text-[9px] px-1 py-0"
+                              >
+                                {r.dnfReason === "brought_down"
+                                  ? "Brought Down"
+                                  : r.dnfReason === "pulled_up"
+                                    ? "Pulled Up"
+                                    : r.dnfReason}
+                              </Badge>
+                            )}
                             <BookmarkMarks runner={r} />
                           </div>
                           <Link

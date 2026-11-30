@@ -32,9 +32,12 @@ export function generateAwardInboxMessage(
     ? `${award.horseName} wins ${regionLabel} Horse of the Year!`
     : `${award.horseName} wins ${categoryLabel} — ${regionLabel}`;
 
-  const body = isPlayerHorse
-    ? `Your horse ${award.horseName} has been named ${categoryLabel} for ${regionLabel} (Year ${award.year}). View the full award history and all past winners.`
-    : `${award.horseName} (${award.stableId}) has been named ${categoryLabel} for ${regionLabel} (Year ${award.year}).`;
+  const body =
+    award.winnerType === "jockey"
+      ? `${award.jockeyName ?? award.horseName} has been named ${categoryLabel} for ${regionLabel} (Year ${award.year}). View the full award history and all past winners.`
+      : isPlayerHorse
+        ? `Your horse ${award.horseName} has been named ${categoryLabel} for ${regionLabel} (Year ${award.year}). View the full award history and all past winners.`
+        : `${award.horseName} (${award.stableId}) has been named ${categoryLabel} for ${regionLabel} (Year ${award.year}).`;
 
   return {
     day: currentDay,

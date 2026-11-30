@@ -47,7 +47,17 @@ interface TrackProps {
   paused?: boolean;
   subjectHorseId?: string | null;
   simTimeRef?: MutableRefObject<number>;
+  /** Absolute fence positions for jumps races; markers render when non-empty. */
+  fencePositions?: number[];
 }
+
+const DNF_LABEL: Record<string, string> = {
+  fell: "Fell",
+  unseated: "Unseated",
+  refused: "Refused",
+  brought_down: "Brought down",
+  pulled_up: "Pulled up",
+};
 
 export function Track({
   runners,
@@ -58,6 +68,7 @@ export function Track({
   paused,
   subjectHorseId,
   simTimeRef,
+  fencePositions,
 }: TrackProps) {
   const laneHeight = TRACK_LANE_HEIGHT;
   const trackHeight = runners.length * laneHeight + TRACK_HEIGHT_PADDING;
@@ -123,7 +134,10 @@ export function Track({
           }
         }
       }
-      const currentFinished = runners.filter((r) => r.finishTime !== null);
+      // DNF'd runners (finishTime = Infinity) don't earn a finish rank.
+      const currentFinished = runners.filter(
+        (r) => r.finishTime !== null && Number.isFinite(r.finishTime),
+      );
       if (newFinisher || currentFinished.length !== finishedCountRef.current) {
         finishedCountRef.current = currentFinished.length;
         finishRankMapRef.current = new Map(
@@ -239,6 +253,23 @@ export function Track({
           >
             <span className="absolute -top-4 left-1 text-[10px] text-muted-foreground tabular-nums">
               {markerPos}m
+            </span>
+          </div>
+        );
+      })}
+
+      {fencePositions?.map((fencePos, i) => {
+        const relativePos = fencePos - cameraPos;
+        const screenPct = (relativePos / viewportWidth) * 100;
+        if (screenPct < TRACK_OFFSCREEN_PCT_MIN || screenPct > TRACK_OFFSCREEN_PCT_MAX) return null;
+        return (
+          <div
+            key={`fence-${i}`}
+            className="absolute top-0 bottom-0 w-0.5 bg-amber-500/70"
+            style={{ left: `${screenPct}%` }}
+          >
+            <span className="absolute -top-4 left-1 text-[10px] font-bold text-amber-500 tabular-nums">
+              F{i + 1}
             </span>
           </div>
         );
@@ -374,6 +405,11 @@ export function Track({
               {finishRank !== undefined && (
                 <div className="horse-finish-label absolute -bottom-10 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-broadcast-accent text-black text-[10px] font-black tabular-nums whitespace-nowrap">
                   #{finishRank} · {r.finishTime!.toFixed(1)}s
+                </div>
+              )}
+              {r.dnfReason && (
+                <div className="horse-finish-label absolute -bottom-10 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-red-700 text-white text-[10px] font-black uppercase whitespace-nowrap">
+                  {DNF_LABEL[r.dnfReason] ?? "DNF"}
                 </div>
               )}
             </div>

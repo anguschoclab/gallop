@@ -153,6 +153,12 @@ export function generateJockey({
   // Apply archetype bonuses and traits via strategy pattern
   JOCKEY_ARCHETYPE_STRATEGIES[archetype].apply(stats, traits, rng);
 
+  // Jumps regions produce jump-racing specialists.
+  // Jumps regions (Europe — GB/IRE/FR National Hunt) produce jump specialists.
+  if (rng.next() < (region === "europe" ? 0.4 : 0.05)) {
+    traits.push("jumps_specialist");
+  }
+
   // Elite jockeys get an extra roll for a tertiary trait from any pool
   if (tier === "elite" && rng.next() < 0.3) {
     const allTraits: JockeyTrait[] = [
@@ -169,6 +175,7 @@ export function generateJockey({
       "big_match_temperament",
       "veteran_poise",
       "closer_instinct",
+      "jumps_specialist",
     ];
     const available = allTraits.filter((t) => !traits.includes(t));
     if (available.length > 0) {

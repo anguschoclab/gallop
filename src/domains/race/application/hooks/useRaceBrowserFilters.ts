@@ -7,6 +7,14 @@ export type GradeFilter = "all" | Grade;
 export type CountryFilter = "all" | string;
 export type TrackFilter = "all" | string;
 export type DistanceFilter = "all" | "sprint" | "mile" | "classic" | "stayer";
+export type DisciplineFilter = "all" | "flat" | "hurdle" | "chase";
+
+export const DISCIPLINE_OPTIONS: { value: DisciplineFilter; label: string }[] = [
+  { value: "all", label: "All disciplines" },
+  { value: "flat", label: "Flat" },
+  { value: "hurdle", label: "Hurdle" },
+  { value: "chase", label: "Chase" },
+];
 
 export const GRADE_OPTIONS: GradeFilter[] = ["all", "G1", "G2", "G3"];
 
@@ -35,6 +43,7 @@ export function useRaceBrowserFilters(races: Race[]) {
   const [countryFilter, setCountryFilter] = useState<CountryFilter>("all");
   const [trackFilter, setTrackFilter] = useState<TrackFilter>("all");
   const [distanceFilter, setDistanceFilter] = useState<DistanceFilter>("all");
+  const [disciplineFilter, setDisciplineFilter] = useState<DisciplineFilter>("all");
 
   const gradedRaces = useMemo(() => races.filter((r) => r.graded), [races]);
 
@@ -60,15 +69,19 @@ export function useRaceBrowserFilters(races: Race[]) {
         if (distanceOption.max !== undefined && race.distance > distanceOption.max) return false;
       }
 
+      if (disciplineFilter !== "all" && (race.discipline ?? "flat") !== disciplineFilter)
+        return false;
+
       return true;
     });
-  }, [gradedRaces, gradeFilter, countryFilter, trackFilter, distanceFilter]);
+  }, [gradedRaces, gradeFilter, countryFilter, trackFilter, distanceFilter, disciplineFilter]);
 
   const reset = () => {
     setGradeFilter("all");
     setCountryFilter("all");
     setTrackFilter("all");
     setDistanceFilter("all");
+    setDisciplineFilter("all");
   };
 
   const distanceLabel =
@@ -83,6 +96,8 @@ export function useRaceBrowserFilters(races: Race[]) {
     setTrackFilter,
     distanceFilter,
     setDistanceFilter,
+    disciplineFilter,
+    setDisciplineFilter,
     allCountries,
     allTracks,
     filteredRaces,

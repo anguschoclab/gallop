@@ -423,7 +423,10 @@ export function buildRunner(
           ? 0
           : 0.5
         : 0.5,
-    jumpSkill: getJumpStat(h) / 100,
+    jumpSkill: Math.min(
+      1,
+      getJumpStat(h) / 100 + (jockey?.traits.includes("jumps_specialist") ? 0.1 : 0),
+    ),
     nextFenceIdx: 0,
     factorLedger: new FactorLedgerCollector(),
   };

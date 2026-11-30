@@ -1,4 +1,5 @@
 import { StatBar } from "@/domains/horse/ui/HorseBits";
+import { getJumpStat } from "@/domains/horse/simulation/stats";
 import { BeyerSparkline } from "@/domains/horse/ui/BeyerSparkline";
 import { JargonTooltip } from "@/domains/horse/ui/JargonTooltip";
 import { scoutGrade } from "@/domains/horse/application/horseFacade";
@@ -34,6 +35,7 @@ export function HorseStatsPanel({
               <StatBar label="STA" value={horse.stats.stamina} />
               <StatBar label="ACC" value={horse.stats.acceleration} />
               <StatBar label="CON" value={horse.stats.consistency} />
+              <StatBar label="JMP" value={getJumpStat(horse)} />
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs font-mono">
@@ -59,6 +61,12 @@ export function HorseStatsPanel({
                 CON{" "}
                 <span className={cn("font-black", gradeColor(horse.stats.consistency))}>
                   {scoutGrade(horse.stats.consistency)}
+                </span>
+              </span>
+              <span className="text-foreground/40 uppercase tracking-wide">
+                JMP{" "}
+                <span className={cn("font-black", gradeColor(getJumpStat(horse)))}>
+                  {scoutGrade(getJumpStat(horse))}
                 </span>
               </span>
             </div>

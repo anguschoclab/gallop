@@ -1,4 +1,4 @@
-import { type MutableRefObject, type RefObject, useEffect } from "react";
+import { type MutableRefObject, type RefObject, useEffect, useMemo } from "react";
 import { cn } from "@/shared/lib/cn";
 import { getSkyBackground } from "@/domains/race/application/raceVisualHelpers";
 import { BroadcastCommentary } from "@/domains/race/ui/BroadcastCommentary";
@@ -16,6 +16,11 @@ import { BeyerExplainer } from "@/domains/tutorial/ui/BeyerExplainer";
 import { InRunningSnapshotDialog } from "@/domains/race/ui/InRunningSnapshotDialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/ui/collapsible";
 import { ChevronDown } from "lucide-react";
+import {
+  isJumpsDiscipline,
+  computeFencePositions,
+} from "@/domains/race/model/jumpsConstants";
+import { createRng, hashStr } from "@/shared/common/rng";
 import type { CommentaryLine } from "@/domains/narrative/application/commentaryGenerator";
 import type { Runner } from "@/domains/race/application/raceFacade";
 import type { Horse, Race } from "@/platform/game/types";
@@ -155,6 +160,18 @@ export function RaceBroadcast({
 
   const skyBg = getSkyBackground(race.weather);
   const showReplay = phase === "review" && race.resolved && !!race.snapshots?.length;
+  // Same seed formula as useLiveRaceSimulation — deterministic fence layout.
+  const fencePositions = useMemo(
+    () =>
+      isJumpsDiscipline(race.discipline)
+        ? computeFencePositions(
+            race.distance,
+            race.discipline as "hurdle" | "chase",
+            createRng(hashStr(`${race.id}:fences`)),
+          )
+        : undefined,
+    [race.id, race.distance, race.discipline],
+  );
   const completeTutorialBeat = useGame((s) => s.completeTutorialBeat);
 
   // Tutorial beat 2: player watched a race run (entered review phase)
@@ -246,6 +263,7 @@ export function RaceBroadcast({
               paused={paused}
               subjectHorseId={subjectHorseId}
               simTimeRef={simTimeRef}
+              fencePositions={fencePositions}
             />
           )}
           {timelineHorseId && !showReplay && (
