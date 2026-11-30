@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { processFenceCrossing, checkPullUp } from "@/domains/race/simulation/engine/fenceEvents";
+import { resolveFenceCrossing, checkPullUp } from "@/domains/race/simulation/engine/fenceEvents";
 import type { Runner } from "@/domains/race/simulation/engine/runnerBuilder";
 import type { Rng } from "@/shared/common/rng";
 
@@ -42,12 +42,12 @@ function fixedRng(roll: number): Rng {
   } as unknown as Rng;
 }
 
-describe("processFenceCrossing — jump penalty", () => {
+describe("resolveFenceCrossing — jump penalty", () => {
   it("always slows the runner, scaled by jumpSkill", () => {
     const poor = makeRunner({ jumpSkill: 0 });
     const good = makeRunner({ jumpSkill: 1 });
-    processFenceCrossing(poor, 0, "hurdle", 1, new Set(), fixedRng(0.99), 10);
-    processFenceCrossing(good, 0, "hurdle", 1, new Set(), fixedRng(0.99), 10);
+    resolveFenceCrossing(poor, 0, "hurdle", 1, new Set(), fixedRng(0.99), 10);
+    resolveFenceCrossing(good, 0, "hurdle", 1, new Set(), fixedRng(0.99), 10);
     expect(poor.velocity).toBeLessThan(good.velocity);
     // Bounds: ~20% loss at skill 0, ~2% at skill 1
     expect(poor.velocity).toBeCloseTo(12 * 0.8, 1);
@@ -56,7 +56,7 @@ describe("processFenceCrossing — jump penalty", () => {
 
   it("emits a 'jumped' event on a clean clearance", () => {
     const r = makeRunner({ jumpSkill: 0.9 });
-    const ev = processFenceCrossing(r, 2, "hurdle", 1, new Set(), fixedRng(0.99), 10);
+    const ev = resolveFenceCrossing(r, 2, "hurdle", 1, new Set(), fixedRng(0.99), 10);
     expect(ev).not.toBeNull();
     expect(ev!.kind).toBe("jumped");
     expect(ev!.fenceIndex).toBe(2);
@@ -64,10 +64,10 @@ describe("processFenceCrossing — jump penalty", () => {
   });
 });
 
-describe("processFenceCrossing — fall outcomes", () => {
+describe("resolveFenceCrossing — fall outcomes", () => {
   it("a rock-bottom roll DNFs the runner (fell or unseated)", () => {
     const r = makeRunner({ jumpSkill: 0 });
-    const ev = processFenceCrossing(r, 0, "chase", 1, new Set(), fixedRng(0.0), 10);
+    const ev = resolveFenceCrossing(r, 0, "chase", 1, new Set(), fixedRng(0.0), 10);
     expect(ev).not.toBeNull();
     expect(["fell", "unseated"]).toContain(ev!.kind);
     expect(r.finishTime).toBe(Infinity);
@@ -76,7 +76,7 @@ describe("processFenceCrossing — fall outcomes", () => {
 
   it("perfect jumpSkill never falls", () => {
     const r = makeRunner({ jumpSkill: 1 });
-    const ev = processFenceCrossing(r, 0, "chase", 1, new Set(), fixedRng(0.0), 10);
+    const ev = resolveFenceCrossing(r, 0, "chase", 1, new Set(), fixedRng(0.0), 10);
     expect(ev!.kind).toBe("jumped");
     expect(r.finishTime).toBeNull();
   });
@@ -85,8 +85,8 @@ describe("processFenceCrossing — fall outcomes", () => {
     const firm = makeRunner({ jumpSkill: 0 });
     const soft = makeRunner({ jumpSkill: 0 });
     // roll sits between p(going 1.0) and p(going 1.4) at skill 0, chase
-    const firmEv = processFenceCrossing(firm, 0, "chase", 1.0, new Set(), fixedRng(0.035), 10);
-    const softEv = processFenceCrossing(soft, 0, "chase", 1.4, new Set(), fixedRng(0.035), 10);
+    const firmEv = resolveFenceCrossing(firm, 0, "chase", 1.0, new Set(), fixedRng(0.035), 10);
+    const softEv = resolveFenceCrossing(soft, 0, "chase", 1.4, new Set(), fixedRng(0.035), 10);
     expect(firmEv!.kind).toBe("jumped");
     expect(["fell", "unseated"]).toContain(softEv!.kind);
   });
@@ -94,8 +94,8 @@ describe("processFenceCrossing — fall outcomes", () => {
   it("chases are more dangerous than hurdles at equal skill", () => {
     const hurdle = makeRunner({ jumpSkill: 0 });
     const chase = makeRunner({ jumpSkill: 0 });
-    const hEv = processFenceCrossing(hurdle, 0, "hurdle", 1, new Set(), fixedRng(0.02), 10);
-    const cEv = processFenceCrossing(chase, 0, "chase", 1, new Set(), fixedRng(0.02), 10);
+    const hEv = resolveFenceCrossing(hurdle, 0, "hurdle", 1, new Set(), fixedRng(0.02), 10);
+    const cEv = resolveFenceCrossing(chase, 0, "chase", 1, new Set(), fixedRng(0.02), 10);
     expect(hEv!.kind).toBe("jumped");
     expect(["fell", "unseated"]).toContain(cEv!.kind);
   });
@@ -103,18 +103,18 @@ describe("processFenceCrossing — fall outcomes", () => {
   it("refusal slows the runner without a DNF", () => {
     const r = makeRunner({ jumpSkill: 0.5 });
     // roll lands in the refusal band (above fall p, below refuse cutoff)
-    const ev = processFenceCrossing(r, 0, "hurdle", 1, new Set(), fixedRng(0.012), 10);
+    const ev = resolveFenceCrossing(r, 0, "hurdle", 1, new Set(), fixedRng(0.012), 10);
     expect(ev!.kind).toBe("refused");
     expect(r.finishTime).toBeNull();
     expect(r.velocity).toBeLessThan(12 * 0.8); // bigger penalty than a clean jump
   });
 });
 
-describe("processFenceCrossing — brought down", () => {
+describe("resolveFenceCrossing — brought down", () => {
   it("a runner can be brought down by a recent faller at the same fence", () => {
     const r = makeRunner({ jumpSkill: 1 }); // immune to normal falls
     const fallers = new Set(["other-horse"]);
-    const ev = processFenceCrossing(r, 0, "chase", 1, fallers, fixedRng(0.0), 10);
+    const ev = resolveFenceCrossing(r, 0, "chase", 1, fallers, fixedRng(0.0), 10);
     expect(ev!.kind).toBe("brought_down");
     expect(r.finishTime).toBe(Infinity);
     expect(r.dnfReason).toBe("brought_down");
@@ -122,7 +122,7 @@ describe("processFenceCrossing — brought down", () => {
 
   it("no recent fallers → no brought-down roll", () => {
     const r = makeRunner({ jumpSkill: 1 });
-    const ev = processFenceCrossing(r, 0, "chase", 1, new Set(), fixedRng(0.0), 10);
+    const ev = resolveFenceCrossing(r, 0, "chase", 1, new Set(), fixedRng(0.0), 10);
     expect(ev!.kind).toBe("jumped");
   });
 });

@@ -54,6 +54,7 @@ export const OUTPOST_CONSTANTS = {
     rehab_center: 2,
     jockey_academy: 2, // New for Imperial
     museum: 2, // New for Imperial
+    schooling_fences: 2,
   } as Record<string, number>,
 };
 

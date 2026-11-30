@@ -31,6 +31,7 @@ export const JOCKEY_TRAIT_OPTIONS: { value: JockeyTrait | "all"; label: string }
   { value: "big_match_temperament", label: "Big Match Temperament" },
   { value: "veteran_poise", label: "Veteran Poise" },
   { value: "closer_instinct", label: "Closer Instinct" },
+  { value: "jumps_specialist", label: "Jumps Specialist" },
 ];
 
 // --- Staff traits ---

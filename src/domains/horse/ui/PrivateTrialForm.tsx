@@ -8,6 +8,8 @@ interface PrivateTrialFormProps {
   setDistance: (d: number) => void;
   surface: "Turf" | "Dirt" | "Synthetic";
   setSurface: (s: "Turf" | "Dirt" | "Synthetic") => void;
+  schoolOverFences: boolean;
+  setSchoolOverFences: (v: boolean) => void;
   opponentId: string;
   setOpponentId: (id: string) => void;
   eligibleOpponents: Horse[];
@@ -32,6 +34,8 @@ export function PrivateTrialForm({
   setDistance,
   surface,
   setSurface,
+  schoolOverFences,
+  setSchoolOverFences,
   opponentId,
   setOpponentId,
   eligibleOpponents,
@@ -98,6 +102,18 @@ export function PrivateTrialForm({
           </Select>
         </div>
       </div>
+
+      <label className="flex items-center gap-2 cursor-pointer select-none">
+        <input
+          type="checkbox"
+          checked={schoolOverFences}
+          onChange={(e) => setSchoolOverFences(e.target.checked)}
+          className="accent-amber-500"
+        />
+        <span className="text-[10px] font-black uppercase tracking-wider text-foreground/60">
+          School over fences (hurdles)
+        </span>
+      </label>
 
       <div className="bg-white/[0.02] border border-white/5 p-4 space-y-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
         <div className="flex justify-between">

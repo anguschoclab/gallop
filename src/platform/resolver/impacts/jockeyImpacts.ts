@@ -56,6 +56,8 @@ export interface JockeyStatsImpact extends Impact {
   jockeyId: string;
   careerStarts: number;
   careerWins: number;
+  jumpsStarts?: number;
+  jumpsWins?: number;
   fame: number;
   stableAffinityDelta?: number;
   apprenticeProgression?: ApprenticeProgression;

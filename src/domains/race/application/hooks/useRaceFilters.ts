@@ -5,6 +5,7 @@ import { isHorseEligibleForRace } from "@/domains/race/simulation/eligibility";
 import { getStableId } from "@/domains/horse/simulation/ownership";
 import { classifyDistanceBucket } from "@/domains/horse/simulation/paceTendency";
 import { DEFAULT_FIELD_SIZE } from "@/domains/race/model/raceClassificationConstants";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 
 /**
  * Filter state for races. The optional fields power the quick-filter chips
@@ -23,6 +24,8 @@ export type RaceFilters = {
   window?: string;
   /** Trip bucket: "all" | "sprint" | "mile" | "route". */
   trip?: string;
+  /** Discipline: "all" | "flat" | "jumps" | "hurdle" | "chase". */
+  discipline?: string;
   /** "1" to only show races at least one owned horse is eligible for. */
   eligibleOnly?: string;
   /** "1" to only show races whose field is not yet full. */
@@ -54,6 +57,7 @@ export function useRaceFilters(
     stableId,
     window: timeWindow = "all",
     trip = "all",
+    discipline = "all",
     eligibleOnly,
     openOnly,
   } = filters;
@@ -90,6 +94,10 @@ export function useRaceFilters(
         if (surface !== "all" && r.surface !== surface) return false;
         if (track !== "all" && r.graded?.track !== track) return false;
         if (trip !== "all" && classifyDistanceBucket(r.distance) !== trip) return false;
+        if (discipline !== "all") {
+          const d = r.discipline ?? "flat";
+          if (discipline === "jumps" ? !isJumpsDiscipline(d) : d !== discipline) return false;
+        }
         if (stableId) {
           if (!r.entries.some((e) => (getStableId(e) ?? undefined) === stableId)) return false;
         } else if (owned !== "all") {
@@ -116,6 +124,7 @@ export function useRaceFilters(
     stableId,
     windowDays,
     trip,
+    discipline,
     openOnly,
     eligibleRaceIds,
   ]);

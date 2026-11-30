@@ -10,6 +10,7 @@ import { useRaceCardOdds } from "@/domains/race/application/hooks/useRaceCardOdd
 import { formatCurrency } from "@/domains/race/application/raceFacade";
 import { WeatherForecastStrip } from "@/domains/race/ui/WeatherForecastStrip";
 import { BookmarkButton } from "@/domains/bookmarks/ui/BookmarkButton";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 import type { Race } from "@/platform/game/types";
 
 interface RaceCardProps {
@@ -57,6 +58,14 @@ export function RaceCard({ race, onEnter }: RaceCardProps) {
                 <h3 className="font-bold text-base leading-tight truncate max-w-[180px] font-[family-name:var(--font-display)]">
                   {race.name}
                 </h3>
+                {isJumpsDiscipline(race.discipline) && (
+                  <Badge
+                    variant="outline"
+                    className="h-4 px-1.5 text-[9px] font-bold border-amber-500/40 text-amber-500 uppercase"
+                  >
+                    {race.discipline}
+                  </Badge>
+                )}
                 {/* D3 — Claiming badge */}
                 {isClaiming && claimingPrice !== undefined && (
                   <Badge className="h-4 px-1.5 text-[9px] font-bold bg-warning/20 text-warning border border-warning/40 flex items-center gap-0.5">
@@ -101,6 +110,9 @@ export function RaceCard({ race, onEnter }: RaceCardProps) {
           <div className="flex items-center justify-between pt-2 border-t border-border text-[11px]">
             <div className="flex gap-3 text-muted-foreground tabular-nums">
               <span>{race.distance}m</span>
+              {isJumpsDiscipline(race.discipline) &&
+                typeof race.fenceCount === "number" &&
+                race.fenceCount > 0 && <span>{race.fenceCount}F</span>}
               <JargonTooltip term={race.surface || "Turf"}>{race.surface || "Turf"}</JargonTooltip>
               <span>{race.raceClass}</span>
               <span className="font-bold text-foreground">

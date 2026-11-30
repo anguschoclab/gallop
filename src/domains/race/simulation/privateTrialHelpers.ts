@@ -89,10 +89,11 @@ export function buildTrialRace(
   distance: number,
   surface: "Turf" | "Dirt" | "Synthetic",
   currentDay: number,
+  discipline?: "flat" | "hurdle" | "chase",
 ): Race {
   return {
     id: "trial_" + generateUUID(),
-    name: "Private Trial",
+    name: discipline === "hurdle" || discipline === "chase" ? "Schooling Trial" : "Private Trial",
     day: currentDay,
     distance,
     raceClass: "Allowance",
@@ -106,6 +107,7 @@ export function buildTrialRace(
     resolved: false,
     trackId: "trial_track",
     surface,
+    discipline,
   } as Race;
 }
 

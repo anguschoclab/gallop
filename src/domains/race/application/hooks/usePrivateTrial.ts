@@ -20,6 +20,7 @@ export function usePrivateTrial(horse: Horse, horses: Horse[], cash: number) {
   const [isOpen, setIsOpen] = useState(false);
   const [distance, setDistance] = useState<number>(1200);
   const [surface, setSurface] = useState<"Turf" | "Dirt" | "Synthetic">("Turf");
+  const [schoolOverFences, setSchoolOverFences] = useState(false);
   const [opponentId, setOpponentId] = useState<string>("pacemaker");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,14 +66,20 @@ export function usePrivateTrial(horse: Horse, horses: Horse[], cash: number) {
 
   const feedback = useMemo(() => {
     if (!trialResult) return "";
-    return generateRiderFeedback(horse, distance, surface);
-  }, [trialResult, horse, distance, surface]);
+    return generateRiderFeedback(horse, distance, surface, schoolOverFences ? "hurdle" : undefined);
+  }, [trialResult, horse, distance, surface, schoolOverFences]);
 
   const handleStartTrial = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = runPrivateTrial(horse.id, opponentId, distance, surface);
+      const res = runPrivateTrial(
+        horse.id,
+        opponentId,
+        distance,
+        surface,
+        schoolOverFences ? "hurdle" : undefined,
+      );
       if (res.ok) {
         setTrialResult(res.result as TrialResult);
       } else {
@@ -87,7 +94,7 @@ export function usePrivateTrial(horse: Horse, horses: Horse[], cash: number) {
     } finally {
       setLoading(false);
     }
-  }, [runPrivateTrial, horse.id, opponentId, distance, surface]);
+  }, [runPrivateTrial, horse.id, opponentId, distance, surface, schoolOverFences]);
 
   const handleReset = useCallback(() => {
     setTrialResult(null);
@@ -109,6 +116,8 @@ export function usePrivateTrial(horse: Horse, horses: Horse[], cash: number) {
     setDistance,
     surface,
     setSurface,
+    schoolOverFences,
+    setSchoolOverFences,
     opponentId,
     setOpponentId,
     loading,

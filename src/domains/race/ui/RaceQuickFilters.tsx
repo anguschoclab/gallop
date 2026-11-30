@@ -8,7 +8,16 @@ import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/lib/cn";
 import type { RaceFilters } from "@/domains/race/application/hooks/useRaceFilters";
-import { CalendarClock, Zap, Mountain, Star, Users, CheckCircle2, RotateCcw } from "lucide-react";
+import {
+  CalendarClock,
+  Zap,
+  Mountain,
+  Star,
+  Users,
+  CheckCircle2,
+  RotateCcw,
+  Flag,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 interface RaceQuickFiltersProps {
@@ -82,6 +91,13 @@ const CHIPS: ChipDef[] = [
     icon: Mountain,
     active: (f) => f.surface === "Dirt",
     toggle: (f) => ({ surface: f.surface === "Dirt" ? "all" : "Dirt" }),
+  },
+  {
+    key: "jumps",
+    label: "Jumps",
+    icon: Flag,
+    active: (f) => f.discipline === "jumps",
+    toggle: (f) => ({ discipline: f.discipline === "jumps" ? "all" : "jumps" }),
   },
   {
     key: "eligible",

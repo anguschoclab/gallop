@@ -24,6 +24,7 @@ type RacingSearch = {
   stableId?: string;
   window?: string;
   trip?: string;
+  discipline?: string;
   eligibleOnly?: string;
   openOnly?: string;
 };
@@ -44,6 +45,7 @@ export function RacesTab() {
     stableId: search.stableId || undefined,
     window: search.window || "all",
     trip: search.trip || "all",
+    discipline: search.discipline || "all",
     eligibleOnly: search.eligibleOnly || undefined,
     openOnly: search.openOnly || undefined,
   };
@@ -89,6 +91,7 @@ export function RacesTab() {
         stableId: undefined,
         window: "all",
         trip: "all",
+        discipline: "all",
         eligibleOnly: undefined,
         openOnly: undefined,
       }),

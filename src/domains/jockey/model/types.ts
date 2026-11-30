@@ -68,6 +68,10 @@ export type Jockey = {
   contractUntil?: number;
   careerStarts: number;
   careerWins: number;
+  /** Starts over jumps (hurdle/chase). */
+  jumpsStarts?: number;
+  /** Wins over jumps (hurdle/chase). */
+  jumpsWins?: number;
   fame: number;
   ridingFee: number;
   lastRaceDay?: number;

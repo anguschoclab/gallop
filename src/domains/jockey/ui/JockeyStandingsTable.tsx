@@ -19,6 +19,7 @@ import { getJockeyName } from "@/domains/jockey/model/jockeyPerson";
 
 const SORT_OPTIONS = [
   { value: "wins", label: "Career Wins" },
+  { value: "jumpsWins", label: "Jumps Wins" },
   { value: "fame", label: "Fame" },
   { value: "winRate", label: "Win Rate" },
   { value: "potential", label: "Potential" },
@@ -41,6 +42,7 @@ const tierLabel = (tier: string): string => JOCKEY_TIER_LABELS[tier] ?? tier;
 
 const SORT_FNS: Record<string, (a: Jockey, b: Jockey) => number> = {
   wins: (a, b) => b.careerWins - a.careerWins,
+  jumpsWins: (a, b) => (b.jumpsWins ?? 0) - (a.jumpsWins ?? 0),
   fame: (a, b) => b.fame - a.fame,
   winRate: (a, b) => {
     const aRate = a.careerStarts > 0 ? a.careerWins / a.careerStarts : 0;
@@ -88,18 +90,32 @@ export function JockeyStandingsTable({ jockeys }: JockeyStandingsTableProps) {
       />
       {processed.map((jockey, index) => {
         const tier = getJockeyTier(jockey);
+        const jumpsMeta =
+          (jockey.jumpsStarts ?? 0) > 0
+            ? ` · JMP ${jockey.jumpsWins ?? 0}W/${jockey.jumpsStarts}S`
+            : "";
         return (
           <LeaderboardRow
             key={jockey.id}
             rank={index + 1}
             name={getJockeyName(jockey)}
-            meta={`${jockey.careerWins}W / ${jockey.careerStarts}S · ${winRate(jockey)}% · ${jockey.archetype.replaceAll("_", " ").toUpperCase()}`}
+            meta={`${jockey.careerWins}W / ${jockey.careerStarts}S · ${winRate(jockey)}% · ${jockey.archetype.replaceAll("_", " ").toUpperCase()}${jumpsMeta}`}
             badges={
-              <Badge variant="outline" className={`text-xs ${tierBadgeClass(tier)}`}>
-                {tierLabel(tier)}
-              </Badge>
+              <>
+                {jockey.traits.includes("jumps_specialist") && (
+                  <Badge
+                    variant="outline"
+                    className="text-xs border-amber-500/40 text-amber-500"
+                  >
+                    Jumps
+                  </Badge>
+                )}
+                <Badge variant="outline" className={`text-xs ${tierBadgeClass(tier)}`}>
+                  {tierLabel(tier)}
+                </Badge>
+              </>
             }
-            value={jockey.careerWins}
+            value={sortValue === "jumpsWins" ? (jockey.jumpsWins ?? 0) : jockey.careerWins}
             valueLabel="Wins"
           />
         );

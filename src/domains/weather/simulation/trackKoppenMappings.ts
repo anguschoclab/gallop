@@ -117,6 +117,9 @@ export const TRACK_KOPPEN_MAP: Record<string, KoppenCode> = {
   "1bf057f7-6597-4f69-b0f4-693a142470f7": "Cfb", // Lingfield
   "9d2f4d54-a2a2-4a6d-a442-1dec22bea1c2": "Cfb", // Salisbury
   "80f0810c-bcd8-42ee-8411-99b75f53270e": "Cfb", // Windsor
+  "3a4b5c6d-7e8f-4a9b-9c0d-1e2f3a4b5c6d": "Cfb", // Cheltenham
+  "4b5c6d7e-8f9a-4b0c-9d1e-2f3a4b5c6d7e": "Cfb", // Aintree
+  "8f9a0b1c-2d3e-4f4a-9b5c-6d7e8f9a0b1c": "Cfb", // Chepstow (Wales)
 
   // ===========================================================================
   // FRANCE (6 tracks) - Temperate Oceanic
@@ -127,6 +130,7 @@ export const TRACK_KOPPEN_MAP: Record<string, KoppenCode> = {
   "3991d574-f943-4a97-b234-1422ac776412": "Cfb", // Chantilly
   "719cf456-9864-47b7-9c82-506eaeb254a7": "Cfb", // Vichy (central, slightly continental)
   "f74061a1-adfd-4fb1-aded-843109961953": "Cfb", // Toulouse (south, transitional)
+  "6d7e8f9a-0b1c-4d2e-9f3a-4b5c6d7e8f9a": "Cfb", // Auteuil (Paris)
 
   // ===========================================================================
   // IRELAND (8 tracks) - Temperate Oceanic
@@ -139,6 +143,7 @@ export const TRACK_KOPPEN_MAP: Record<string, KoppenCode> = {
   "94c11808-6b19-41fe-bf0b-b2f802d0f5c1": "Cfb", // Gowran Park
   "1ac5e4ac-7ddf-4b35-a28f-a2bc7a8107fd": "Cfb", // Fairyhouse
   "bbcc75ec-8d32-466c-9686-1b9deaa116f9": "Cfb", // Dundalk
+  "5c6d7e8f-9a0b-4c1d-9e2f-3a4b5c6d7e8f": "Cfb", // Punchestown
 
   // ===========================================================================
   // GERMANY (9 tracks) - Humid Continental
@@ -178,6 +183,7 @@ export const TRACK_KOPPEN_MAP: Record<string, KoppenCode> = {
   "d2e5c01a-fcd2-4500-9123-bd405ce2aaf0": "Dfb", // Prague
   "6a05c40a-eb0a-471d-9b6c-d090a38b5461": "Dfb", // Most
   "113463f4-3c75-4dfd-9c5b-8f40011dc83b": "Dfb", // Karlovy Vary
+  "7e8f9a0b-1c2d-4e3f-9a4b-5c6d7e8f9a0b": "Dfb", // Pardubice
 
   // ===========================================================================
   // HUNGARY (1 track) - Humid Continental

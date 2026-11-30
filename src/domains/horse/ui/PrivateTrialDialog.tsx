@@ -28,6 +28,8 @@ export function PrivateTrialDialog({ horse, horses, cash }: PrivateTrialDialogPr
     setDistance,
     surface,
     setSurface,
+    schoolOverFences,
+    setSchoolOverFences,
     opponentId,
     setOpponentId,
     loading,
@@ -97,6 +99,8 @@ export function PrivateTrialDialog({ horse, horses, cash }: PrivateTrialDialogPr
             setDistance={setDistance}
             surface={surface}
             setSurface={setSurface}
+            schoolOverFences={schoolOverFences}
+            setSchoolOverFences={setSchoolOverFences}
             opponentId={opponentId}
             setOpponentId={setOpponentId}
             eligibleOpponents={eligibleOpponents}

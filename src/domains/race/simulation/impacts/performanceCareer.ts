@@ -122,7 +122,7 @@ export function generatePerformanceCareerImpacts(
   // to the aptitude range).
   const currentApt = horse.distanceAptitude ?? 1600;
   const shifted = currentApt + (race.distance - currentApt) * 0.05;
-  const newApt = Math.max(800, Math.min(7000, shifted));
+  const newApt = Math.max(800, Math.min(jumps ? 7000 : 3200, shifted));
   const aptDelta = newApt - currentApt;
   if (Math.abs(aptDelta) >= 1) {
     const scaling = computeDistanceScaling(currentApt, race.distance);

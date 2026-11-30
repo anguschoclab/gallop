@@ -13,6 +13,7 @@ import { generatePercentageJockeyFeeImpacts } from "@/domains/race/simulation/im
 import { GRADED_PRIZE_SPLIT, PRIZE_SPLIT } from "@/domains/market/model/economicConstants";
 import { MAX_FAME } from "@/domains/prestige/model/fameConstants";
 import type { Race, Horse, Jockey, RaceResult, RaceEntry } from "@/platform/game/types";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 import { getJockeyAge } from "@/domains/jockey/model/jockeyPerson";
 
 export function generateJockeyStatsTrackingImpacts(
@@ -50,6 +51,8 @@ export function generateJockeyStatsTrackingImpacts(
       const isWet = race.weather === "rainy";
 
       if (isTop3) {
+        if (isJumpsDiscipline(race.discipline))
+          traitXpAwards["jumps_specialist"] = (traitXpAwards["jumps_specialist"] ?? 0) + 15;
         if (surface === "Turf")
           traitXpAwards["turf_specialist"] = (traitXpAwards["turf_specialist"] ?? 0) + 15;
         if (surface === "Dirt")
@@ -95,6 +98,12 @@ export function generateJockeyStatsTrackingImpacts(
         jockeyId: jockey.id,
         careerStarts: jockey.careerStarts + 1,
         careerWins: jockey.careerWins + (r.position === 1 ? 1 : 0),
+        jumpsStarts: isJumpsDiscipline(race.discipline)
+          ? (jockey.jumpsStarts ?? 0) + 1
+          : jockey.jumpsStarts,
+        jumpsWins: isJumpsDiscipline(race.discipline)
+          ? (jockey.jumpsWins ?? 0) + (r.position === 1 ? 1 : 0)
+          : jockey.jumpsWins,
         fame: Math.min(MAX_FAME, jockey.fame + (r.position === 1 ? 2 : r.position <= 3 ? 0.5 : 0)),
         stableAffinityDelta: r.position === 1 ? 5 : r.position <= 3 ? 2 : 0,
         apprenticeProgression,

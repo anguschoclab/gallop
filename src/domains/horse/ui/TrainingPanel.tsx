@@ -28,6 +28,7 @@ function getStatValue(stats: Horse["stats"], key: string): number {
   if (key === "stamina") return stats.stamina;
   if (key === "acceleration") return stats.acceleration;
   if (key === "consistency") return stats.consistency;
+  if (key === "jumping") return stats.jumping;
   return 50;
 }
 

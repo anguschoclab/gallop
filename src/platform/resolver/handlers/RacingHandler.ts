@@ -208,6 +208,8 @@ const IMPACT_HANDLERS: Record<string, ImpactHandlerFunction> = {
       jockeyId,
       careerStarts,
       careerWins,
+      jumpsStarts,
+      jumpsWins,
       fame,
       stableAffinityDelta,
       apprenticeProgression,
@@ -218,6 +220,8 @@ const IMPACT_HANDLERS: Record<string, ImpactHandlerFunction> = {
     if (jockey) {
       jockey.careerStarts = careerStarts;
       jockey.careerWins = careerWins;
+      if (jumpsStarts !== undefined) jockey.jumpsStarts = jumpsStarts;
+      if (jumpsWins !== undefined) jockey.jumpsWins = jumpsWins;
       jockey.fame = fame;
       if (stableAffinityDelta) {
         jockey.stableAffinity = Math.min(100, (jockey.stableAffinity ?? 0) + stableAffinityDelta);

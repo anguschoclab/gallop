@@ -23,6 +23,7 @@ import {
   checkDirectInbreeding,
 } from "@/domains/breeding/simulation/inbreedingCalculator";
 import { getBruceLoweRole } from "@/domains/breeding/simulation/bruceLowe";
+import { getJumpStat } from "@/domains/horse/simulation/stats";
 
 export type TraitRating = "excellent" | "good" | "fair" | "poor";
 
@@ -50,6 +51,7 @@ export interface HorseGeneticsReadout {
     trackPreference: "left" | "balanced" | "right";
     mudAptitude: number; // 0.85–1.15
     weatherPreference: "dry" | "wet" | "all";
+    jumping: number; // 0–100, resolved jumping aptitude (loci or legacy derivation)
   };
   health: HealthReadout[];
   dosage: { index: number; interpretation: string };
@@ -105,6 +107,7 @@ export function deriveHorseGenetics(horse: Horse): HorseGeneticsReadout {
       trackPreference: resolveTrackPreference(g.trackBias),
       mudAptitude: resolveMudAptitude(g.mudAptitude),
       weatherPreference: resolveWeatherPreference(g.weatherAptitude),
+      jumping: getJumpStat(horse),
     },
     health: Object.entries(HEALTH_LABELS).map(([key, label]) => ({
       key,

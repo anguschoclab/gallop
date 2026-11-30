@@ -8,6 +8,7 @@ import { scoutGrade } from "@/domains/horse/application/horseFacade";
 import { genderSymbol } from "@/domains/horse/application/horseFacade";
 import { getCoatColor } from "@/domains/horse/application/horseFacade";
 import { SilkDot } from "@/domains/shell/ui/SilkDot";
+import { isJumper } from "@/domains/horse/simulation/stats";
 import { HorsePortraitBadge } from "@/domains/horse/ui/HorsePortrait";
 import { cn } from "@/shared/lib/cn";
 import type { useHorseCard } from "@/domains/horse/application/hooks/useHorseCard";
@@ -76,6 +77,7 @@ export function HorseCardCompact({
               <span>Age: {Math.floor(horse.age)}</span>
               <span className="w-1 h-1 bg-white/20 rounded-full" />
               <span>OVR: {isAdvanced ? ovr : scoutGrade(ovr)}</span>
+              {isJumper(horse) && <span className="text-amber-500">JMP</span>}
             </div>
           </div>
         </div>

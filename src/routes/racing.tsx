@@ -24,6 +24,7 @@ export const Route = createFileRoute("/racing")({
     stableId: z.string().optional(),
     window: z.string().optional(),
     trip: z.string().optional(),
+    discipline: z.string().optional(),
     eligibleOnly: z.string().optional(),
     openOnly: z.string().optional(),
   }),

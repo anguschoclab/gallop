@@ -92,6 +92,7 @@ export function RaceEntry({ race, isOpen, onClose }: RaceEntryProps) {
               marketJockeys={marketJockeys}
               selectedJockeyId={selectedJockeyId}
               selectedHorse={selectedHorse}
+              race={race}
               onSelect={setSelectedJockeyId}
             />
           )}

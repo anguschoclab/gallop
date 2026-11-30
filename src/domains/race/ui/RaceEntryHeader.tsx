@@ -2,6 +2,7 @@ import { Badge } from "@/shared/ui/badge";
 import { MapPin, CloudSun, Clock, Thermometer, Wind } from "lucide-react";
 import { getWeatherDisplay } from "@/domains/race/application/raceVisualHelpers";
 import { WeatherForecastStrip } from "@/domains/race/ui/WeatherForecastStrip";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 import type { Race } from "@/platform/game/types";
 
 interface Props {
@@ -20,6 +21,17 @@ export function RaceEntryHeader({ race, raceWeather }: Props) {
         {race.graded?.track || race.trackId || "Local Track"}
       </span>
       <span>· {race.distance}m</span>
+      {isJumpsDiscipline(race.discipline) && (
+        <Badge
+          variant="outline"
+          className="h-4 px-1.5 text-[9px] border-amber-500/40 text-amber-500 uppercase"
+        >
+          {race.discipline}
+          {typeof race.fenceCount === "number" && race.fenceCount > 0
+            ? ` · ${race.fenceCount}F`
+            : ""}
+        </Badge>
+      )}
       <span>· {race.surface || race.graded?.surface || "Turf"}</span>
       <span className="flex items-center gap-1">
         <Clock className="h-3 w-3" />

@@ -5,6 +5,8 @@ import { Badge } from "@/shared/ui/badge";
 import { HorsePortraitBadge } from "@/domains/horse/ui/HorsePortrait";
 import { Check } from "lucide-react";
 import { calculateOverallRating } from "@/domains/horse/application/horseFacade";
+import { getJumpStat } from "@/domains/horse/simulation/stats";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 import { getTrackById } from "@/shared/data/tracks";
 import type { Horse, Race } from "@/platform/game/types";
 import { toast } from "sonner";
@@ -76,6 +78,7 @@ export function EligibleHorseRow({
             )}
             <InvitedBadge horse={horse} race={race} />
             <TrackVisitsBadge horse={horse} race={race} />
+            <JumperWarningBadge horse={horse} race={race} />
           </div>
           <div className="text-[10px] uppercase text-muted-foreground">
             OVR {calculateOverallRating(horse)} · Energy {Math.round(horse.energy)}%
@@ -137,6 +140,19 @@ function InvitedBadge({ horse, race }: { horse: Horse; race: Race }) {
   const invitedIds = race.invitedHorseIds ?? race.graded?.invitedHorseIds ?? [];
   if (!invitedIds.includes(horse.id)) return null;
   return <Badge className="bg-emerald-600 text-white text-[10px]">Invited</Badge>;
+}
+
+function JumperWarningBadge({ horse, race }: { horse: Horse; race: Race }) {
+  if (!isJumpsDiscipline(race.discipline)) return null;
+  const jumping = getJumpStat(horse);
+  if (jumping >= 45) return null;
+  return (
+    <Hint content={`Jumping ${Math.round(jumping)} — elevated fall risk over fences`}>
+      <Badge variant="outline" className="border-red-600/60 text-red-500 text-[10px]">
+        Fall risk
+      </Badge>
+    </Hint>
+  );
 }
 
 function TrackVisitsBadge({ horse, race }: { horse: Horse; race: Race }) {

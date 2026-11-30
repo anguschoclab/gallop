@@ -18,6 +18,7 @@ export function HorseStatsRadar({ horse }: HorseStatsRadarProps) {
     { stat: "STAMINA", value: horse.stats.stamina },
     { stat: "ACCEL", value: horse.stats.acceleration },
     { stat: "CONSIST", value: horse.stats.consistency },
+    { stat: "JUMP", value: horse.stats.jumping },
   ];
 
   return (

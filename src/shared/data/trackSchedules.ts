@@ -1073,4 +1073,54 @@ export const TRACK_SCHEDULES: TrackSchedule[] = [
     meetEnd: 365,
     regionalSystem: "asia",
   },
+
+  // National Hunt jumps venues — cross-year meets, October through April
+  {
+    trackId: "3a4b5c6d-7e8f-4a9b-9c0d-1e2f3a4b5c6d", // Cheltenham
+    raceDays: [4, 5, 6, 0],
+    racesPerDay: [6, 8],
+    meetStart: 274, // October
+    meetEnd: 120, // April
+    regionalSystem: "europe",
+  },
+  {
+    trackId: "4b5c6d7e-8f9a-4b0c-9d1e-2f3a4b5c6d7e", // Aintree
+    raceDays: [4, 5, 6, 0],
+    racesPerDay: [6, 8],
+    meetStart: 274,
+    meetEnd: 120,
+    regionalSystem: "europe",
+  },
+  {
+    trackId: "8f9a0b1c-2d3e-4f4a-9b5c-6d7e8f9a0b1c", // Chepstow
+    raceDays: [4, 5, 6, 0],
+    racesPerDay: [6, 8],
+    meetStart: 274,
+    meetEnd: 120,
+    regionalSystem: "europe",
+  },
+  {
+    trackId: "5c6d7e8f-9a0b-4c1d-9e2f-3a4b5c6d7e8f", // Punchestown
+    raceDays: [4, 5, 6, 0],
+    racesPerDay: [7, 9],
+    meetStart: 274,
+    meetEnd: 150, // Punchestown festival runs into May
+    regionalSystem: "europe",
+  },
+  {
+    trackId: "6d7e8f9a-0b1c-4d2e-9f3a-4b5c6d7e8f9a", // Auteuil
+    raceDays: [4, 5, 6, 0],
+    racesPerDay: [7, 9],
+    meetStart: 274,
+    meetEnd: 170, // French jumps season peaks in June
+    regionalSystem: "europe",
+  },
+  {
+    trackId: "7e8f9a0b-1c2d-4e3f-9a4b-5c6d7e8f9a0b", // Pardubice
+    raceDays: [5, 6, 0],
+    racesPerDay: [6, 8],
+    meetStart: 274, // Velká pardubická in October
+    meetEnd: 120,
+    regionalSystem: "europe",
+  },
 ];

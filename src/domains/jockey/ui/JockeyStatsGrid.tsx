@@ -48,6 +48,24 @@ export function JockeyStatsGrid({ jockey }: JockeyStatsGridProps) {
               />
             </div>
           </div>
+          {(jockey.jumpsStarts ?? 0) > 0 && (
+            <div className="bg-black/20 p-2 border border-white/5">
+              <div className="flex justify-between text-[9px] font-black uppercase tracking-wide text-amber-500/60 mb-1">
+                <span>Jumps</span>
+                <span className="font-mono text-foreground/80">
+                  {jockey.jumpsWins ?? 0}W / {jockey.jumpsStarts}S
+                </span>
+              </div>
+              <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-amber-500/60"
+                  style={{
+                    width: `${((jockey.jumpsWins ?? 0) / Math.max(1, jockey.jumpsStarts ?? 1)) * 100}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

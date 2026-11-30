@@ -7,6 +7,7 @@ import { RaceCard } from "@/domains/race/ui/RaceCard";
 import { NumericValue } from "@/domains/horse/ui/HorseBits";
 import { formatCurrency } from "@/domains/financial/application/financialFacade";
 import { cn } from "@/shared/lib/cn";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 import type { Race, Claim, Horse, GameState } from "@/platform/game/types";
 import { List, LayoutGrid, Target, MapPin, Globe } from "lucide-react";
 import { EmptyState } from "@/shared/ui/common/EmptyState";
@@ -156,6 +157,14 @@ export function RaceFeed({
                                 )}
                               >
                                 {r.graded.grade}
+                              </Badge>
+                            )}
+                            {isJumpsDiscipline(r.discipline) && (
+                              <Badge
+                                variant="outline"
+                                className="text-[8px] h-3.5 px-1 font-black rounded-none border-amber-500/40 text-amber-500 uppercase"
+                              >
+                                {r.discipline}
                               </Badge>
                             )}
                           </div>

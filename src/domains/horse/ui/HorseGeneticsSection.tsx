@@ -97,6 +97,7 @@ export function HorseGeneticsSection({ horse }: { horse: Horse }) {
             />
             <StatLine label="Stride" value={g.aptitude.strideType} />
             <StatLine label="Track Hand" value={g.aptitude.trackPreference} />
+            <StatLine label="Jumping" term="Jumping" value={String(g.aptitude.jumping)} />
           </div>
 
           {/* Health risks */}

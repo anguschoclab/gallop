@@ -24,7 +24,7 @@ import type { RunnerFactorLedger } from "@/domains/race/simulation/factorLedger"
 import { DEFAULT_DT } from "@/domains/race/model/engine/constants";
 import { SPLIT_FRACTIONS } from "@/domains/race/model/raceBroadcastConstants";
 import {
-  processFenceCrossing,
+  resolveFenceCrossing,
   checkPullUp,
   type FenceEvent,
 } from "@/domains/race/simulation/engine/fenceEvents";
@@ -331,7 +331,7 @@ export class RaceSimulationSession {
     let idx = r.nextFenceIdx ?? 0;
     while (idx < fences.length && r.position >= fences[idx] && r.finishTime === null) {
       const fallers = this.fallersByFence.get(idx) ?? new Set<string>();
-      const ev = processFenceCrossing(r, idx, format, goingMul, fallers, this.opts.rng, tick);
+      const ev = resolveFenceCrossing(r, idx, format, goingMul, fallers, this.opts.rng, tick);
       if (ev) {
         this.fenceEvents.push(ev);
         if (ev.kind === "fell" || ev.kind === "unseated" || ev.kind === "brought_down") {

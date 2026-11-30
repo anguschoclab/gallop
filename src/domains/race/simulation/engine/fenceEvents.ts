@@ -62,7 +62,7 @@ function dnf(runner: Runner, reason: DnfReason): void {
  * @param rng - seeded rng (one draw per call)
  * @param tick - current race tick
  */
-export function processFenceCrossing(
+export function resolveFenceCrossing(
   runner: Runner,
   fenceIndex: number,
   format: "hurdle" | "chase",

@@ -57,6 +57,7 @@ export type RacingSlice = RacingState & {
     opponentId: string,
     distance: number,
     surface: "Turf" | "Dirt" | "Synthetic",
+    discipline?: "flat" | "hurdle" | "chase",
   ) => { ok: boolean; result?: RaceSimulationResult; reason?: string };
   resolveFoalMilestone: (
     horseId: string,
@@ -154,7 +155,7 @@ export function createRacingSlice(
       set({ lastCalibrationDay: day });
     },
 
-    runPrivateTrial: (horseId, opponentId, distance, surface) => {
+    runPrivateTrial: (horseId, opponentId, distance, surface, discipline) => {
       const s = get();
       const horse = s.horses[horseId];
       const validationError = validateTrialHorse(horse, s.cash);
@@ -189,7 +190,7 @@ export function createRacingSlice(
       }));
 
       // Construct and run the trial race
-      const trialRace = buildTrialRace(horse!, opponent, distance, surface, s.day);
+      const trialRace = buildTrialRace(horse!, opponent, distance, surface, s.day, discipline);
       const result = simulateRace(
         trialRace,
         [horse!, opponent],
