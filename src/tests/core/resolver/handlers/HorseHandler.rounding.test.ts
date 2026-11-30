@@ -53,6 +53,7 @@ describe("HorseHandler — stat rounding", () => {
         acceleration: 50,
         temperament: 40,
         conformation: 30,
+        jumping: 50,
         consistency: 20,
       },
     });
@@ -76,6 +77,7 @@ describe("HorseHandler — stat rounding", () => {
         acceleration: 50,
         temperament: 40,
         conformation: 30,
+        jumping: 50,
         consistency: 20,
       },
     });
@@ -99,6 +101,7 @@ describe("HorseHandler — stat rounding", () => {
         acceleration: 50,
         temperament: 40,
         conformation: 30,
+        jumping: 50,
         consistency: 20,
       },
     });
@@ -185,6 +188,7 @@ describe("HorseHandler — stat rounding", () => {
         acceleration: 50,
         temperament: 40,
         conformation: 30,
+        jumping: 50,
         consistency: 20,
       },
     });

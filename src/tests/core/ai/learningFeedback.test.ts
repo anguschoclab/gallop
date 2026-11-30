@@ -49,6 +49,7 @@ function createMockHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     ...overrides,
   });

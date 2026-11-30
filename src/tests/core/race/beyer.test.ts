@@ -79,6 +79,7 @@ describe("beyer.ts", () => {
           consistency: 80,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
         form: 10,
         energy: 100,
@@ -97,6 +98,7 @@ describe("beyer.ts", () => {
           consistency: 50,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
         corneringAptitude: 0.1, // Poor aptitude ensures penalty applies fully
         climbingAptitude: 0.1,

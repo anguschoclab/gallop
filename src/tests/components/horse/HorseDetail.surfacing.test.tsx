@@ -38,6 +38,7 @@ describe("HorseDetail surfacing", () => {
       acceleration: 85,
       temperament: 80,
       conformation: 85,
+      jumping: 50,
       consistency: 90,
     },
     insurancePolicy: {

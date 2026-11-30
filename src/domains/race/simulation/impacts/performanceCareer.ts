@@ -21,12 +21,20 @@ import {
 import { generateTrainerStatsImpact } from "@/domains/race/simulation/impacts/trainerStats";
 import type { StaffMember } from "@/domains/staff/model/staffTypes";
 import type { Race, Horse, RaceResult, RaceEntry } from "@/platform/game/types";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 
 export function generatePerformanceCareerImpacts(
   horse: Horse,
   r: RaceResult,
   race: Race,
-  runner: { horseId: string; gate?: number; lane?: number } | undefined,
+  runner:
+    | {
+        horseId: string;
+        gate?: number;
+        lane?: number;
+        dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
+      }
+    | undefined,
   classBonus: number,
   calibratedPars: Record<number, number>,
   splitEntryMaps: Map<string, { horseId: string; rank: number }>[],
@@ -56,7 +64,8 @@ export function generatePerformanceCareerImpacts(
     impacts.push(fameImpact);
   }
 
-  // Beyer and recovery impacts
+  // Beyer and recovery impacts. Jumps races keep the recovery drain but emit
+  // no Beyer update (Beyer figures are a flat-racing metric).
   const { beyerImpact, recoveryImpact } = generateBeyerAndRecoveryImpacts(
     horse,
     r.position,
@@ -68,9 +77,14 @@ export function generatePerformanceCareerImpacts(
     rng,
     getId,
   );
-  impacts.push(beyerImpact, recoveryImpact);
+  const jumps = isJumpsDiscipline(race.discipline ?? race.raceFormat);
+  if (jumps) {
+    impacts.push(recoveryImpact);
+  } else {
+    impacts.push(beyerImpact, recoveryImpact);
+  }
 
-  const beyerValue = beyerImpact.beyer;
+  const beyerValue = jumps ? 0 : beyerImpact.beyer;
 
   // Pattern jump detection — inbox notification for Graded races
   const patternJumpImpact = generatePatternJumpImpact(horse, beyerValue, race, newDay, rng, getId);
@@ -108,7 +122,7 @@ export function generatePerformanceCareerImpacts(
   // to the aptitude range).
   const currentApt = horse.distanceAptitude ?? 1600;
   const shifted = currentApt + (race.distance - currentApt) * 0.05;
-  const newApt = Math.max(800, Math.min(3200, shifted));
+  const newApt = Math.max(800, Math.min(7000, shifted));
   const aptDelta = newApt - currentApt;
   if (Math.abs(aptDelta) >= 1) {
     const scaling = computeDistanceScaling(currentApt, race.distance);

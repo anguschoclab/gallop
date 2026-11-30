@@ -20,6 +20,7 @@ describe("programs", () => {
           consistency: archetype.targetPhenotype.consistency * 100,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       });
 
@@ -53,6 +54,7 @@ describe("programs", () => {
           consistency: 0, // Ignored
           temperament: 0,
           conformation: 0,
+          jumping: 50,
         },
       });
 
@@ -76,6 +78,7 @@ describe("programs", () => {
           consistency: archetype.targetPhenotype.consistency * 100,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       });
 

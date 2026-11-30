@@ -45,6 +45,7 @@ function makeFacilities(overrides: Partial<PlayerFacilities> = {}): PlayerFacili
     rehab_center: undefined,
     jockey_academy: undefined,
     museum: undefined,
+    schooling_fences: undefined,
   };
   return { ...base, ...overrides };
 }
@@ -145,6 +146,7 @@ describe("selectFacilityToUpgrade", () => {
       rehab_center: undefined,
       jockey_academy: undefined,
       museum: undefined,
+      schooling_fences: undefined,
     };
     const result = selectFacilityToUpgrade(state, emptyFacilities, stable, 1);
     expect(result).toBeNull();

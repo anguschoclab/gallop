@@ -182,7 +182,9 @@ export function HeadToHeadSection({ horses }: { horses: Horse[] }) {
                     />
                   </div>
                   <div className="flex justify-between text-xs">
-                    <Hint content={`Average finish time across the ${SIM_ITERATIONS} simulated runs at the distance and surface selected above, against the same field of horses shown here. Lower is faster.`}>
+                    <Hint
+                      content={`Average finish time across the ${SIM_ITERATIONS} simulated runs at the distance and surface selected above, against the same field of horses shown here. Lower is faster.`}
+                    >
                       <span className="text-foreground/50 cursor-help">Avg Time</span>
                     </Hint>
                     <NumericValue

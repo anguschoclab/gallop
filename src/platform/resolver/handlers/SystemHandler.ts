@@ -43,6 +43,33 @@ import { distanceBucket } from "@/domains/race/simulation/beyer";
 import { getReputationTier, createReputationEvent } from "@/domains/reputation/simulation";
 import { addReservedName } from "@/domains/horse/simulation/naming/reservedNames";
 import { trackRecordKey } from "@/domains/history/model/historyTypes";
+import type { InquiryType, InquiryOutcome } from "@/domains/stewards/model/stewardTypes";
+import type { WritableDraft } from "immer";
+import type { GameState } from "@/platform/game/types";
+
+/**
+ * Stamp a stewards outcome/type onto the accused horse's raceHistory entry for
+ * the given race — the durable record that survives race pruning and backs the
+ * stewards column on results surfaces.
+ * @param draft
+ * @param raceId
+ * @param horseId
+ * @param type
+ * @param outcome
+ */
+function stampStewardsOnHistory(
+  draft: WritableDraft<GameState>,
+  raceId: string,
+  horseId: string,
+  type: InquiryType,
+  outcome?: InquiryOutcome,
+): void {
+  const horse = draft.horses?.[horseId];
+  const entry = horse?.raceHistory?.find((e) => e.raceId === raceId);
+  if (!entry) return;
+  entry.stewardsType = type;
+  if (outcome !== undefined) entry.stewardsOutcome = outcome;
+}
 
 const IMPACT_HANDLERS: Record<string, ImpactHandlerFunction> = {
   log: (draft, impact) => {
@@ -290,6 +317,14 @@ const IMPACT_HANDLERS: Record<string, ImpactHandlerFunction> = {
       if (!race.inquiries) race.inquiries = [];
       race.inquiries.push(inquiry);
     }
+    // Durable stamp on the accused horse's race record
+    stampStewardsOnHistory(
+      draft,
+      inquiry.raceId,
+      inquiry.accusedHorseId,
+      inquiry.type,
+      inquiry.outcome,
+    );
   },
 
   stewards_resolution: (draft, impact, lookupMaps) => {
@@ -309,6 +344,9 @@ const IMPACT_HANDLERS: Record<string, ImpactHandlerFunction> = {
           jockey.suspendedUntil = draft.day + suspensionDays;
         }
       }
+
+      // Re-stamp the final outcome on the accused horse's race record
+      stampStewardsOnHistory(draft, inquiry.raceId, inquiry.accusedHorseId, inquiry.type, outcome);
     }
   },
 };

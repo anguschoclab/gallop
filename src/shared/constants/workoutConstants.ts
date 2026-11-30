@@ -16,6 +16,7 @@ export const TRAINING_COST_MAP: Record<string, number> = {
   swimming: 80,
   gallop: 70,
   treadmill: 85,
+  jump_work: 95,
 };
 
 export const TRAINING_ENERGY_MAP: Record<string, number> = {
@@ -28,6 +29,7 @@ export const TRAINING_ENERGY_MAP: Record<string, number> = {
   swimming: -15,
   gallop: -16,
   treadmill: -14,
+  jump_work: -24,
 };
 
 export const TRAINING_ENERGY_REST = 30;
@@ -45,6 +47,7 @@ export const WORKOUT_INTENSITIES: Record<string, number> = {
   gate_work: 15,
   bullet: 20,
   treadmill: 8,
+  jump_work: 18,
 };
 
 export interface TrainingFacilityRequirement {
@@ -63,4 +66,5 @@ export const TRAINING_FACILITY_REQUIREMENTS: Record<string, TrainingFacilityRequ
   gate_work: { facilityType: "starting_gates", minLevel: "standard" },
   bullet: { facilityType: "barn", minLevel: "elite" },
   treadmill: { facilityType: "treadmill", minLevel: "standard" },
+  jump_work: { facilityType: "schooling_fences", minLevel: "basic" },
 };

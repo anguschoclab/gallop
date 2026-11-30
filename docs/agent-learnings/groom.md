@@ -26,4 +26,4 @@
 ## 2024-11-21 - Explaining disabled actions
 
 **Learning:** When actions are disabled due to a lack of resources (like cash), silently failing or disabling without explanation can be confusing.
-**Action:** Always wrap disabled financial action buttons (e.g. buying syndicate shares) with tooltips (`TooltipProvider` > `Tooltip` > `TooltipTrigger` > `span` with `tabIndex={0}`) explaining *why* they are disabled (e.g., "Not enough cash").
+**Action:** Always wrap disabled financial action buttons (e.g. buying syndicate shares) with tooltips (`TooltipProvider` > `Tooltip` > `TooltipTrigger` > `span` with `tabIndex={0}`) explaining _why_ they are disabled (e.g., "Not enough cash").

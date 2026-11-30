@@ -39,7 +39,9 @@ export function resolveRunningStyle(styleLocus: Locus): RunningStyle {
  */
 export function resolveDistanceAptitude(locus: Locus): number {
   const sum = locus[0] + locus[1];
-  return 800 + sum * 120;
+  const base = 800 + sum * 120;
+  // Stayer tail: sums above 15 keep extending toward marathon trips.
+  return sum > 15 ? base + (sum - 15) * 250 : base;
 }
 
 /**

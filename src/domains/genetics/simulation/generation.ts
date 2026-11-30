@@ -169,6 +169,7 @@ export function generateGenotype(
       stamina: rollStatDNA(),
       acceleration: rollStatDNA(),
       consistency: rollStatDNA(),
+      jumping: rollStatDNA(),
     },
     preferences: {
       distance: [rng.range(1, 10), rng.range(1, 10)],

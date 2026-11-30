@@ -35,7 +35,8 @@ export type FacilityType =
   | "nutrition_lab" // Feed quality, growth optimization
   | "rehab_center" // Extended injury recovery options
   | "jockey_academy" // Apprentice jockey training & progression
-  | "museum"; // Historical legacy & prestige exhibition
+  | "museum" // Historical legacy & prestige exhibition
+  | "schooling_fences"; // Enables jump work training for steeplechase horses
 
 /**
  * Individual facility data
@@ -101,6 +102,7 @@ export const FACILITY_NAMES: Record<FacilityType, string> = {
   rehab_center: "Rehabilitation Center",
   jockey_academy: "Jockey Academy",
   museum: "Racing Heritage Museum",
+  schooling_fences: "Schooling Fences",
 };
 
 /**
@@ -121,6 +123,8 @@ export const FACILITY_DESCRIPTIONS: Record<FacilityType, string> = {
     "Dedicated training ground for apprentice jockeys, accelerating skill progression.",
   museum:
     "Exhibits trophies, silks, and legendary bloodlines, amplifying stable prestige and public esteem.",
+  schooling_fences:
+    "Practice hurdles and steeplechase fences. Enables jump work sessions that train a horse's jumping.",
 };
 
 /**
@@ -139,6 +143,7 @@ export const FACILITY_ENABLED_WORKOUTS: Record<FacilityType, string[]> = {
   rehab_center: [],
   jockey_academy: [],
   museum: [],
+  schooling_fences: ["jump_work"],
 };
 
 export const FACILITY_TIER_LABELS: Record<FacilityLevel, string> = {

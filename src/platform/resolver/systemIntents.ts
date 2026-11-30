@@ -48,7 +48,12 @@ export interface PregnancyResolutionIntent extends Intent {
 export interface RaceResolutionIntent extends Intent {
   type: "race_resolution";
   raceId: string;
-  results: { horseId: string; position: number; time: number }[];
+  results: {
+    horseId: string;
+    position: number;
+    time: number;
+    dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
+  }[];
   /** The live session's simulated field, when the race was resolved live.
    *  Lets the resolution phase reuse it instead of re-running simulateRace. */
   runners?: import("@/domains/race/simulation/types").RaceRunner[];

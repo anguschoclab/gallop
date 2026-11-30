@@ -42,6 +42,7 @@ function makeHorse(id: string, speed: number, stamina: number): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
   });
 }

@@ -44,6 +44,10 @@ export type Track = {
   name: string;
   country: string;
   courses: CourseSpecification[];
+  /** Dedicated National Hunt / jumps venue — cards are mostly hurdles and chases. */
+  jumps?: boolean;
+  /** Dual-purpose venue — cards mix a minority of jumps races with flat. */
+  jumpsMixed?: boolean;
   elevation?: number; // altitude above sea level
   osmId?: string;
 };

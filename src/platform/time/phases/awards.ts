@@ -14,7 +14,10 @@
  */
 
 import type { PipelineContext } from "@/platform/time/pipeline";
-import { determineRegionalWinners } from "@/domains/awards/simulation/scoring";
+import {
+  determineRegionalWinners,
+  determineJumpsJockeyWinners,
+} from "@/domains/awards/simulation/scoring";
 import { dayOfYear } from "@/domains/calendar/simulation/dateFormatting";
 import { generateUUID } from "@/shared/uuid/uuid";
 import type { AwardRegion, RegionalAward } from "@/domains/awards/model/types";
@@ -70,6 +73,15 @@ export const awardsPhase = {
 
       // Determine winners for this region
       const winners = determineRegionalWinners(Object.values(state.horses), year, region, raceMap);
+      winners.push(
+        ...determineJumpsJockeyWinners(
+          Object.values(state.horses),
+          Object.values(state.jockeys ?? {}),
+          raceMap,
+          year,
+          region,
+        ),
+      );
 
       if (winners.length === 0) {
         updatedLastAwardYear[region] = year;

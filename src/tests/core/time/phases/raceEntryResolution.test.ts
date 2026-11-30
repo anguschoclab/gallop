@@ -141,6 +141,7 @@ describe("raceEntryResolutionPhase", () => {
           consistency: 50,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       });
       const challenger = createTestHorse({
@@ -153,6 +154,7 @@ describe("raceEntryResolutionPhase", () => {
           consistency: 80,
           temperament: 80,
           conformation: 80,
+          jumping: 50,
         },
       });
       const state: GameState = {
@@ -215,6 +217,7 @@ describe("raceEntryResolutionPhase", () => {
           consistency: 65,
           temperament: 65,
           conformation: 65,
+          jumping: 50,
         },
       });
       const challenger = createTestHorse({
@@ -227,6 +230,7 @@ describe("raceEntryResolutionPhase", () => {
           consistency: 66,
           temperament: 66,
           conformation: 66,
+          jumping: 50,
         },
       });
       const state: GameState = {
@@ -288,6 +292,7 @@ describe("raceEntryResolutionPhase", () => {
           consistency: 90,
           temperament: 90,
           conformation: 90,
+          jumping: 50,
         },
       });
       const state: GameState = {

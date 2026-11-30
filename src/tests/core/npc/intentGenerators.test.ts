@@ -594,6 +594,7 @@ describe("generateNpcIntents auction consignment", () => {
         consistency: 20,
         temperament: 20,
         conformation: 20,
+        jumping: 50,
       },
     });
 
@@ -646,6 +647,7 @@ describe("generateNpcIntents auction consignment", () => {
         consistency: 20,
         temperament: 20,
         conformation: 20,
+        jumping: 50,
       },
     });
 

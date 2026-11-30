@@ -29,6 +29,7 @@ describe("hazard model dt-invariance", () => {
           consistency: 70,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       });
       return buildRunner(horse, true, distance, "Turf", getConditionsModifier({}));

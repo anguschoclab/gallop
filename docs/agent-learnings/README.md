@@ -7,16 +7,16 @@ agent persona as it worked on the codebase.
 The personas — distilled, with their learnings folded in — now live as Claude
 agents in `.claude/agents/`:
 
-| Journal      | Claude agent | Specialty                                   |
-| ------------ | ------------ | ------------------------------------------- |
-| `anvil.md`   | `anvil`      | Type safety — eliminating `any` casts       |
-| `bolt.md`    | `bolt`       | Render performance, memoization             |
-| `groom.md`   | `groom`      | UX polish — empty states, disabled tooltips |
-| `herald.md`  | `herald`     | Narrative/flavor content                    |
-| `mason.md`   | `mason`      | Dead-code removal                           |
-| `palette.md` | `palette`    | Accessibility                               |
-| `sentinel.md`| `sentinel`   | Security patterns                           |
-| `tipster.md` | `tipster`    | Horse-insight system domain                 |
+| Journal       | Claude agent | Specialty                                   |
+| ------------- | ------------ | ------------------------------------------- |
+| `anvil.md`    | `anvil`      | Type safety — eliminating `any` casts       |
+| `bolt.md`     | `bolt`       | Render performance, memoization             |
+| `groom.md`    | `groom`      | UX polish — empty states, disabled tooltips |
+| `herald.md`   | `herald`     | Narrative/flavor content                    |
+| `mason.md`    | `mason`      | Dead-code removal                           |
+| `palette.md`  | `palette`    | Accessibility                               |
+| `sentinel.md` | `sentinel`   | Security patterns                           |
+| `tipster.md`  | `tipster`    | Horse-insight system domain                 |
 
 These journals are kept for provenance — the agent files carry the actionable
 rules; these carry the original dates and context.

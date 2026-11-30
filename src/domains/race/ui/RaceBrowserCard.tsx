@@ -1,9 +1,12 @@
+import { useMemo } from "react";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
 import { WeatherForecastStrip } from "@/domains/race/ui/WeatherForecastStrip";
 import { gradeColor } from "@/domains/race/application/raceFacade";
 import { getCountry } from "@/shared/data/gradedRaces";
-import type { Race } from "@/platform/game/types";
+import type { GameState, Race } from "@/platform/game/types";
+import { useGameWithShallow } from "@/platform/game/store";
+import { crowdForRace } from "@/domains/race/model/crowdSize";
 
 interface Props {
   race: Race;
@@ -11,6 +14,17 @@ interface Props {
 
 export function RaceBrowserCard({ race }: Props) {
   const hasOwnedEntry = race.entries.some((e) => e.ownership?.type === "player");
+  const horses = useGameWithShallow((s: GameState) => s.horses);
+  const jockeys = useGameWithShallow((s: GameState) => s.jockeys);
+  const crowd = useMemo(
+    () =>
+      crowdForRace(
+        race,
+        new Map(Object.entries(horses ?? {})),
+        new Map(Object.entries(jockeys ?? {})),
+      ),
+    [race, horses, jockeys],
+  );
 
   return (
     <Card
@@ -29,6 +43,11 @@ export function RaceBrowserCard({ race }: Props) {
                 </Badge>
               )}
               {hasOwnedEntry && <Badge className="bg-success text-background">Entered</Badge>}
+              {race.resolved && (race.inquiries?.length ?? 0) > 0 && (
+                <Badge variant="outline" className="border-amber-500/40 text-amber-500">
+                  Stewards
+                </Badge>
+              )}
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
               <span className="font-medium text-foreground">{race.graded?.track}</span>
@@ -40,6 +59,7 @@ export function RaceBrowserCard({ race }: Props) {
                 · Purse{" "}
                 <span className="font-medium text-foreground">${race.purse.toLocaleString()}</span>
               </span>
+              {race.entries.length > 0 && <span>· Crowd ~{crowd.toLocaleString("en-US")}</span>}
             </div>
             <div className="mt-2">
               <WeatherForecastStrip

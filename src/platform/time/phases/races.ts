@@ -86,7 +86,9 @@ export const racesPhase = {
                 title: `Race Deadline: ${race.name}`,
                 body: `The entry deadline for ${race.name} is in 7 days. ${
                   horse?.name || "Your horse"
-                } is targeted for this race.`,
+                } is targeted for this race.${
+                  race.graded?.grade ? ` ${race.graded.grade}` : ""
+                } ${race.distance}m ${race.surface} · purse $${race.purse.toLocaleString("en-US")}.`,
                 cta: {
                   label: "View Race",
                   route: "race.$raceId",

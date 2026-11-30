@@ -102,6 +102,7 @@ describe("calculateLotValuation", () => {
         consistency: 1,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       age: 7,
     });
@@ -118,6 +119,7 @@ describe("calculateLotValuation", () => {
         consistency: 60,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const excellent = mkHorse({
@@ -128,6 +130,7 @@ describe("calculateLotValuation", () => {
         consistency: 60,
         temperament: 50,
         conformation: 90,
+        jumping: 50,
       },
     });
     const stable = mkStable("trader");
@@ -145,6 +148,7 @@ describe("calculateLotValuation", () => {
         consistency: 60,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const excellent = mkHorse({
@@ -155,6 +159,7 @@ describe("calculateLotValuation", () => {
         consistency: 60,
         temperament: 90,
         conformation: 50,
+        jumping: 50,
       },
     });
     const stable = mkStable("trader");
@@ -193,6 +198,7 @@ describe("calculateNpcBid", () => {
         consistency: 1,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       age: 7,
     });
@@ -340,6 +346,7 @@ describe("resolveAuctionSale", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const bidder = mkStable("aggressive", "elite", { id: "bidder", cash: 5000000 });

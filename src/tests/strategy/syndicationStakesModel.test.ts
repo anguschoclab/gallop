@@ -20,6 +20,7 @@ describe("Syndication Stakes Model & Commercial Projections", () => {
         consistency: 85,
         temperament: 70,
         conformation: 75,
+        jumping: 50,
       },
       raceHistory: [
         { raceId: "r1", raceName: "Breeders Classic", grade: "G1", position: 1, day: 50 },

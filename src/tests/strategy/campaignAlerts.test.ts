@@ -106,6 +106,96 @@ describe("Campaign Alerts: Field Full Bumping & Injury Notifications", () => {
     expect(fieldFullFlag).toBeDefined();
   });
 
+  it("bump mail body includes race grade, distance, surface and purse when known", () => {
+    const horse = createTestHorse({
+      id: asHorseId("horse-auto-2"),
+      name: "Thunder Bolt",
+      ownership: makePlayerOwned(),
+      energy: 90,
+      age: 3,
+    });
+
+    const fullRace: Race = {
+      id: "race-full-2",
+      name: "Breeders Cup Classic",
+      day: 100,
+      fieldSize: 2,
+      entryFee: 5000,
+      purse: 500000,
+      distance: 2000,
+      surface: "Dirt",
+      track: "Del Mar",
+      graded: { key: "bc-classic", grade: "G1", track: "Del Mar", surface: "Dirt" },
+      entries: [
+        { horseId: asHorseId("npc-1"), ownership: makeNpcOwned(asNpcStableId("stable-npc-1")) },
+        { horseId: asHorseId("npc-2"), ownership: makeNpcOwned(asNpcStableId("stable-npc-2")) },
+      ],
+      resolved: false,
+      cancelled: false,
+    } as unknown as Race;
+
+    const campaign: HorseCampaign = {
+      horseId: horse.id,
+      goalType: "chase_g1",
+      autoManaged: true,
+      createdDay: 1,
+      lastReviewedDay: 95,
+      flags: [],
+      confirmedAptitudes: {
+        surfaceStarts: { Turf: 0, Dirt: 3, Synthetic: 0 },
+        distanceBandStarts: { sprint: 0, mile: 3, intermediate: 0, staying: 0 },
+      },
+      slots: [
+        {
+          dayTarget: 100,
+          dayWindow: 5,
+          raceId: fullRace.id,
+          role: "target",
+          status: "planned",
+        },
+      ],
+    };
+
+    const dummyState = {
+      day: 98,
+      cash: 50000,
+      horses: { [horse.id]: horse },
+      races: { [fullRace.id]: fullRace },
+      campaigns: [campaign],
+      inbox: [],
+    } as unknown as GameState;
+
+    const context: PipelineContext = {
+      state: dummyState,
+      newDay: 98,
+      previousDay: 97,
+      horseMap: new Map([[horse.id, horse]]),
+      raceMap: new Map([[fullRace.id, fullRace]]),
+      stableMap: new Map(),
+      jockeyMap: new Map(),
+      intents: [],
+      impacts: [],
+      impactLog: [],
+      logs: [],
+      dailyRng: createRng(12345),
+    };
+
+    const nextContext = schedulerPhase.execute(context);
+
+    const inboxImpact = nextContext.impacts.find(
+      (imp) =>
+        imp.type === "inbox_message" &&
+        (imp as any).message?.title?.includes("Bumped") &&
+        (imp as any).message?.category === "race",
+    );
+    expect(inboxImpact).toBeDefined();
+    const body = (inboxImpact as any).message.body as string;
+    expect(body).toContain("G1");
+    expect(body).toContain("2000");
+    expect(body).toContain("Dirt");
+    expect(body).toContain("500,000");
+  });
+
   it("emits an inbox message when player entry is rejected because field is full and no bump is possible", () => {
     const weakHorse = createTestHorse({
       id: asHorseId("horse-weak"),
@@ -119,6 +209,7 @@ describe("Campaign Alerts: Field Full Bumping & Injury Notifications", () => {
         consistency: 40,
         temperament: 40,
         conformation: 40,
+        jumping: 50,
       },
     });
 
@@ -133,6 +224,7 @@ describe("Campaign Alerts: Field Full Bumping & Injury Notifications", () => {
         consistency: 90,
         temperament: 90,
         conformation: 90,
+        jumping: 50,
       },
     });
 
@@ -147,6 +239,7 @@ describe("Campaign Alerts: Field Full Bumping & Injury Notifications", () => {
         consistency: 90,
         temperament: 90,
         conformation: 90,
+        jumping: 50,
       },
     });
 

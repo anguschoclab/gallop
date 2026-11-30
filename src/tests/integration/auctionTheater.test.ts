@@ -96,6 +96,7 @@ describe("auctionTheater integration", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const bidder = mkStable({ id: "bidder", cash: 5000000 });
@@ -135,6 +136,7 @@ describe("auctionTheater integration", () => {
         consistency: 40,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       potential: 50,
     });

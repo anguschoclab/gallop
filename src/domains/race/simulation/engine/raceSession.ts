@@ -23,6 +23,13 @@ import type { Runner, PaceContext } from "@/domains/race/simulation/engine/runne
 import type { RunnerFactorLedger } from "@/domains/race/simulation/factorLedger";
 import { DEFAULT_DT } from "@/domains/race/model/engine/constants";
 import { SPLIT_FRACTIONS } from "@/domains/race/model/raceBroadcastConstants";
+import {
+  processFenceCrossing,
+  checkPullUp,
+  type FenceEvent,
+} from "@/domains/race/simulation/engine/fenceEvents";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
+import type { DnfReason } from "@/domains/race/model/jumpsConstants";
 
 export interface RaceSessionOptions {
   distance: number;
@@ -42,11 +49,21 @@ export interface RaceSessionOptions {
   onTick?: (sortedField: Runner[], simTime: number, silent: boolean) => void;
   /** Called after each tick — return false to stop (cancellation). */
   shouldContinue?: () => boolean;
+  /** Jumps discipline ("hurdle"/"chase"); flat/undefined draws zero extra rng. */
+  discipline?: "flat" | "hurdle" | "chase";
+  /** Fence positions in meters for a jumps race. */
+  fencePositions?: number[];
 }
 
 export interface RaceSessionResult {
-  result: { horseId: string; position: number; time: number }[];
-  finishOrder: { horseId: string; position: number; time: number; gate: number }[];
+  result: { horseId: string; position: number; time: number; dnfReason?: DnfReason }[];
+  finishOrder: {
+    horseId: string;
+    position: number;
+    time: number;
+    gate: number;
+    dnfReason?: DnfReason;
+  }[];
   snapshots: RaceSnapshot[];
   paceSnapshots: PaceSnapshot[];
   factorLedgers: Record<string, RunnerFactorLedger>;
@@ -62,7 +79,14 @@ export class RaceSimulationSession {
   readonly splitCrossings = new Map<string, number[]>();
   readonly snapshots: RaceSnapshot[] = [];
   readonly paceSnapshots: PaceSnapshot[] = [];
-  readonly finishOrder: { horseId: string; position: number; time: number; gate: number }[] = [];
+  readonly finishOrder: {
+    horseId: string;
+    position: number;
+    time: number;
+    gate: number;
+    dnfReason?: DnfReason;
+  }[] = [];
+  readonly fenceEvents: FenceEvent[] = [];
 
   simTime = 0;
   cancelled = false;
@@ -81,6 +105,8 @@ export class RaceSimulationSession {
   private readonly splitMarkers: number[];
   private finishedCount = 0;
   private tickCount = 0;
+  /** horseIds that fell at each fence index (for brought-down rolls). */
+  private readonly fallersByFence = new Map<number, Set<string>>();
 
   constructor(runners: Runner[], options: RaceSessionOptions) {
     this.runners = runners;
@@ -188,6 +214,11 @@ export class RaceSimulationSession {
         numRunners,
       );
 
+      // Jumps races: roll fence incidents AFTER stepRunner, only when the
+      // discipline is hurdle/chase — flat races draw zero extra rng.
+      if (isJumpsDiscipline(this.opts.discipline) && r.finishTime === null) {
+        this.processFences(r, pace.progress, t);
+      }
       if (this.opts.trackSplits) this.recordSplit(r, posBefore, t + dt);
       if (r.finishTime !== null) {
         this.finishedCount++;
@@ -249,6 +280,7 @@ export class RaceSimulationSession {
         position: 0,
         time: r.finishTime ?? Infinity,
         gate: r.gate,
+        dnfReason: r.dnfReason,
       }))
       .sort(compareFinishOrder);
     for (let i = 0; i < ranked.length; i++) ranked[i].position = i + 1;
@@ -263,7 +295,12 @@ export class RaceSimulationSession {
     }
 
     return {
-      result: ranked.map((r) => ({ horseId: r.horseId, position: r.position, time: r.time })),
+      result: ranked.map((r) => ({
+        horseId: r.horseId,
+        position: r.position,
+        time: r.time,
+        dnfReason: r.dnfReason,
+      })),
       finishOrder: ranked,
       snapshots: this.snapshots,
       paceSnapshots: this.paceSnapshots,
@@ -272,6 +309,44 @@ export class RaceSimulationSession {
       simTime: this.simTime,
       cancelled: this.cancelled,
     };
+  }
+
+  /**
+   * Roll fence crossings and pull-up checks for one runner on a jumps race.
+   * Consumes rng only when a fence is crossed or a pull-up roll is gated in.
+   * @param r
+   * @param progress
+   * @param tick
+   */
+  private processFences(r: Runner, progress: number, tick: number): void {
+    const format = this.opts.discipline as "hurdle" | "chase";
+    const fences = this.opts.fencePositions ?? r.fencePositions ?? [];
+    const goingMul =
+      r.trackCondition === "soft" || r.trackCondition === "yielding"
+        ? 1.3
+        : r.trackCondition === "heavy"
+          ? 1.5
+          : 1;
+
+    let idx = r.nextFenceIdx ?? 0;
+    while (idx < fences.length && r.position >= fences[idx] && r.finishTime === null) {
+      const fallers = this.fallersByFence.get(idx) ?? new Set<string>();
+      const ev = processFenceCrossing(r, idx, format, goingMul, fallers, this.opts.rng, tick);
+      if (ev) {
+        this.fenceEvents.push(ev);
+        if (ev.kind === "fell" || ev.kind === "unseated" || ev.kind === "brought_down") {
+          if (!this.fallersByFence.has(idx)) this.fallersByFence.set(idx, new Set());
+          this.fallersByFence.get(idx)!.add(r.horseId);
+        }
+      }
+      idx++;
+    }
+    r.nextFenceIdx = idx;
+
+    if (r.finishTime === null) {
+      const ev = checkPullUp(r, format, progress, this.opts.rng, tick);
+      if (ev) this.fenceEvents.push(ev);
+    }
   }
 
   private recordSplit(r: Runner, posBefore: number, simTimeAfterStep: number): void {
@@ -292,7 +367,13 @@ export class RaceSimulationSession {
 
   private recordFinish(r: Runner): void {
     if (r.finishTime === null) return;
-    this.finishOrder.push({ horseId: r.horseId, position: 0, time: r.finishTime, gate: r.gate });
+    this.finishOrder.push({
+      horseId: r.horseId,
+      position: 0,
+      time: r.finishTime,
+      gate: r.gate,
+      dnfReason: r.dnfReason,
+    });
     this.finishOrder.sort(compareFinishOrder);
     for (let i = 0; i < this.finishOrder.length; i++) this.finishOrder[i].position = i + 1;
   }
@@ -305,6 +386,7 @@ export class RaceSimulationSession {
       velocity: r.velocity,
       seekContribution: r.lastSeekContribution ?? 0,
       spurtContribution: r.lastSpurtContribution ?? 0,
+      dnfReason: r.dnfReason,
     }));
     return { t: this.simTime, horses: horseSnapshots };
   }

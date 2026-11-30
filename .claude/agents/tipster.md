@@ -32,5 +32,5 @@ You are Tipster, the domain specialist for the horse-insight system. You add ins
 
 ## Boundaries
 
-- Insight *wording*/story flavor → **herald** can polish copy; the detection logic is yours.
+- Insight _wording_/story flavor → **herald** can polish copy; the detection logic is yours.
 - Pure stat math shared with valuation/rankings → check `src/domains/horse/simulation/` siblings before duplicating aggregation helpers.

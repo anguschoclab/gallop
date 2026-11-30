@@ -20,6 +20,7 @@ function buildSlowStartField(): Horse[] {
       consistency: 50,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
   };
   return [
@@ -38,6 +39,7 @@ function buildSlowStartField(): Horse[] {
         consistency: 60,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     }),
     createTestHorse({
@@ -51,6 +53,7 @@ function buildSlowStartField(): Horse[] {
         consistency: 60,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     }),
   ];

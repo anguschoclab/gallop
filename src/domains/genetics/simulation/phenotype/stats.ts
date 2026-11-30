@@ -37,6 +37,10 @@ export function resolveStats(
     stamina: sumLoci(stats.stamina),
     acceleration: sumLoci(stats.acceleration),
     consistency: sumLoci(stats.consistency),
+    // Legacy genotypes lack jumping loci; derive from stamina/acceleration.
+    jumping: stats.jumping
+      ? sumLoci(stats.jumping)
+      : Math.round((sumLoci(stats.stamina) + sumLoci(stats.acceleration)) / 2),
     temperament,
     conformation,
   };

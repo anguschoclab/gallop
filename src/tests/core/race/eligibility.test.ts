@@ -75,6 +75,7 @@ describe("isHorseEligibleForRace", () => {
         consistency: 30,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const r = mkRace({ minStat: 70 });
@@ -90,6 +91,7 @@ describe("isHorseEligibleForRace", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const r = mkRace({ minStat: 70 });

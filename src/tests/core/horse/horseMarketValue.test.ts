@@ -133,6 +133,7 @@ describe("horseMarketValue", () => {
         consistency: 1,
         temperament: 1,
         conformation: 1,
+        jumping: 50,
       },
       potential: 1,
       fame: 0,

@@ -48,6 +48,7 @@ import {
 import { calculateWindEffect } from "@/domains/race/simulation/engine/windEffects";
 import type { RunnerFactorLedger } from "@/domains/race/simulation/factorLedger";
 import { RaceSimulationSession } from "@/domains/race/simulation/engine/raceSession";
+import type { DnfReason } from "@/domains/race/model/jumpsConstants";
 
 export { computePaceContext } from "@/domains/race/simulation/engine/paceContext";
 export { calculateWindEffect } from "@/domains/race/simulation/engine/windEffects";
@@ -282,6 +283,9 @@ export function stepRunner(
  * @param {boolean} [recordSnapshots=false] - Whether to record per-tick snapshots for replay visualization.
  * @param windKph
  * @param windDirectionDeg
+ * @param jumps
+ * @param jumps.discipline
+ * @param jumps.fencePositions
  * @returns {Object} Final race results and optional snapshots.
  */
 export function runRaceToCompletion(
@@ -294,8 +298,9 @@ export function runRaceToCompletion(
   recordSnapshots: boolean = false,
   windKph?: number,
   windDirectionDeg?: number,
+  jumps?: { discipline: "hurdle" | "chase"; fencePositions: number[] },
 ): {
-  result: { horseId: string; position: number; time: number }[];
+  result: { horseId: string; position: number; time: number; dnfReason?: DnfReason }[];
   snapshots: RaceSnapshot[];
   paceSnapshots: PaceSnapshot[];
   factorLedgers: Record<string, RunnerFactorLedger>;
@@ -310,6 +315,8 @@ export function runRaceToCompletion(
     windDirectionDeg,
     snapshotEveryTicks: recordSnapshots ? 1 : 0,
     recordPaceSnapshots: true,
+    discipline: jumps?.discipline,
+    fencePositions: jumps?.fencePositions,
   });
   const outcome = session.runToCompletion();
   return {

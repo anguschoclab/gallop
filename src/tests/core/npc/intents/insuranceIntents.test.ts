@@ -37,6 +37,7 @@ describe("generateNpcInsuranceIntents", () => {
       consistency: 88,
       temperament: 70,
       conformation: 90,
+      jumping: 50,
     },
     insurancePolicy: undefined,
   });

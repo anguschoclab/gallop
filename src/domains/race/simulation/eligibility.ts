@@ -11,7 +11,8 @@
 import type { Horse, Race } from "@/platform/game/types";
 import type { Hemisphere } from "@/platform/game/types";
 import { isGenderEligible as checkGenderEligibility } from "@/domains/horse/simulation/gender";
-import { calculateOverallRating, getCareerStats } from "@/domains/horse/simulation/stats";
+import { calculateOverallRating } from "@/domains/horse/simulation/stats";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 import { getCurrentYear } from "@/domains/race/simulation/schedule";
 import {
   DEFAULT_MIN_AGE_NORTHERN,
@@ -140,18 +141,27 @@ export function isHorseEligibleForRace(
     return false;
   }
 
+  // Win records are pooled by discipline: flat wins don't disqualify a horse
+  // from jump maidens/N-races, and vice versa. Legacy entries without
+  // raceFormat count as flat.
+  const raceIsJumps = isJumpsDiscipline(race.discipline ?? race.raceFormat);
+  const samePool = (entryFormat?: string): boolean =>
+    (entryFormat === "hurdle" || entryFormat === "chase") === raceIsJumps;
+
   // Check Maiden races explicitly (must have 0 wins)
   if (race.raceClass?.toLowerCase().includes("maiden")) {
-    const hasWon = horse.raceHistory.some((r) => r.position === POSITION_WIN);
+    const hasWon = horse.raceHistory.some(
+      (r) => r.position === POSITION_WIN && samePool(r.raceFormat),
+    );
     if (hasWon) return false;
   }
 
   // Check win conditions
   if (race.winCondition) {
-    const allWins = horse.raceHistory.filter((r) => r.position === 1);
+    const allWins = horse.raceHistory.filter((r) => r.position === 1 && samePool(r.raceFormat));
 
     // N3L: Non-winners of 3 races lifetime
-    if (race.winCondition === "N3L" && getCareerStats(horse).wins >= 3) {
+    if (race.winCondition === "N3L" && allWins.length >= 3) {
       return false;
     }
 

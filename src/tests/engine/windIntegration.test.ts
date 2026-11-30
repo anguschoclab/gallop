@@ -22,6 +22,7 @@ function makeRunner(id: string, topSpeedOverride?: number) {
       consistency: 80,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
   });
   const runner = buildRunner(horse, false, distance, "Turf", conditions, 1);

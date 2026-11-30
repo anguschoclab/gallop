@@ -14,6 +14,7 @@ const defaultStats = {
   stamina: 50,
   acceleration: 50,
   consistency: 50,
+  jumping: 50,
   gate: 50,
   heart: 50,
   injuryProneness: 50,

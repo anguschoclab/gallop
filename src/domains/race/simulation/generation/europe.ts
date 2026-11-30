@@ -14,6 +14,10 @@ import { randomTrackConditionWithClimateBias } from "@/domains/race/simulation/t
 import { generateRaceName } from "@/domains/race/simulation/naming/raceNameGenerator";
 import { CLASS_CONFIG } from "@/domains/race/simulation/generation/raceGen";
 import {
+  generateJumpRace,
+  jumpRaceShareForTrack,
+} from "@/domains/race/simulation/generation/jumps";
+import {
   EUROPE_PURSE_MULTIPLIER,
   EUROPE_MIN_DISTANCE,
   EUROPE_FIELD_SIZE_MIN,
@@ -114,8 +118,13 @@ export function generateEuropeanRaceCard(
 ): Race[] {
   const races: Race[] = [];
   const usedNames = new Set<string>();
+  const jumpShare = jumpRaceShareForTrack(track);
   for (let i = 0; i < numRaces; i++) {
-    races.push(generateEuropeanRace(track, day, rng, "Turf", usedNames));
+    if (jumpShare > 0 && rng.next() < jumpShare) {
+      races.push(generateJumpRace(track, day, rng, usedNames));
+    } else {
+      races.push(generateEuropeanRace(track, day, rng, "Turf", usedNames));
+    }
   }
   return races;
 }

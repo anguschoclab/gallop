@@ -15,6 +15,7 @@ export interface RaceNameParams {
   usedNames?: Set<string>;
   surface?: "Turf" | "Dirt" | "Synthetic";
   distance?: number;
+  discipline?: import("@/domains/race/model/jumpsConstants").RaceDiscipline;
   rng?: import("@/shared/common/rng").Rng;
 }
 

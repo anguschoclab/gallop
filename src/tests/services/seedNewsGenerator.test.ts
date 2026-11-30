@@ -53,6 +53,7 @@ function buildTestNpcHorses(n: number): Horse[] {
         consistency: 82 - i * 2,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       bloodline: i % 3 === 0 ? "Northern Dancer" : i % 3 === 1 ? "Mr. Prospector" : "Galileo",
       lifetimeEarnings: 1000000 - i * 50000,
@@ -575,6 +576,7 @@ describe("seedGazetteNews", () => {
           consistency: 99,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       });
       const result = seedGazetteNews(

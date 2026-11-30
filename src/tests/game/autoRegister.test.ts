@@ -363,6 +363,7 @@ describe("auto-entry picks the next campaign goal race", () => {
         acceleration: 95,
         temperament: 90,
         conformation: 90,
+        jumping: 50,
         consistency: 90,
       },
     });

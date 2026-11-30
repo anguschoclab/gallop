@@ -44,7 +44,12 @@ export interface RaceWithdrawalImpact extends Impact {
 export interface RaceResultImpact extends Impact {
   type: "race_result";
   raceId: RaceId;
-  results: { horseId: HorseId; position: number; time: number }[];
+  results: {
+    horseId: HorseId;
+    position: number;
+    time: number;
+    dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
+  }[];
   snapshots?: RaceSnapshot[];
   paceSnapshots?: PaceSnapshot[];
   reason: string;

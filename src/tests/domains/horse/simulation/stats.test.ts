@@ -68,6 +68,7 @@ describe("Horse stats simulation", () => {
         consistency: 50,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
 

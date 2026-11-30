@@ -45,6 +45,7 @@ function createMockHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     ownership: makeNpcOwned("npc-1"),
     ...overrides,
@@ -193,6 +194,7 @@ describe("budgetAllocation: checked before generating spending intents", () => {
         consistency: 60,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const claimingRace = {

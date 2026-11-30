@@ -194,4 +194,12 @@ export const JOCKEY_TRAIT_TEMPLATES: Record<JockeyTrait, string[]> = {
     "The timing from {jockey} is spectacular — {horse} is surging from the clouds!",
     "{jockey} angled {horse} out at the perfect moment — here they come!",
   ],
+  jumps_specialist: [
+    "{jockey} is a master over fences — {horse} is jumping like a stag.",
+    "Slick over the obstacles — {jockey} has {horse} in a perfect jumping rhythm.",
+    "{jockey} judges every fence to perfection — {horse} is barely touching a twig.",
+    "A brilliant sight in the jumping sphere — {jockey} and {horse} are fence-perfect.",
+    "{jockey} puts {horse} right at every obstacle — foot-perfect over the jumps.",
+    "The jumps hold no fear for {jockey} — {horse} is winging the fences.",
+  ],
 };

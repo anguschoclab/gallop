@@ -131,6 +131,18 @@ function getLocusByKey(genotype: Genotype, key: string): Locus | undefined {
     const idx = parseInt(key.split(".")[1]);
     return genotype.stats.consistency[idx];
   }
+  if (key.startsWith("jumping.")) {
+    const idx = parseInt(key.split(".")[1]);
+    // Legacy genotypes lack jumping loci; derive virtual loci from
+    // stamina/acceleration so offspringAlleles indices stay aligned.
+    if (genotype.stats.jumping?.[idx]) return genotype.stats.jumping[idx];
+    const sta = genotype.stats.stamina[idx] ?? [3, 3];
+    const acc = genotype.stats.acceleration[idx] ?? [3, 3];
+    return [
+      Math.max(1, Math.round((sta[0] + acc[0]) / 2)),
+      Math.max(1, Math.round((sta[1] + acc[1]) / 2)),
+    ] as Locus;
+  }
   if (key.startsWith("heart.")) {
     const idx = parseInt(key.split(".")[1]);
     return genotype.heart[idx];
@@ -370,6 +382,10 @@ export function inheritDNA(sire: Genotype, dam: Genotype, rng: Rng): Genotype {
       consistency: reconstructLoci(
         "BEHAVIORAL",
         getLociByChromosome("BEHAVIORAL").filter((k) => k.startsWith("consistency.")),
+      ),
+      jumping: reconstructLoci(
+        "ENDURANCE",
+        getLociByChromosome("ENDURANCE").filter((k) => k.startsWith("jumping.")),
       ),
     },
     preferences: {

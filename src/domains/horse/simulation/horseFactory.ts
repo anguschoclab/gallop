@@ -16,7 +16,7 @@ import type {
   Stable,
   StableTier,
 } from "@/platform/game/types";
-import type { Rng } from "@/shared/common/types";
+import type { Locus, Rng } from "@/shared/common/types";
 import {
   makeNpcOwned,
   makeUnowned,
@@ -68,6 +68,7 @@ import {
 } from "@/domains/horse/simulation/naming/nameGenerator";
 import { PERSONALITY_CONFIG } from "@/domains/stable/simulation/stableConfig";
 import { getRegionalSystem } from "@/domains/race/simulation/naming/raceNameGenerator";
+import { jumpRacingShare } from "@/domains/race/model/jumpsConstants";
 import type { NpcAIManager } from "@/domains/agents/simulation/npcCycleAI";
 import { POTENTIAL_MIN, POTENTIAL_MAX } from "@/domains/horse/model/horseStatConstants";
 import {
@@ -241,6 +242,7 @@ export function createHorseFromDNA(
       consistency: 0,
       temperament: 0,
       conformation: 0,
+      jumping: 0,
     },
     genotype,
     energy: 100,
@@ -398,6 +400,13 @@ export function generateNpcHorse(
   const gender = opts.forcedGender ?? rollGender(rng);
 
   const genotype = generateGenotype(rng, genTier);
+
+  // Jumper birth bias: stables in jump-racing countries roll stronger jumping loci.
+  if (rng.next() < jumpRacingShare(stable.country)) {
+    genotype.stats.jumping = genotype.stats.jumping.map(
+      () => [rng.range(3, 5), rng.range(3, 5)] as Locus,
+    );
+  }
 
   const horse = createHorseFromDNA(genotype, rng, {
     age,

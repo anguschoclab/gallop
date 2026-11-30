@@ -267,10 +267,36 @@ export const useGame = create<StoreType>()(
             );
           }
 
+          // Durable stamp on the accused horse's race record — this path
+          // bypasses the impact pipeline so it must stamp raceHistory itself.
+          const accused = state.horses[inquiry.accusedHorseId];
+          const accusedEntry = accused?.raceHistory?.find((e) => e.raceId === inquiry.raceId);
+          const horses =
+            accused && accusedEntry
+              ? {
+                  ...state.horses,
+                  [inquiry.accusedHorseId]: {
+                    ...accused,
+                    raceHistory: accused.raceHistory.map((e) =>
+                      e.raceId === inquiry.raceId
+                        ? {
+                            ...e,
+                            stewardsType: inquiry.type,
+                            ...(inquiry.outcome !== undefined
+                              ? { stewardsOutcome: inquiry.outcome }
+                              : {}),
+                          }
+                        : e,
+                    ),
+                  },
+                }
+              : state.horses;
+
           return {
             stewardsInquiries: [...state.stewardsInquiries, inquiry],
             races,
             jockeys,
+            horses,
             inbox: [
               ...(state.inbox ?? []),
               {

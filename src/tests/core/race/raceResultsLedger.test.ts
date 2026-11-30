@@ -48,4 +48,32 @@ describe("race results ledger", () => {
       cashNet: 512,
     });
   });
+
+  it("carries a stewards label from the raceHistory stamp", () => {
+    const dqHorse = createTestHorse({
+      id: "h-dq",
+      raceHistory: [
+        {
+          raceId: "r2",
+          raceName: "Derby",
+          position: 4,
+          day: 8,
+          stewardsType: "interference",
+          stewardsOutcome: "dq_placed_last",
+        },
+      ],
+    });
+    const rows = buildRaceResults({
+      horses: [dqHorse],
+      transactions: [],
+      reputationEvents: [],
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].stewards).toBe("DQ - Placed Last");
+  });
+
+  it("leaves stewards undefined for clean starts", () => {
+    const rows = buildRaceResults({ horses: [mine], transactions: tx, reputationEvents: rep });
+    expect(rows[0].stewards).toBeUndefined();
+  });
 });

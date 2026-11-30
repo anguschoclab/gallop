@@ -137,6 +137,7 @@ describe("applyImpacts", () => {
         consistency: 65,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       potential: 90,
     });
@@ -181,6 +182,7 @@ describe("applyImpacts", () => {
         consistency: 65,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       potential: 90,
     });
@@ -225,6 +227,7 @@ describe("applyImpacts", () => {
         consistency: 65,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       potential: 90,
       energy: 80,
@@ -269,6 +272,7 @@ describe("applyImpacts", () => {
         consistency: 65,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       potential: 90,
       energy: 50,
@@ -337,6 +341,7 @@ describe("applyImpacts", () => {
         consistency: 65,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       potential: 90,
     });
@@ -375,6 +380,7 @@ describe("applyImpacts", () => {
         consistency: 65,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       potential: 90,
       ownership: makePlayerOwned(),
@@ -424,6 +430,7 @@ describe("applyImpacts", () => {
         consistency: 65,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       potential: 90,
     });

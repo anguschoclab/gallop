@@ -13,6 +13,7 @@ import type { Genotype, AppearanceDNA } from "@/domains/genetics/model/types";
 import type { InsurancePolicy } from "@/domains/insurance/model/insuranceTypes";
 import type { PedigreeNode } from "@/domains/breeding/model/types";
 import type { InjurySeverity } from "@/domains/health/simulation/healthSystem";
+import type { InquiryType, InquiryOutcome } from "@/domains/stewards/model/stewardTypes";
 import type { HorseId, JockeyId, StableId } from "@/shared/types/branded";
 import type { HorseOwnership } from "@/domains/horse/simulation/ownership";
 
@@ -99,6 +100,7 @@ export interface HorseStats {
   temperament: number;
   conformation: number;
   consistency: number;
+  jumping: number;
 }
 
 /**
@@ -133,8 +135,16 @@ export interface HorseRaceHistoryEntry {
   courseVisitCount?: number; // Visit count at time of race
   jockeyId?: JockeyId; // Jockey that rode the horse in this race
   stableId?: StableId; // Owner stable at time of race
+  /** Stewards inquiry type raised against this horse in this race (durable — survives race pruning). */
+  stewardsType?: InquiryType;
+  /** Final stewards outcome for this horse in this race (durable — survives race pruning). */
+  stewardsOutcome?: InquiryOutcome;
   /** True when this start was simulated off-screen by the NPC career tracker. */
   offscreen?: boolean;
+  /** Flat/hurdle/chase; absent means flat. */
+  raceFormat?: import("@/domains/race/model/jumpsConstants").RaceDiscipline;
+  /** Why the horse did not finish (jumps races only). */
+  dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
 }
 
 /** Stage of a horse's racing life, used by the NPC career tracker. */

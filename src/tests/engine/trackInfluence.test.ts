@@ -18,7 +18,13 @@ const mockRng: Rng = {
 // Minimal genotype for testing
 const minimalGenotype: Genotype = {
   color: { extension: [0, 0], agouti: [0, 0], gray: [0, 0], cream: [0, 0] },
-  stats: { speed: [[0, 0]], stamina: [[0, 0]], acceleration: [[0, 0]], consistency: [[0, 0]] },
+  stats: {
+    speed: [[0, 0]],
+    stamina: [[0, 0]],
+    acceleration: [[0, 0]],
+    consistency: [[0, 0]],
+    jumping: [],
+  },
   preferences: { distance: [0, 0], surface: [0, 0], climbing: [0, 0], cornering: [0, 0] },
   style: [0, 0],
   mental: [0, 0],
@@ -83,6 +89,7 @@ function createHorse(
       consistency: 100,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     corneringAptitude: 1.0,
     climbingAptitude: 1.0,

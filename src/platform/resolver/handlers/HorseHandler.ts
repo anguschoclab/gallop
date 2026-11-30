@@ -166,7 +166,7 @@ const IMPACT_HANDLERS: Record<string, HorseImpactHandlerFunction> = {
     }
   },
   injury: (draft, impact, horse) => {
-    const { severity, injuryType, recoveryDays } = impact as InjuryImpact;
+    const { severity, injuryType, recoveryDays, reason } = impact as InjuryImpact;
     // Defense-in-depth: only apply injury if horse is currently healthy
     // Upstream guards (race entry checks, training phase) should prevent injuries to sick horses,
     // but this ensures we never overwrite an existing sickness
@@ -186,7 +186,7 @@ const IMPACT_HANDLERS: Record<string, HorseImpactHandlerFunction> = {
         campaign.flags.push({
           day: impact.day,
           type: "health_issue",
-          message: `${horse.name} sustained a ${severity} ${injuryType} injury. Estimated recovery: ${formatRecoveryDays(recoveryDays, severity)}. Planned races may need rescheduling.`,
+          message: `${horse.name} sustained a ${severity} ${injuryType} injury. Estimated recovery: ${formatRecoveryDays(recoveryDays, severity)}.${reason ? ` ${reason}.` : ""} Planned races may need rescheduling.`,
           dismissed: false,
         });
       }
@@ -208,7 +208,7 @@ const IMPACT_HANDLERS: Record<string, HorseImpactHandlerFunction> = {
           category: "injury",
           priority,
           title: `Injury: ${horse.name}`,
-          body: `${horse.name} sustained a ${severity} ${injuryType} injury. Estimated recovery: ${formatRecoveryDays(recoveryDays, severity)}.`,
+          body: `${horse.name} sustained a ${severity} ${injuryType} injury. Estimated recovery: ${formatRecoveryDays(recoveryDays, severity)}.${reason ? ` ${reason}.` : ""}`,
           ...(severity === "major" || severity === "career-ending"
             ? {
                 cta: {

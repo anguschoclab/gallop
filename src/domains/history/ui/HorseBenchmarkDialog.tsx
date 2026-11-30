@@ -383,7 +383,9 @@ export function HorseBenchmarkDialog({
                       </Hint>
                     </th>
                     <th scope="col" className="px-3 py-2 text-right">
-                      <Hint content={`This horse's best run at a similar trip and surface, per mile. Where nothing similar exists, its career best pace is used instead.`}>
+                      <Hint
+                        content={`This horse's best run at a similar trip and surface, per mile. Where nothing similar exists, its career best pace is used instead.`}
+                      >
                         <span className="cursor-help">{horseName} / mi</span>
                       </Hint>
                     </th>

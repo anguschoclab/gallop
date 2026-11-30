@@ -105,6 +105,7 @@ describe("buildStablePortfolios", () => {
         consistency: 90,
         temperament: 80,
         conformation: 80,
+        jumping: 50,
       },
     });
     const rows = buildStablePortfolios({ ...baseArgs, horses: [h1, h2] });

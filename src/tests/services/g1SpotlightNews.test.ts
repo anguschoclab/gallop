@@ -56,6 +56,7 @@ function createEliteHorse(
       consistency: 89,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
   });
 }
@@ -74,6 +75,7 @@ function createAverageHorse(
       consistency: 72,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
   });
 }
@@ -271,6 +273,7 @@ describe("generateG1SpotlightNews", () => {
         consistency: 90,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const result = [{ horseId: "exact-90", position: 1 }];
@@ -293,6 +296,7 @@ describe("generateG1SpotlightNews", () => {
         consistency: 89,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const result = [{ horseId: "rating-89", position: 1 }];

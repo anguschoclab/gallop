@@ -37,6 +37,7 @@ function createMockHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     distanceAptitude: 1600,
     surfaceAptitude: { Turf: 1.0, Dirt: 1.0, Synthetic: 1.0 },
@@ -122,6 +123,7 @@ describe("calculateBiddingValue", () => {
         consistency: 90,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const poorHorse = createMockHorse({
@@ -132,6 +134,7 @@ describe("calculateBiddingValue", () => {
         consistency: 30,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const cheapLot = createMockAuctionLot({ reservePrice: 1000 });
@@ -152,6 +155,7 @@ describe("calculateBiddingValue", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const lot = createMockAuctionLot({ reservePrice: 10000, hammerPrice: 10000 });
@@ -190,6 +194,7 @@ describe("calculateBiddingValue", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const lot = createMockAuctionLot();
@@ -232,6 +237,7 @@ describe("calculateMaxBid", () => {
         consistency: 90,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const lot = createMockAuctionLot();
@@ -251,6 +257,7 @@ describe("calculateMaxBid", () => {
         consistency: 71,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const lot = createMockAuctionLot();
@@ -332,6 +339,7 @@ describe("shouldConsignHorse", () => {
         consistency: 30,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const result = shouldConsignHorse(state, horse, stable, 1);
@@ -384,6 +392,7 @@ describe("shouldConsignHorse", () => {
         consistency: 40,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const result = shouldConsignHorse(state, horse, stable, 1);
@@ -677,6 +686,7 @@ describe("evaluateConsignmentTiming", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const result = evaluateConsignmentTiming(horse, []);
@@ -693,6 +703,7 @@ describe("evaluateConsignmentTiming", () => {
         consistency: 90,
         temperament: 80,
         conformation: 80,
+        jumping: 50,
       },
     });
     const result = evaluateConsignmentTiming(horse, [50, 55, 60, 52]);
@@ -709,6 +720,7 @@ describe("evaluateConsignmentTiming", () => {
         consistency: 40,
         temperament: 30,
         conformation: 30,
+        jumping: 50,
       },
     });
     const result = evaluateConsignmentTiming(horse, [80, 85, 90, 82]);
@@ -725,6 +737,7 @@ describe("evaluateConsignmentTiming", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const result = evaluateConsignmentTiming(horse, [68, 72, 70, 71]);
@@ -745,6 +758,7 @@ describe("generatePostPurchasePlan", () => {
         consistency: 30,
         temperament: 30,
         conformation: 30,
+        jumping: 50,
       },
     });
     const plan = generatePostPurchasePlan(horse, stable);
@@ -763,6 +777,7 @@ describe("generatePostPurchasePlan", () => {
         consistency: 90,
         temperament: 80,
         conformation: 80,
+        jumping: 50,
       },
     });
     const plan = generatePostPurchasePlan(horse, stable);
@@ -781,6 +796,7 @@ describe("generatePostPurchasePlan", () => {
         consistency: 70,
         temperament: 60,
         conformation: 60,
+        jumping: 50,
       },
     });
     const plan = generatePostPurchasePlan(horse, stable);
@@ -799,6 +815,7 @@ describe("generatePostPurchasePlan", () => {
         consistency: 70,
         temperament: 60,
         conformation: 60,
+        jumping: 50,
       },
     });
     const plan = generatePostPurchasePlan(horse, stable);
@@ -827,6 +844,7 @@ describe("shouldConsignHorse weight modulation", () => {
         consistency: 20,
         temperament: 20,
         conformation: 20,
+        jumping: 50,
       },
     });
     const result = shouldConsignHorse(aiState, horse, stable, 1, 0);
@@ -846,6 +864,7 @@ describe("shouldConsignHorse weight modulation", () => {
         consistency: 20,
         temperament: 20,
         conformation: 20,
+        jumping: 50,
       },
     });
     const baseline = shouldConsignHorse(aiState, horse, stable, 1);
@@ -866,6 +885,7 @@ describe("shouldConsignHorse weight modulation", () => {
         consistency: 20,
         temperament: 20,
         conformation: 20,
+        jumping: 50,
       },
     });
     const baseline = shouldConsignHorse(aiState, horse, stable, 1);
@@ -889,6 +909,7 @@ describe("shouldConsignHorse weight modulation", () => {
         consistency: 45,
         temperament: 45,
         conformation: 45,
+        jumping: 50,
       },
     });
     const baseline = shouldConsignHorse(aiState, horse, stable, 1);

@@ -17,6 +17,7 @@ import {
   generateNameByPattern,
   ensureUnique,
 } from "@/domains/race/simulation/naming/raceNamePatterns";
+import { jumpRaceClassLabel } from "@/domains/race/model/jumpsConstants";
 
 // Re-export utilities and types for backward compatibility
 export {
@@ -29,6 +30,18 @@ export type { RaceNameParams } from "@/domains/race/simulation/naming/raceNameUt
 
 export function generateRaceName(params: RaceNameParams): string {
   const { track, usedNames = new Set<string>(), rng } = params;
+
+  // Jumps races use National Hunt naming: "<Class> Hurdle|Chase" + optional
+  // descriptors — never the flat patterns.
+  if (params.discipline === "hurdle" || params.discipline === "chase") {
+    const label = jumpRaceClassLabel(params.raceClass, params.discipline);
+    const prefixes = ["", "Novices' ", "Juvenile ", "Open ", "Winter ", "Memorial "];
+    const pick = rng ? Math.floor(rng.next() * prefixes.length) : 0;
+    let name = `${track.name} ${prefixes[pick]}${label}`;
+    name = ensureUnique(name, usedNames);
+    usedNames.add(name);
+    return name;
+  }
 
   const region = getRegionalSystem(track);
 

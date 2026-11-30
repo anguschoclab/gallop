@@ -338,6 +338,7 @@ describe("detectRaceBeats", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       raceHistory: [],
       ...overrides,
@@ -370,6 +371,7 @@ describe("detectRaceBeats", () => {
         consistency: 40,
         temperament: 30,
         conformation: 30,
+        jumping: 50,
       },
     });
     const strong1 = createMockHorse({
@@ -382,6 +384,7 @@ describe("detectRaceBeats", () => {
         consistency: 80,
         temperament: 70,
         conformation: 70,
+        jumping: 50,
       },
     });
     const strong2 = createMockHorse({
@@ -394,6 +397,7 @@ describe("detectRaceBeats", () => {
         consistency: 75,
         temperament: 60,
         conformation: 60,
+        jumping: 50,
       },
     });
     const strong3 = createMockHorse({
@@ -406,6 +410,7 @@ describe("detectRaceBeats", () => {
         consistency: 78,
         temperament: 65,
         conformation: 65,
+        jumping: 50,
       },
     });
     const race = createMockRace({

@@ -35,6 +35,7 @@ export type StatGenotype = {
   stamina: Locus[];
   acceleration: Locus[];
   consistency: Locus[];
+  jumping: Locus[];
 };
 
 /**

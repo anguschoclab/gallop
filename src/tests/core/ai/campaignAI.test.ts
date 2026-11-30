@@ -39,6 +39,7 @@ function createMockHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     form: 0.8,
     potential: 80,
@@ -126,6 +127,7 @@ describe("detectContender", () => {
         consistency: 85,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const currentDay = 100;
@@ -147,6 +149,7 @@ describe("detectContender", () => {
         consistency: 60,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const currentDay = 100;
@@ -184,6 +187,7 @@ describe("detectContender", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const fourYearOld = createMockHorse({
@@ -195,6 +199,7 @@ describe("detectContender", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const currentDay = 100;
@@ -222,6 +227,7 @@ describe("getOptimalMajorRaceTarget", () => {
         consistency: 60,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const stable = createMockStable();
@@ -241,6 +247,7 @@ describe("getOptimalMajorRaceTarget", () => {
         consistency: 85,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       distanceAptitude: 2000,
     });
@@ -265,6 +272,7 @@ describe("getOptimalMajorRaceTarget", () => {
         consistency: 85,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       distanceAptitude: 2000,
     });
@@ -293,6 +301,7 @@ describe("getOptimalMajorRaceTarget", () => {
         consistency: 85,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       distanceAptitude: 2000,
     });
@@ -329,6 +338,7 @@ describe("shouldTargetMajorRace", () => {
         consistency: 60,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const targetRace = createMockGradedRace({ grade: "G1", distance: 2000 });
@@ -349,6 +359,7 @@ describe("shouldTargetMajorRace", () => {
         consistency: 85,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       distanceAptitude: 2000,
     });
@@ -374,6 +385,7 @@ describe("shouldTargetMajorRace", () => {
         consistency: 75,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       distanceAptitude: 2000,
     });
@@ -759,6 +771,7 @@ describe("getCampaignInsights", () => {
         consistency: 85,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const horse2 = createMockHorse({
@@ -770,6 +783,7 @@ describe("getCampaignInsights", () => {
         consistency: 85,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const currentDay = 100;

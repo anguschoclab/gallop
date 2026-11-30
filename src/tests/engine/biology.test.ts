@@ -23,6 +23,7 @@ describe("Biological Simulation Bridge - Stress Test", () => {
       consistency: 80,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     };
     smallHorse.stats = {
       speed: 80,
@@ -31,6 +32,7 @@ describe("Biological Simulation Bridge - Stress Test", () => {
       consistency: 80,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     };
 
     const topWeight = 132; // Heavy lead
@@ -77,6 +79,7 @@ describe("Biological Simulation Bridge - Stress Test", () => {
       consistency: 80,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     };
     poorConf.stats = {
       speed: 80,
@@ -85,6 +88,7 @@ describe("Biological Simulation Bridge - Stress Test", () => {
       consistency: 80,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     };
 
     // Normalize other factors that could affect staminaFactor

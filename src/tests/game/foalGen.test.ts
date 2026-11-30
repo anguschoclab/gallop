@@ -20,6 +20,7 @@ function mkHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 80,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     energy: 100,
     form: 0,
@@ -61,6 +62,7 @@ const sire = mkHorse({
     consistency: 95,
     temperament: 50,
     conformation: 50,
+    jumping: 50,
   },
   potential: 100,
 });
@@ -75,6 +77,7 @@ const dam = mkHorse({
     consistency: 95,
     temperament: 50,
     conformation: 50,
+    jumping: 50,
   },
   potential: 100,
 });

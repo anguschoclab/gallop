@@ -113,6 +113,7 @@ describe("Cross-System: Diplomacy → Race Entry Avoidance", () => {
         consistency: 85,
         temperament: 70,
         conformation: 70,
+        jumping: 50,
       },
       energy: 100,
     });

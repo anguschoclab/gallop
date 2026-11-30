@@ -26,6 +26,7 @@ function mkHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 65,
       temperament: 65,
       conformation: 65,
+      jumping: 50,
     },
     ...overrides,
   });
@@ -131,6 +132,7 @@ describe("selectHorsesForRaceEntry", () => {
         consistency: 85,
         temperament: 85,
         conformation: 85,
+        jumping: 50,
       },
     });
     const midStatHorse = mkHorse({
@@ -144,6 +146,7 @@ describe("selectHorsesForRaceEntry", () => {
         consistency: 70,
         temperament: 70,
         conformation: 70,
+        jumping: 50,
       },
     });
     const lowStatHorse = mkHorse({
@@ -157,6 +160,7 @@ describe("selectHorsesForRaceEntry", () => {
         consistency: 55,
         temperament: 55,
         conformation: 55,
+        jumping: 50,
       },
     });
 

@@ -78,6 +78,7 @@ export function createCampaignSlice(
 
     setCampaign: (campaign: HorseCampaign) => {
       const s = get();
+      const previousSlots = s.campaigns?.find((c) => c.horseId === campaign.horseId)?.slots;
       enqueueIntent(
         buildCampaignIntent({ horseId: campaign.horseId, day: s.day }, "campaign_creation", {
           horseId: campaign.horseId,
@@ -92,6 +93,7 @@ export function createCampaignSlice(
           targetRaceKey: campaign.targetRaceKey,
           slots: campaign.slots,
           autoManaged: campaign.autoManaged,
+          previousSlots,
         }),
       );
       set({ campaigns: upsertCampaign(s.campaigns, campaign) });
@@ -128,12 +130,19 @@ export function createCampaignSlice(
 
     deleteCampaign: (horseId: string) => {
       const s = get();
-      enqueueIntent(buildCampaignIntent({ horseId, day: s.day }, "campaign_deletion", { horseId }));
+      const previousSlots = s.campaigns?.find((c) => c.horseId === horseId)?.slots;
+      enqueueIntent(
+        buildCampaignIntent({ horseId, day: s.day }, "campaign_deletion", {
+          horseId,
+          previousSlots,
+        }),
+      );
       set({ campaigns: removeCampaignFromList(s.campaigns, horseId) });
     },
 
     generateAutoCampaign: (horseId: string, goalType: CampaignGoalType, targetRaceKey?: string) => {
       const s = get();
+      const previousSlots = s.campaigns?.find((c) => c.horseId === horseId)?.slots;
       const horse = s.horses?.[horseId];
       const initialSlots = buildAutoCampaignSlots({
         horse,
@@ -157,6 +166,7 @@ export function createCampaignSlice(
           targetRaceKey,
           slots: initialSlots,
           autoManaged: true,
+          previousSlots,
         }),
       );
 
@@ -192,6 +202,7 @@ export function createCampaignSlice(
           targetRaceKey,
           slots: campaign.slots,
           autoManaged: campaign.autoManaged,
+          previousSlots: campaign.slots,
         }),
       );
       set({ campaigns: setCampaignTargetRaceInList(s.campaigns, horseId, targetRaceKey) });

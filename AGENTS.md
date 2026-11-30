@@ -88,5 +88,6 @@ Dependency rules (enforced by `src/tests/architecture/layeringRules.test.ts`, ze
 - Mount TooltipProvider in the root shell so full-screen race views and ordinary pages share tooltip context.
 
 <!-- LOVABLE:END -->
+
 - **Race fame has one rule**: `raceFameGain` (`src/domains/prestige/simulation/raceFame.ts`) — grade/position base + purse bonus × racecourse prestige — credited once per runner in race resolution (`generateFameImpact` with the race). The NPC cycle must not emit fame again. Why: two paths double-credited fame and the player's path ignored venue prestige.
 - **Prices value deferred phenotypes**: `horseMarketValueParts` resolves `phenotypeResolved: false` horses first (deterministic). Why: unresolved horses priced at $0 on house boards and the Exchange.

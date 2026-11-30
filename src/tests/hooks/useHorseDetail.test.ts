@@ -80,7 +80,7 @@ function makeHorse(id: string, name: string): Horse {
     racingViable: true,
     lifecycleStatus: "active",
     courseVisits: {},
-  } as Horse;
+  } as unknown as Horse;
 }
 
 describe("useHorseDetail — horses Record optimization", () => {

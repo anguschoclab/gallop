@@ -45,11 +45,15 @@ export interface CampaignCreationIntent extends Intent {
   targetRaceKey?: string;
   slots?: CampaignRaceSlot[];
   autoManaged?: boolean;
+  /** Slots of the campaign this one replaces — used to withdraw stale race entries. */
+  previousSlots?: CampaignRaceSlot[];
 }
 
 export interface CampaignDeletionIntent extends Intent {
   type: "campaign_deletion";
   horseId: string;
+  /** Slots of the deleted campaign — used to withdraw stale race entries. */
+  previousSlots?: CampaignRaceSlot[];
 }
 
 export interface AutoManageToggleIntent extends Intent {

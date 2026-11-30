@@ -17,6 +17,7 @@ function mockHorse(
     consistency: number;
     temperament: number;
     conformation: number;
+    jumping: number;
   },
 ): Partial<Horse> {
   return {
@@ -39,7 +40,7 @@ function mockHorse(
     weight: 500,
     genotype: {
       color: { extension: [5, 5], agouti: [5, 5], gray: [5, 5], cream: [5, 5] },
-      stats: { speed: [], stamina: [], acceleration: [], consistency: [] },
+      stats: { speed: [], stamina: [], acceleration: [], consistency: [], jumping: [] },
       preferences: { distance: [5, 5], surface: [5, 5], climbing: [5, 5], cornering: [5, 5] },
       style: [5, 5],
       mental: [5, 5],
@@ -98,6 +99,7 @@ describe("Gender and Weight Influence", () => {
       consistency: 80,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     }) as Horse;
 
     // Light weight vs Heavy weight
@@ -134,6 +136,7 @@ describe("Gender and Weight Influence", () => {
       consistency: 80,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     };
     const stallionHorse = mockHorse("stallion", "horse", baseStats) as Horse;
     const geldingHorse = mockHorse("gelding", "gelding", baseStats) as Horse;
@@ -177,6 +180,7 @@ describe("Gender and Weight Influence", () => {
       consistency: 80,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     };
     const stallionHorse = mockHorse("stallion", "horse", baseStats) as Horse;
     const fillyHorse = mockHorse("filly", "filly", baseStats) as Horse;
@@ -224,6 +228,7 @@ describe("Gender and Weight Influence", () => {
       consistency: 80,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     };
     const stallionHorse = mockHorse("stallion", "horse", baseStats) as Horse;
     const geldingHorse = mockHorse("gelding", "gelding", baseStats) as Horse;

@@ -10,10 +10,16 @@ import type { NpcAIManager } from "@/domains/agents/simulation/npcCycleAI";
 import { DEFAULT_DT, defaultMaxTime } from "@/domains/race/model/engine/constants";
 import type { RunnerFactorLedger } from "@/domains/race/simulation/factorLedger";
 import { getJockeyName } from "@/domains/jockey/model/jockeyPerson";
+import {
+  isJumpsDiscipline,
+  computeFencePositions,
+  type DnfReason,
+} from "@/domains/race/model/jumpsConstants";
+import { createRng, hashStr } from "@/shared/common/rng";
 
 export interface RaceSimulationResult {
   raceId: string;
-  result: Array<{ horseId: string; position: number; time: number }>;
+  result: Array<{ horseId: string; position: number; time: number; dnfReason?: DnfReason }>;
   runners: RaceRunner[];
   snapshots: RaceSnapshot[];
   paceSnapshots: PaceSnapshot[];
@@ -36,6 +42,7 @@ export interface RaceSimulationResult {
  * @param r.lane
  * @param r.runningStyle
  * @param r.jockeyInstructions
+ * @param r.dnfReason
  */
 export function toRaceRunner(r: {
   horseId: string;
@@ -47,6 +54,7 @@ export function toRaceRunner(r: {
   lane?: number;
   runningStyle?: RaceRunner["runningStyle"];
   jockeyInstructions?: RaceRunner["jockeyInstructions"];
+  dnfReason?: RaceRunner["dnfReason"];
 }): RaceRunner {
   return {
     horseId: asHorseId(r.horseId),
@@ -57,6 +65,7 @@ export function toRaceRunner(r: {
     jockeyName: r.jockey?.name || "AI Jockey",
     gate: r.gate,
     lane: r.lane,
+    dnfReason: r.dnfReason,
     runningStyle: r.runningStyle,
     jockeyInstructions: r.jockeyInstructions
       ? {
@@ -129,6 +138,19 @@ export function simulateRace(
   const dt = hasPlayerHorse ? DEFAULT_DT : 0.4;
   const maxTime = defaultMaxTime(race.distance);
 
+  // Jumps races: lay out fences from a dedicated stream so the race rng
+  // sequence is untouched (flat parity when discipline is unset).
+  const jumps = isJumpsDiscipline(race.discipline)
+    ? {
+        discipline: race.discipline as "hurdle" | "chase",
+        fencePositions: computeFencePositions(
+          race.distance,
+          race.discipline as "hurdle" | "chase",
+          createRng(hashStr(`${race.id}:fences`)),
+        ),
+      }
+    : undefined;
+
   const { result, snapshots, paceSnapshots, factorLedgers } = runRaceToCompletion(
     runners,
     race.distance,
@@ -139,11 +161,21 @@ export function simulateRace(
     shouldRecord,
     windKph,
     windDirectionDeg,
+    jumps,
   );
+
+  // Merge DNF reasons onto the runners so resolution can read them.
+  if (jumps) {
+    const byHorse = new Map(result.map((r) => [r.horseId, r.dnfReason]));
+    for (const r of runners) {
+      const reason = byHorse.get(r.horseId);
+      if (reason) r.dnfReason = reason;
+    }
+  }
 
   // Dev assertion: if any runner never finished, the maxTime bound is too tight.
   if (import.meta.env?.DEV || process.env?.NODE_ENV === "development") {
-    const unfinished = result.filter((r) => !Number.isFinite(r.time));
+    const unfinished = result.filter((r) => !Number.isFinite(r.time) && !r.dnfReason);
     if (unfinished.length > 0) {
       console.warn(
         `[raceSimulationExecutor] ${unfinished.length} runner(s) did not finish within maxTime=${maxTime}s for race ${race.id} (${race.distance}m).`,

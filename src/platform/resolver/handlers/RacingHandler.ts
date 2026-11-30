@@ -322,7 +322,7 @@ const IMPACT_HANDLERS: Record<string, ImpactHandlerFunction> = {
   },
 
   race_result_adjustment: (draft, impact, lookupMaps) => {
-    const { raceId, adjustedResults } = impact as RaceResultAdjustmentImpact;
+    const { raceId, adjustedResults, originalResults } = impact as RaceResultAdjustmentImpact;
     const race = lookupMaps?.raceMap.get(raceId) || draft.races[raceId];
     if (race && race.result) {
       // Apply adjusted results after stewards DQ
@@ -335,6 +335,21 @@ const IMPACT_HANDLERS: Record<string, ImpactHandlerFunction> = {
       }
       // Re-sort results by position
       race.result.sort((a, b) => a.position - b.position);
+
+      // Stamp the stewards outcome on every horse whose position worsened —
+      // the DQ'd runners. The matching inquiry supplies type/outcome labels.
+      const inquiry = draft.stewardsInquiries?.find((i) => i.raceId === raceId);
+      const originalPosition = new Map(originalResults.map((r) => [r.horseId, r.position]));
+      for (const adj of adjustedResults) {
+        const before = originalPosition.get(adj.horseId);
+        if (before === undefined || adj.position <= before) continue;
+        const horse = lookupMaps?.horseMap.get(adj.horseId) || draft.horses[adj.horseId];
+        const entry = horse?.raceHistory?.find((e) => e.raceId === raceId);
+        if (entry) {
+          entry.stewardsType = inquiry?.type ?? "other";
+          entry.stewardsOutcome = inquiry?.outcome ?? "disqualification";
+        }
+      }
     }
   },
 

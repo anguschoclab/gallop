@@ -103,6 +103,7 @@ describe("calculateStrategicEntryScore competitor index equivalence", () => {
       acceleration: v,
       consistency: v,
       conformation: v,
+      jumping: 50,
       temperament: v,
     };
   }

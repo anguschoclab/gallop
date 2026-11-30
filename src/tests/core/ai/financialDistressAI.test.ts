@@ -318,6 +318,7 @@ describe("shouldConsignHorse with distress", () => {
         consistency: 35,
         temperament: 35,
         conformation: 35,
+        jumping: 50,
       },
     });
     const normalResult = shouldConsignHorse(aiState, horse, stable, 100, 1.0);
@@ -339,6 +340,7 @@ describe("shouldConsignHorse with distress", () => {
         consistency: 50,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const result = shouldConsignHorse(aiState, horse, stable, 100, 1.0, "emergency");
@@ -358,6 +360,7 @@ describe("shouldConsignHorse with distress", () => {
           consistency: 90,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       }),
       createTestHorse({
@@ -370,6 +373,7 @@ describe("shouldConsignHorse with distress", () => {
           consistency: 80,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       }),
       createTestHorse({
@@ -382,6 +386,7 @@ describe("shouldConsignHorse with distress", () => {
           consistency: 70,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       }),
       createTestHorse({
@@ -394,6 +399,7 @@ describe("shouldConsignHorse with distress", () => {
           consistency: 50,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       }),
     ];
@@ -413,6 +419,7 @@ describe("shouldConsignHorse with distress", () => {
         consistency: 50,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const result = shouldConsignHorse(aiState, horse, stable, 100, 1.0, "healthy");
@@ -481,6 +488,7 @@ describe("Breeding reduction by distress level", () => {
           consistency: 90,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       }),
       createTestHorse({
@@ -493,6 +501,7 @@ describe("Breeding reduction by distress level", () => {
           consistency: 80,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       }),
       createTestHorse({
@@ -505,6 +514,7 @@ describe("Breeding reduction by distress level", () => {
           consistency: 50,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       }),
       createTestHorse({
@@ -517,6 +527,7 @@ describe("Breeding reduction by distress level", () => {
           consistency: 40,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       }),
     ];

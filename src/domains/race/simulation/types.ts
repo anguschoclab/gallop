@@ -58,6 +58,8 @@ export type RaceResult = {
   horseId: HorseId;
   position: number;
   time: number;
+  /** Why the runner did not finish (jumps races only); time is Infinity when set. */
+  dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
 };
 
 /**
@@ -138,6 +140,12 @@ export type Race = {
   };
   weather?: Weather;
   trackCondition?: TrackCondition;
+  /** Flat (default/undefined), hurdle, or steeplechase. */
+  discipline?: import("@/domains/race/model/jumpsConstants").RaceDiscipline;
+  /** Alias of discipline carried on history entries and some generated races. */
+  raceFormat?: import("@/domains/race/model/jumpsConstants").RaceDiscipline;
+  /** Number of fences/hurdles on a jumps race. */
+  fenceCount?: number;
   sectionalSplits?: SectionalSplit[];
   factorLedgers?: Record<
     string,
@@ -182,4 +190,6 @@ export type RaceRunner = {
     moveTiming?: string;
     aggressiveness?: number;
   };
+  /** Why the runner did not finish (jumps races). */
+  dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
 };

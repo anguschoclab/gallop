@@ -169,6 +169,7 @@ describe("quickSellHorse action", () => {
         consistency: 110,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     seedStore({

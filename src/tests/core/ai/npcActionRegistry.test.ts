@@ -164,6 +164,7 @@ function scenarioForAction(actionId: NpcActionId): NpcActionContext {
           consistency: 30,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       });
       const race = makeRace({
@@ -387,6 +388,7 @@ function scenarioForAction(actionId: NpcActionId): NpcActionContext {
           consistency: 70,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       });
       return createContext({
@@ -531,6 +533,7 @@ describe("NPC action registry", () => {
         consistency: 30,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const race = {

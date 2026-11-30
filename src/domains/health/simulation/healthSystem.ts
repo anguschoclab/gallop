@@ -123,6 +123,7 @@ export function computeWeatherInjuryMultiplier(ctx: InjuryWeatherContext | undef
  * @param hiredStaff - Optional list of hired staff for bonuses
  * @param weatherCtx - Optional weather/track context that amplifies risk
  * @param getId - Optional UUID provider callback for deterministic ID generation
+ * @param riskMultiplier
  * @returns Injury impact if injury occurred, null otherwise
  *
  * @example
@@ -135,6 +136,7 @@ export function rollForInjury(
   hiredStaff: StaffMember[] = [],
   weatherCtx?: InjuryWeatherContext,
   getId?: () => string,
+  riskMultiplier?: number,
 ): InjuryImpact | null {
   // Get vet bonus
   const vet = hiredStaff.find(
@@ -163,6 +165,9 @@ export function rollForInjury(
 
   // Reduce by vet bonus
   baseChance *= 1 - vetBonus;
+
+  // Race-context multiplier (e.g., fell at a fence on a jumps race)
+  if (riskMultiplier && riskMultiplier > 1) baseChance *= riskMultiplier;
 
   if (rng.next() < baseChance) {
     // Injury occurred!
@@ -196,6 +201,34 @@ export function rollForInjury(
       type = "Splint bone inflammation";
     }
 
+    // Contributing factors — surfaced in the injury mail so the player knows why.
+    const factors: string[] = [];
+    if (horse.energy < 30) factors.push("very low energy");
+    else if (horse.energy < 50) factors.push("low energy");
+    if (
+      weatherCtx?.trackCondition &&
+      weatherCtx.trackCondition !== "fast" &&
+      weatherCtx.trackCondition !== "good"
+    ) {
+      factors.push(`${weatherCtx.trackCondition} track`);
+    }
+    if (
+      weatherCtx?.pattern &&
+      weatherCtx.pattern !== "clear" &&
+      weatherCtx.pattern !== "overcast"
+    ) {
+      factors.push(weatherCtx.pattern === "shower" ? "showers" : weatherCtx.pattern);
+    } else if (!weatherCtx?.pattern && weatherCtx?.weather === "rainy") {
+      factors.push("rain");
+    }
+    if (weatherCtx?.snow) factors.push("snow on the track");
+    if (typeof weatherCtx?.tempC === "number" && weatherCtx.tempC <= 5)
+      factors.push("freezing cold");
+    if (typeof weatherCtx?.tempC === "number" && weatherCtx.tempC >= 35)
+      factors.push("extreme heat");
+    if (typeof weatherCtx?.windKph === "number" && weatherCtx.windKph >= 40)
+      factors.push("high winds");
+
     return {
       id: getId ? getId() : generateUUID(rng),
       intentId: "", // Generated during resolution
@@ -207,7 +240,9 @@ export function rollForInjury(
       severity,
       injuryType: type,
       recoveryDays,
-      reason: `Injury sustained during race: ${type} (${severity})`,
+      reason: `Injury sustained during race: ${type} (${severity})${
+        factors.length ? ` — ${factors.join(", ")}` : ""
+      }`,
     };
   }
 

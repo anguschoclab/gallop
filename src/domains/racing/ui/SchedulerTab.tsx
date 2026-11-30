@@ -1,11 +1,16 @@
 import { useGame, useGameWithShallow } from "@/platform/game/store";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { GameState, Horse, HorseCampaign } from "@/platform/game/types";
 import { Badge } from "@/shared/ui/badge";
 import { CalendarClock, Flag } from "lucide-react";
 import { gameCalendarDate } from "@/domains/calendar/application/calendarFacade";
 import { CampaignAddPanel } from "@/domains/scheduler/ui/CampaignAddPanel";
 import { CampaignCard } from "@/domains/scheduler/ui/CampaignCard";
+import { CampaignQuickFilters } from "@/domains/scheduler/ui/CampaignQuickFilters";
+import {
+  campaignMatchesFilter,
+  type CampaignFilter,
+} from "@/domains/scheduler/model/campaignFilters";
 import { isPlayerOwned } from "@/domains/horse/application/horseFacade";
 import { EmptyState } from "@/shared/ui/common/EmptyState";
 
@@ -27,6 +32,14 @@ export function SchedulerTab() {
 
   const getRace = (raceId: string) => races[raceId];
   const getHorse = (horseId: string) => horses[horseId];
+
+  const [filter, setFilter] = useState<CampaignFilter | null>(null);
+
+  const filteredCampaigns = useMemo(
+    () =>
+      filter ? campaigns.filter((c: HorseCampaign) => campaignMatchesFilter(c, filter)) : campaigns,
+    [campaigns, filter],
+  );
 
   const totalActiveFlags = campaigns.reduce(
     (acc: number, c: HorseCampaign) => acc + c.flags.filter((f) => !f.dismissed).length,
@@ -65,7 +78,15 @@ export function SchedulerTab() {
         />
       )}
 
-      {campaigns.map((campaign: HorseCampaign) => {
+      {campaigns.length > 0 && (
+        <CampaignQuickFilters
+          filter={filter}
+          onChange={setFilter}
+          matchCount={filteredCampaigns.length}
+        />
+      )}
+
+      {filteredCampaigns.map((campaign: HorseCampaign) => {
         const horse = getHorse(campaign.horseId);
         if (!horse) return null;
         return (

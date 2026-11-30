@@ -45,6 +45,7 @@ function createMockHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     ownership: makeNpcOwned("npc-1"),
     ...overrides,
@@ -119,6 +120,7 @@ describe("Subsystem Weight Application", () => {
           consistency: 60,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       });
       const race = {
@@ -167,6 +169,7 @@ describe("Subsystem Weight Application", () => {
           consistency: 40,
           temperament: 30,
           conformation: 30,
+          jumping: 50,
         },
       });
       const geldingAI = createGeldingAIState(stable);

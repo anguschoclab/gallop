@@ -142,6 +142,7 @@ function RaceResultsPage() {
                   <th className="text-right">Jockey fee</th>
                   <th className="text-right">Cash</th>
                   <th className="text-right">Prestige</th>
+                  <th className="text-right">Stewards</th>
                 </tr>
               </thead>
               <tbody className="font-mono">
@@ -187,6 +188,15 @@ function RaceResultsPage() {
                     </td>
                     <td className="text-right">
                       <Signed value={r.prestige} />
+                    </td>
+                    <td className="text-right font-sans">
+                      {r.stewards ? (
+                        <Badge variant="outline" className="text-[10px]">
+                          {r.stewards}
+                        </Badge>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
                     </td>
                   </tr>
                 ))}

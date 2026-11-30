@@ -39,6 +39,8 @@ import { BANISTER_CONSTANTS, calculateImpulse } from "@/domains/health/simulatio
 import { getOutpostSpecialty } from "@/domains/facilities/model/outpostTypes";
 import { getBranchModifiers } from "@/domains/facilities/simulation/facilityBranching";
 import { generateWorkoutAffinityImpact } from "@/domains/race/simulation/impacts/jockeyAffinity";
+import { isPlayerOwned } from "@/domains/horse/simulation/ownership";
+import type { InboxImpact } from "@/platform/resolver/impacts";
 
 /**
  * Training Resolution Phase (Order 45)
@@ -93,21 +95,39 @@ export const trainingResolutionPhase: PipelinePhase = {
       }
     }
 
+    // Training Report digest: per-horse lines for player-owned horses.
+    const reportBlocks: string[] = [];
+    const reportSkip = (horse: { id: string; name: string }, type: string, reason: string) => {
+      reportBlocks.push(`${horse.name} — ${type} — skipped: ${reason}`);
+    };
+    const fmtDelta = (d: number) => `${d >= 0 ? "+" : "-"}${Math.abs(Math.round(d * 10) / 10)}`;
+
     for (const intent of trainingIntents) {
       const horse = horseMap.get(intent.horseId);
       if (!horse) continue;
 
+      const isPlayer = isPlayerOwned(horse);
+      const impactsBefore = isPlayer ? impacts.length : 0;
+
       // Skip training for retired or deceased horses
-      if (horse.lifecycleStatus === "retired" || horse.lifecycleStatus === "deceased") continue;
+      if (horse.lifecycleStatus === "retired" || horse.lifecycleStatus === "deceased") {
+        if (isPlayer) reportSkip(horse, intent.trainingType, horse.lifecycleStatus);
+        continue;
+      }
 
       // Check if horse is eligible for training (energy, health)
-      if (horse.energy < TRAINING_MIN_ENERGY_THRESHOLD) continue;
+      if (horse.energy < TRAINING_MIN_ENERGY_THRESHOLD) {
+        if (isPlayer) reportSkip(horse, intent.trainingType, "low energy");
+        continue;
+      }
       if (
         horse.healthStatus === "covering_sickness" ||
         horse.healthStatus === "recovering" ||
         horse.healthStatus === "other_illness"
-      )
+      ) {
+        if (isPlayer) reportSkip(horse, intent.trainingType, horse.healthStatus);
         continue;
+      }
 
       // Get staff bonuses for this stable
       const stableId = horse.ownership?.type === "npc" ? horse.ownership.stableId : "";
@@ -287,6 +307,13 @@ export const trainingResolutionPhase: PipelinePhase = {
             injuryRisk: 0.2,
             gainBonus: 0.95,
           }, // Low-impact controlled environment
+          jump_work: {
+            primary: "jumping",
+            secondary: "stamina",
+            energyCost: -24,
+            injuryRisk: 1.8,
+            gainBonus: 1.2,
+          }, // Schooling over fences; higher injury risk
         };
 
         const config = workoutConfig[intent.trainingType] ?? workoutConfig.speed;
@@ -424,6 +451,52 @@ export const trainingResolutionPhase: PipelinePhase = {
           }
         }
       }
+
+      // Collect Training Report digest lines for player-owned horses.
+      if (isPlayer) {
+        const lines: string[] = [];
+        for (const imp of impacts.slice(impactsBefore)) {
+          const rec = imp as { horseId?: string };
+          if (rec.horseId !== horse.id) continue;
+          if (imp.type === "horse_stat_change") {
+            const s = imp as unknown as { stat: string; delta: number; reason?: string };
+            lines.push(`${s.stat} ${fmtDelta(s.delta)} — ${s.reason ?? intent.trainingType}`);
+          } else if (imp.type === "energy_change") {
+            const s = imp as unknown as { delta: number; reason?: string };
+            lines.push(`energy ${fmtDelta(s.delta)} — ${s.reason ?? intent.trainingType}`);
+          } else if (imp.type === "fitness_change") {
+            const s = imp as unknown as { delta: number; reason?: string };
+            lines.push(`fitness ${fmtDelta(s.delta)} — ${s.reason ?? intent.trainingType}`);
+          } else if (imp.type === "fatigue_change") {
+            const s = imp as unknown as { delta: number; reason?: string };
+            lines.push(`fatigue ${fmtDelta(s.delta)} — ${s.reason ?? intent.trainingType}`);
+          } else if (imp.type === "health_status_change") {
+            const s = imp as unknown as { status: string; reason?: string };
+            lines.push(`health → ${s.status} — ${s.reason ?? intent.trainingType}`);
+          }
+        }
+        reportBlocks.push(
+          `${horse.name} — ${intent.trainingType}${lines.length ? `\n  ${lines.join("\n  ")}` : ""}`,
+        );
+      }
+    }
+
+    if (reportBlocks.length > 0) {
+      impacts.push({
+        id: generateUUID(),
+        intentId: "",
+        day: newDay,
+        phase: "trainingResolution",
+        logLevel: "always",
+        type: "inbox_message",
+        message: {
+          day: newDay,
+          category: "system",
+          priority: "info",
+          title: "Training Report",
+          body: `Daily training outcomes:\n\n${reportBlocks.join("\n\n")}`,
+        },
+      } as InboxImpact);
     }
 
     const newTrainingUsed = { ...state.trainingUsed };

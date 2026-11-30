@@ -18,7 +18,7 @@ import type { HorseId, StableId } from "@/shared/types/branded";
 export interface HorseStatImpact extends Impact {
   type: "horse_stat_change";
   horseId: HorseId;
-  stat: "speed" | "stamina" | "acceleration" | "consistency" | "temperament" | "conformation";
+  stat: keyof Horse["stats"];
   delta: number;
   reason: string;
 }

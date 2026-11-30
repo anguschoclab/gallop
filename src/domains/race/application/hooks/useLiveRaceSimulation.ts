@@ -13,6 +13,8 @@ import { RaceSimulationSession } from "@/domains/race/simulation/engine/raceSess
 import { toRaceRunner } from "@/domains/race/simulation/raceSimulationExecutor";
 import type { RunnerFactorLedger } from "@/domains/race/simulation/factorLedger";
 import type { RaceSnapshot } from "@/domains/race/model/engine/raceSnapshotTypes";
+import { isJumpsDiscipline, computeFencePositions } from "@/domains/race/model/jumpsConstants";
+import { createRng, hashStr } from "@/shared/common/rng";
 
 /**
  * Callback invoked once per non-silent simulation step.
@@ -189,6 +191,14 @@ export function useLiveRaceSimulation({
     const session = new RaceSimulationSession(runners, {
       distance: race.distance,
       rng: rngRef.current!,
+      discipline: race.discipline,
+      fencePositions: isJumpsDiscipline(race.discipline)
+        ? computeFencePositions(
+            race.distance,
+            race.discipline as "hurdle" | "chase",
+            createRng(hashStr(`${race.id}:fences`)),
+          )
+        : undefined,
       dt: FIXED_DT,
       course,
       windKph,

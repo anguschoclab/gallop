@@ -100,6 +100,7 @@ describe("previewSeizure", () => {
         consistency: 60,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const valuable = createTestHorse({
@@ -113,6 +114,7 @@ describe("previewSeizure", () => {
         consistency: 100,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const result = previewSeizure([cheap, valuable], -50_000);
@@ -162,6 +164,7 @@ describe("previewSeizure", () => {
         consistency: 60,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const assessed = horsePrice(horse);
@@ -183,6 +186,7 @@ describe("previewSeizure", () => {
         consistency: 110,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const result = previewSeizure([horse], -1_000);
@@ -203,6 +207,7 @@ describe("previewSeizure", () => {
           consistency: 70,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       }),
       createTestHorse({
@@ -216,6 +221,7 @@ describe("previewSeizure", () => {
           consistency: 90,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       }),
     ];

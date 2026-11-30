@@ -30,6 +30,7 @@ function createMockHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     distanceAptitude: 1600,
     surfaceAptitude: { Turf: 1.0, Dirt: 1.0, Synthetic: 1.0 },
@@ -95,6 +96,7 @@ describe("calculatePurchaseValue", () => {
         consistency: 90,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const poorHorse = createMockHorse({
@@ -105,6 +107,7 @@ describe("calculatePurchaseValue", () => {
         consistency: 30,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const goodScore = calculatePurchaseValue(state, goodHorse, 1000, stable);
@@ -140,6 +143,7 @@ describe("calculatePurchaseValue", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const value = calculatePurchaseValue(state, horse, 50000, stable);
@@ -166,6 +170,7 @@ describe("shouldPurchaseHorse", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
 
@@ -221,6 +226,7 @@ describe("calculateMaxPurchasePrice", () => {
         consistency: 90,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const maxPrice = calculateMaxPurchasePrice(state, horse, stable);
@@ -239,6 +245,7 @@ describe("calculateMaxPurchasePrice", () => {
         consistency: 71,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const maxPrice = calculateMaxPurchasePrice(state, horse, stable);

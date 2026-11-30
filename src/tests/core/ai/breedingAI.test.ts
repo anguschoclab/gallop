@@ -39,6 +39,7 @@ function createMockStallion(overrides: Partial<Horse> = {}): Horse {
       consistency: 80,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     distanceAptitude: 2000,
     surfaceAptitude: { Turf: 1.0, Dirt: 1.0, Synthetic: 1.0 },
@@ -70,6 +71,7 @@ function createMockMare(overrides: Partial<Horse> = {}): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     distanceAptitude: 1800,
     surfaceAptitude: { Turf: 1.0, Dirt: 1.0, Synthetic: 1.0 },
@@ -652,6 +654,7 @@ describe("evaluateMareRetirement", () => {
         consistency: 50,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const stable = createTestStable({ id: "s1" });
@@ -670,6 +673,7 @@ describe("evaluateMareRetirement", () => {
         consistency: 40,
         temperament: 40,
         conformation: 40,
+        jumping: 50,
       },
     });
     const stable = createTestStable({ id: "s1" });
@@ -690,6 +694,7 @@ describe("evaluateMareRetirement", () => {
         consistency: 60,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const stable = createTestStable({ id: "s1" });
@@ -710,6 +715,7 @@ describe("evaluateMareRetirement", () => {
         consistency: 85,
         temperament: 80,
         conformation: 80,
+        jumping: 50,
       },
     });
     const stable = createTestStable({ id: "s1" });
@@ -730,6 +736,7 @@ describe("evaluateMareRetirement", () => {
         consistency: 30,
         temperament: 30,
         conformation: 30,
+        jumping: 50,
       },
     });
     const stable = createTestStable({ id: "s1" });

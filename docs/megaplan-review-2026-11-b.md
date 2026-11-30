@@ -6,24 +6,24 @@ on `main` between cycles, repo hardening (CI enforcement), and cleanup.
 
 ## Headline verdicts
 
-| Area | Verdict |
-| --- | --- |
-| Delta-port strategy (never merge stale PR heads) | **APPROVED** — reaffirmed; #651's diff was 100% stale carry and would have regressed main if merged |
-| gpt-engineer direct-to-main pipeline | **MIXED** — landed ~23/29 closed-PR intents correctly (verified in-tree), but pushed red lint (BUG-5) and stale e2e baselines (BUG-6) because nothing enforced gates |
-| CI gate | **DISPROVED as designed** — the `verify` job already ran lint+typecheck+tests+e2e on every push, but with no ruleset it was advisory-only; failures never blocked the next push |
-| New ruleset "Protect main" | **APPROVED** — requires `verify` check, blocks deletion/non-ff on `main`; RepositoryAdmin bypass retained as break-glass; `gpt-engineer-app` (Integration) is **enforced** — its direct pushes are now rejected until CI is green or it works via PRs |
+| Area                                             | Verdict                                                                                                                                                                                                                                               |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Delta-port strategy (never merge stale PR heads) | **APPROVED** — reaffirmed; #651's diff was 100% stale carry and would have regressed main if merged                                                                                                                                                   |
+| gpt-engineer direct-to-main pipeline             | **MIXED** — landed ~23/29 closed-PR intents correctly (verified in-tree), but pushed red lint (BUG-5) and stale e2e baselines (BUG-6) because nothing enforced gates                                                                                  |
+| CI gate                                          | **DISPROVED as designed** — the `verify` job already ran lint+typecheck+tests+e2e on every push, but with no ruleset it was advisory-only; failures never blocked the next push                                                                       |
+| New ruleset "Protect main"                       | **APPROVED** — requires `verify` check, blocks deletion/non-ff on `main`; RepositoryAdmin bypass retained as break-glass; `gpt-engineer-app` (Integration) is **enforced** — its direct pushes are now rejected until CI is green or it works via PRs |
 
 ## Changes integrated
 
 ### Open PRs — all 5 applied as deltas (verdict-close pending)
 
-| PR | What landed | Commit |
-| --- | --- | --- |
-| #662 | `auctionValuation.test.ts` relocated to `src/tests/core/auction/` | `4b5bafe1` |
-| #663 | `market.ts` — typed `Extract` filter replaces 3 `as` casts | `4b5bafe1` |
+| PR   | What landed                                                                       | Commit     |
+| ---- | --------------------------------------------------------------------------------- | ---------- |
+| #662 | `auctionValuation.test.ts` relocated to `src/tests/core/auction/`                 | `4b5bafe1` |
+| #663 | `market.ts` — typed `Extract` filter replaces 3 `as` casts                        | `4b5bafe1` |
 | #664 | `Float64Array` `TEMP_FACTORS` shared buffer + NaN-skip in `recordTick`/stepRunner | `4b5bafe1` |
-| #665 | `StaffTeamList` EmptyState + 4 regenerated linux e2e baselines | `4b5bafe1` |
-| #666 | `PortraitRandomizeButton` DisabledTooltipWrapper | `4b5bafe1` |
+| #665 | `StaffTeamList` EmptyState + 4 regenerated linux e2e baselines                    | `4b5bafe1` |
+| #666 | `PortraitRandomizeButton` DisabledTooltipWrapper                                  | `4b5bafe1` |
 
 ### Closed-PR recovery (#633–#661)
 
@@ -50,16 +50,16 @@ Actual recovery:
 
 ## Verification gate
 
-| Gate | Result |
-| --- | --- |
-| `bun run typecheck:errors` | 0 errors |
-| `bun run lint` | 0 errors, 1 pre-existing warning |
-| Full suite | Local: 1,043 files / 11,019 passed, 19 `TestTimeoutError` (all re-passed 60/60 serially — resource flake, not regression). CI `verify` on merge head `f9fd5a02`: **green in 19m05s** (typecheck, lint, capability audit, tests, build, e2e) |
-| `bun run build` | green (CI) |
-| Focused tests | factorLedger 25/25, StaffTeamList 9/9, widgets 9/9, earlySpeed/auctionValuation green |
-| Hygiene (`.jules`, `*.patch`, lockfiles) | clean — none tracked |
-| Determinism fingerprint | `4c30ef15` — new baseline vs cycle-1 `0fe9f205`; divergence attributable to the 112 between-cycle main commits (CI's in-suite determinism assertions green), not the ported deltas |
-| CI e2e | **Restored to green** — first fully-green `verify` on `main` since the baselines drifted |
+| Gate                                     | Result                                                                                                                                                                                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run typecheck:errors`               | 0 errors                                                                                                                                                                                                                                    |
+| `bun run lint`                           | 0 errors, 1 pre-existing warning                                                                                                                                                                                                            |
+| Full suite                               | Local: 1,043 files / 11,019 passed, 19 `TestTimeoutError` (all re-passed 60/60 serially — resource flake, not regression). CI `verify` on merge head `f9fd5a02`: **green in 19m05s** (typecheck, lint, capability audit, tests, build, e2e) |
+| `bun run build`                          | green (CI)                                                                                                                                                                                                                                  |
+| Focused tests                            | factorLedger 25/25, StaffTeamList 9/9, widgets 9/9, earlySpeed/auctionValuation green                                                                                                                                                       |
+| Hygiene (`.jules`, `*.patch`, lockfiles) | clean — none tracked                                                                                                                                                                                                                        |
+| Determinism fingerprint                  | `4c30ef15` — new baseline vs cycle-1 `0fe9f205`; divergence attributable to the 112 between-cycle main commits (CI's in-suite determinism assertions green), not the ported deltas                                                          |
+| CI e2e                                   | **Restored to green** — first fully-green `verify` on `main` since the baselines drifted                                                                                                                                                    |
 
 ## Merge record
 

@@ -64,6 +64,9 @@ function createStatGenotype(): StatGenotype {
     consistency: Array(10)
       .fill(null)
       .map(() => createLocus()),
+    jumping: Array(10)
+      .fill(null)
+      .map(() => createLocus()),
   };
 }
 

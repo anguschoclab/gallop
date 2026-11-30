@@ -19,6 +19,8 @@ export interface HorseSnapshot {
   velocity: number;
   seekContribution?: number;
   spurtContribution?: number;
+  /** Set when the runner has DNFd (jumps races). */
+  dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
 }
 
 /**

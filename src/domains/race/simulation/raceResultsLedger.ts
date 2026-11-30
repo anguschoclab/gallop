@@ -10,6 +10,7 @@ import type { Horse } from "@/domains/horse/simulation/types";
 import type { Transaction } from "@/domains/transactions/model/transactionTypes";
 import type { ReputationEvent } from "@/domains/reputation/model/reputationTypes";
 import { isPlayerOwned } from "@/domains/horse/simulation/ownership";
+import { formatInquiryOutcome, formatInquiryType } from "@/domains/stewards/model/stewardTypes";
 
 export type RaceResultRow = {
   key: string;
@@ -29,6 +30,8 @@ export type RaceResultRow = {
   cashNet: number;
   /** Sum of reputation changes recorded for this start. */
   prestige: number;
+  /** Stewards label for this start (outcome when resolved, inquiry type while pending). */
+  stewards?: string;
 };
 
 export type RaceResultsSummary = {
@@ -84,6 +87,11 @@ export function buildRaceResults(args: {
         jockeyFee,
         cashNet: prize - entryFee - jockeyFee,
         prestige,
+        stewards: r.stewardsOutcome
+          ? formatInquiryOutcome(r.stewardsOutcome)
+          : r.stewardsType
+            ? formatInquiryType(r.stewardsType)
+            : undefined,
       });
     }
   }

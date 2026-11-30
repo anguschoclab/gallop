@@ -72,6 +72,7 @@ export function createDefaultPlayerFacilities(currentDay: number = 1): PlayerFac
     "spa",
     "nutrition_lab",
     "rehab_center",
+    "schooling_fences",
   ];
 
   const facilities: Partial<PlayerFacilities> = {};
@@ -105,6 +106,7 @@ export function createNPCFacilities(
     "veterinary_clinic",
     "starting_gates",
     "transport",
+    "schooling_fences",
   ];
 
   const levelDistribution: Record<typeof tier, FacilityLevel[]> = {

@@ -47,4 +47,4 @@ If no issues found, say so explicitly with a brief summary of what was verified.
 
 ## Boundaries
 
-- Pure perf cleanups (scan merging, memoization) → **bolt**. Security-pattern findings (unsafe eval, UUID misuse) → **sentinel**. `as any` eradication → **anvil**. Dead code → **mason**. You review *correctness*; specialists own the fixes in their lane.
+- Pure perf cleanups (scan merging, memoization) → **bolt**. Security-pattern findings (unsafe eval, UUID misuse) → **sentinel**. `as any` eradication → **anvil**. Dead code → **mason**. You review _correctness_; specialists own the fixes in their lane.

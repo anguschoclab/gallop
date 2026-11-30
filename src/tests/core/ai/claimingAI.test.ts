@@ -34,6 +34,7 @@ function createMockHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     distanceAptitude: 1600,
     surfaceAptitude: { Turf: 1.0, Dirt: 1.0, Synthetic: 1.0 },
@@ -106,6 +107,7 @@ describe("calculateClaimingValue", () => {
         consistency: 90,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       form: 100,
     });
@@ -117,6 +119,7 @@ describe("calculateClaimingValue", () => {
         consistency: 30,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       form: 0,
     });
@@ -200,6 +203,7 @@ describe("calculateClaimingRisk", () => {
         consistency: 30,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const race = createMockRace({ claimingPrice: 100000 });
@@ -222,6 +226,7 @@ describe("calculateClaimingRisk", () => {
         consistency: 10,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const race = createMockRace({ claimingPrice: 100000 });
@@ -434,6 +439,7 @@ describe("generatePostClaimPlan", () => {
         consistency: 72,
         temperament: 60,
         conformation: 60,
+        jumping: 50,
       },
     });
     const stable = createTestStable({ id: "s1", personality: "aggressive" });
@@ -454,6 +460,7 @@ describe("generatePostClaimPlan", () => {
         consistency: 55,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const stable = createTestStable({ id: "s1", personality: "developer" });
@@ -473,6 +480,7 @@ describe("generatePostClaimPlan", () => {
         consistency: 65,
         temperament: 55,
         conformation: 55,
+        jumping: 50,
       },
     });
     const stable = createTestStable({ id: "s1", personality: "breeder" });
@@ -492,6 +500,7 @@ describe("shouldDefendFromClaim", () => {
         consistency: 80,
         temperament: 70,
         conformation: 70,
+        jumping: 50,
       },
     });
     // Tag=10000, expected rating ~10, horse rating ~77 -> defend
@@ -508,6 +517,7 @@ describe("shouldDefendFromClaim", () => {
         consistency: 30,
         temperament: 30,
         conformation: 30,
+        jumping: 50,
       },
     });
     // Tag=50000, expected rating ~50, horse rating ~30 -> no defend
@@ -524,6 +534,7 @@ describe("shouldDefendFromClaim", () => {
         consistency: 65,
         temperament: 55,
         conformation: 55,
+        jumping: 50,
       },
     });
     // Tag=40000, expected rating ~40, horse rating ~62, stable has 200k -> defend
@@ -542,6 +553,7 @@ describe("detectClaimingArbitrage", () => {
         consistency: 75,
         temperament: 60,
         conformation: 60,
+        jumping: 50,
       },
     });
     const horse2 = createTestHorse({
@@ -553,6 +565,7 @@ describe("detectClaimingArbitrage", () => {
         consistency: 40,
         temperament: 30,
         conformation: 30,
+        jumping: 50,
       },
     });
     const tags = new Map([
@@ -574,6 +587,7 @@ describe("detectClaimingArbitrage", () => {
         consistency: 30,
         temperament: 20,
         conformation: 20,
+        jumping: 50,
       },
     });
     const tags = new Map([["h1", 50000]]);
@@ -591,6 +605,7 @@ describe("detectClaimingArbitrage", () => {
         consistency: 80,
         temperament: 70,
         conformation: 70,
+        jumping: 50,
       },
     });
     const horse2 = createTestHorse({
@@ -602,6 +617,7 @@ describe("detectClaimingArbitrage", () => {
         consistency: 70,
         temperament: 60,
         conformation: 60,
+        jumping: 50,
       },
     });
     const tags = new Map([

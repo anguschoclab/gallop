@@ -9,6 +9,7 @@
  */
 
 import type { Horse, RunningStyle } from "@/platform/game/types";
+import { resolveStats } from "@/domains/genetics/simulation/phenotype/stats";
 import type { Rng } from "@/shared/common/rng";
 import {
   GRADE_S_THRESHOLD,
@@ -54,6 +55,40 @@ export function calculateRaceRating(horse: Horse): number {
   return Math.round((horse.stats.speed + horse.stats.stamina + horse.stats.acceleration) / 3);
 }
 
+/**
+ * Resolved jumping stat (0-100). Reads stats.jumping when populated, falls back
+ * to resolving the genotype (deferred-phenotype horses), then to a legacy
+ * stamina/acceleration derivation for horses with no jumping data at all.
+ * @param horse
+ */
+export function getJumpStat(horse: Horse): number {
+  const resolved = horse.stats?.jumping;
+  if (typeof resolved === "number" && resolved > 0) return resolved;
+  if (horse.genotype?.stats) {
+    return resolveStats(horse.genotype.stats, horse.conformation || 50, horse.temperament || 50)
+      .jumping;
+  }
+  const fallback = Math.round(
+    ((horse.stats?.stamina ?? 50) + (horse.stats?.acceleration ?? 50)) / 2,
+  );
+  return Math.min(100, Math.max(1, fallback));
+}
+
+/**
+ * A horse is a jumper when jumping is its best racing stat.
+ * @param horse
+ */
+export function isJumper(horse: Horse): boolean {
+  const jump = getJumpStat(horse);
+  const s = horse.stats;
+  return (
+    jump > (s?.speed ?? 0) &&
+    jump > (s?.stamina ?? 0) &&
+    jump > (s?.acceleration ?? 0) &&
+    jump > (s?.consistency ?? 0)
+  );
+}
+
 export interface CareerStats {
   starts: number;
   wins: number;
@@ -81,6 +116,9 @@ export interface CareerStats {
   classicWins: number;
   stayerStarts: number;
   stayerWins: number;
+  // Jumps (hurdle/chase) breakdown
+  jumpsStarts: number;
+  jumpsWins: number;
 }
 
 /**
@@ -119,6 +157,8 @@ export function getCareerStats(horse: Horse): CareerStats {
     classicWins: 0,
     stayerStarts: 0,
     stayerWins: 0,
+    jumpsStarts: 0,
+    jumpsWins: 0,
   };
 
   for (const entry of history) {
@@ -178,6 +218,12 @@ export function getCareerStats(horse: Horse): CareerStats {
         stats.stayerStarts++;
         if (won) stats.stayerWins++;
       }
+    }
+
+    // Jumps
+    if (entry.raceFormat === "hurdle" || entry.raceFormat === "chase") {
+      stats.jumpsStarts++;
+      if (won) stats.jumpsWins++;
     }
   }
 

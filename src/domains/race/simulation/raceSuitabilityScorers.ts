@@ -13,7 +13,8 @@
  */
 
 import type { Horse, Race, Stable } from "@/platform/game/types";
-import { calculateOverallRating } from "@/domains/horse/simulation/stats";
+import { calculateOverallRating, getJumpStat } from "@/domains/horse/simulation/stats";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 import { PERSONALITY_CONFIG } from "@/domains/stable/simulation/stableConfig";
 import { getSuggestedClaimingPriceRange } from "@/domains/market/simulation/claiming";
 import {
@@ -193,6 +194,22 @@ export const scorePastResults: SuitabilityScorer = ({ horse, race }) => {
   return Math.round((total / weightSum) * PAST_RESULTS_MAX_BONUS * confidence * 10) / 10;
 };
 
+/**
+ * Discipline scorer: on jumps races, reward a strong jumper and penalise a
+ * flat-bred horse. Neutral on flat races — jumping never factors there.
+ * @param root0
+ * @param root0.horse
+ * @param root0.race
+ */
+export const scoreDiscipline: SuitabilityScorer = ({ horse, race }) => {
+  if (!isJumpsDiscipline(race.discipline ?? race.raceFormat)) return 0;
+  const jump = getJumpStat(horse);
+  if (jump >= 70) return 8;
+  if (jump >= 50) return 3;
+  if (jump >= 35) return -4;
+  return -10;
+};
+
 /** Ordered registry of scorers — sum in order to get total suitability. */
 export const SUITABILITY_SCORERS: SuitabilityScorer[] = [
   scoreClass,
@@ -209,6 +226,7 @@ export const SUITABILITY_SCORERS: SuitabilityScorer[] = [
   scoreClaiming,
   scoreClaimingHistory,
   scorePastResults,
+  scoreDiscipline,
 ];
 
 /**

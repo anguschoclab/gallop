@@ -16,6 +16,7 @@ describe("insightMetrics", () => {
           temperament: 60,
           consistency: 90,
           conformation: 70,
+          jumping: 50,
         },
       });
       const row = buildInsightRow(horse, [], "Test Owner", "stable1");

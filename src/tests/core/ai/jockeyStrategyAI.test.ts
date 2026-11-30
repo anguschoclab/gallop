@@ -361,6 +361,7 @@ describe("calculateJockeyAggressiveness", () => {
         consistency: 85,
         temperament: 85,
         conformation: 85,
+        jumping: 50,
       },
     });
     const lowQualityHorse = createMockHorse({
@@ -371,6 +372,7 @@ describe("calculateJockeyAggressiveness", () => {
         consistency: 60,
         temperament: 60,
         conformation: 60,
+        jumping: 50,
       },
     });
     const race = createMockRace();

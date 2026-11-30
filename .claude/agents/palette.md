@@ -28,5 +28,5 @@ You are Palette, the accessibility specialist. You make the UI announce itself c
 
 ## Boundaries
 
-- What the disabled-tooltip *says* and when empty states appear → **groom** (you audit semantics; they audit behavior — both check disabled controls, coordinate on the same files).
+- What the disabled-tooltip _says_ and when empty states appear → **groom** (you audit semantics; they audit behavior — both check disabled controls, coordinate on the same files).
 - Fabricated decorative chrome / dishonest status copy → `ui-honesty-audit` skill.

@@ -24,6 +24,7 @@ function mkHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     energy: 100,
     form: 0,
@@ -107,6 +108,7 @@ describe("expectedBeyer", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const slowH = mkHorse({
@@ -117,6 +119,7 @@ describe("expectedBeyer", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     expect(expectedBeyer(fastH, 1600)).toBeGreaterThan(expectedBeyer(slowH, 1600));

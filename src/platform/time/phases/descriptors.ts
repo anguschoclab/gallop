@@ -442,7 +442,7 @@ export const GAME_PHASE_DESCRIPTORS: PhaseDescriptor[] = [
   describePhase(managementResolutionPhase, {
     label: "Management",
     cadence: "daily",
-    reads: ["horses"],
+    reads: ["horses", "races", "campaigns"],
     writes: ["impacts", "log"],
   }),
   describePhase(raceResolutionPhase, {

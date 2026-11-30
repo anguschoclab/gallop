@@ -33,6 +33,7 @@ function mockHorse(
     consistency: number;
     temperament: number;
     conformation: number;
+    jumping: number;
   },
   overrides?: Partial<Horse>,
 ): Horse {
@@ -74,7 +75,13 @@ function mockHorse(
     // DNA/genotype fields (minimal defaults)
     genotype: {
       color: { extension: [1, 1], agouti: [1, 1], gray: [1, 1], cream: [1, 1] },
-      stats: { speed: [[1, 1]], stamina: [[1, 1]], acceleration: [[1, 1]], consistency: [[1, 1]] },
+      stats: {
+        speed: [[1, 1]],
+        stamina: [[1, 1]],
+        acceleration: [[1, 1]],
+        consistency: [[1, 1]],
+        jumping: [],
+      },
       preferences: { distance: [1, 1], surface: [1, 1], climbing: [1, 1], cornering: [1, 1] },
       style: [1, 1],
       mental: [1, 1],
@@ -193,6 +200,7 @@ describe("runNpcBreeding", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-1")),
@@ -211,6 +219,7 @@ describe("runNpcBreeding", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -274,6 +283,7 @@ describe("runNpcBreeding", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         age: 2,
@@ -293,6 +303,7 @@ describe("runNpcBreeding", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         age: 21,
@@ -312,6 +323,7 @@ describe("runNpcBreeding", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -372,6 +384,7 @@ describe("runNpcBreeding", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-1")),
@@ -405,6 +418,7 @@ describe("runNpcBreeding", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -465,6 +479,7 @@ describe("runNpcBreeding", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-1")),
@@ -483,6 +498,7 @@ describe("runNpcBreeding", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -549,6 +565,7 @@ describe("runNpcBreeding", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-1")),
@@ -567,6 +584,7 @@ describe("runNpcBreeding", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -631,6 +649,7 @@ describe("runNpcBreeding", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-1")),
@@ -649,6 +668,7 @@ describe("runNpcBreeding", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -712,6 +732,7 @@ describe("runNpcBreeding", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-1")),
@@ -730,6 +751,7 @@ describe("runNpcBreeding", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -798,6 +820,7 @@ describe("runNpcBreeding — COI and eligibility checks", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       { ownership: makeNpcOwned(asNpcStableId("stable-1")), silk: "blue" },
     );
@@ -814,6 +837,7 @@ describe("runNpcBreeding — COI and eligibility checks", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -878,6 +902,7 @@ describe("runNpcBreeding — COI and eligibility checks", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-1")),
@@ -898,6 +923,7 @@ describe("runNpcBreeding — COI and eligibility checks", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -962,6 +988,7 @@ describe("runNpcBreeding — COI and eligibility checks", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-1")),
@@ -981,6 +1008,7 @@ describe("runNpcBreeding — COI and eligibility checks", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -1041,6 +1069,7 @@ describe("runNpcBreeding — COI and eligibility checks", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       { ownership: makeNpcOwned(asNpcStableId("stable-1")), silk: "blue", lastFoaledDay: 95 },
     );
@@ -1056,6 +1085,7 @@ describe("runNpcBreeding — COI and eligibility checks", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -1119,6 +1149,7 @@ describe("runNpcBreeding — all 8 personalities breed", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       { ownership: makeNpcOwned(asNpcStableId("stable-1")), silk: "blue" },
     );
@@ -1134,6 +1165,7 @@ describe("runNpcBreeding — all 8 personalities breed", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -1220,6 +1252,7 @@ describe("runNpcBreeding — book size and hemisphere checks", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       { ownership: makeNpcOwned(asNpcStableId("stable-1")), silk: "blue" },
     );
@@ -1235,6 +1268,7 @@ describe("runNpcBreeding — book size and hemisphere checks", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),
@@ -1295,6 +1329,7 @@ describe("runNpcBreeding — book size and hemisphere checks", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       { ownership: makeNpcOwned(asNpcStableId("stable-1")), silk: "blue", hemisphere: "Northern" },
     );
@@ -1310,6 +1345,7 @@ describe("runNpcBreeding — book size and hemisphere checks", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-2")),

@@ -20,6 +20,7 @@ describe("dailyProgress", () => {
           acceleration: 70.99,
           consistency: 80.01,
           conformation: 50,
+          jumping: 50,
           temperament: 50,
         },
         form: 45.67,

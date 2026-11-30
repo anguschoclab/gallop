@@ -29,6 +29,7 @@ import {
   generateRaceSummaryLog,
 } from "@/domains/race/simulation/impacts";
 import { isPlayerOwned } from "@/domains/horse/simulation/ownership";
+import { isJumpsRace } from "@/domains/race/model/jumpsConstants";
 
 /**
  * Props for the generateRaceImpacts function.
@@ -37,9 +38,19 @@ export interface GenerateRaceImpactsProps {
   /** The completed race data */
   race: Race;
   /** Final race result positions and times for each participant */
-  result: Array<{ horseId: string; position: number; time: number }>;
+  result: Array<{
+    horseId: string;
+    position: number;
+    time: number;
+    dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
+  }>;
   /** The field of runners with lane and gate data */
-  runners: Array<{ horseId: string; gate?: number; lane?: number }>;
+  runners: Array<{
+    horseId: string;
+    gate?: number;
+    lane?: number;
+    dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
+  }>;
   /** Current horse population (can be an array or a pre-indexed Map) */
   horses: Horse[] | Map<string, Horse>;
   /** Current jockey population (can be an array or a pre-indexed Map) */
@@ -153,7 +164,12 @@ export function generateRaceImpacts({
       logLevel: "always",
       type: "race_result",
       raceId: race.id,
-      results: result.map(({ horseId, position, time }) => ({ horseId, position, time })),
+      results: result.map(({ horseId, position, time, dnfReason }) => ({
+        horseId,
+        position,
+        time,
+        dnfReason,
+      })),
       snapshots,
       paceSnapshots,
       reason: "Race resolved",
@@ -172,12 +188,22 @@ export function generateRaceImpacts({
       const horse = horseMap.get(r.horseId);
       if (!horse) continue;
 
-      const runner = runnersMap.get(r.horseId);
+      const runnerRaw = runnersMap.get(r.horseId);
+      const dnfReason = runnerRaw?.dnfReason ?? r.dnfReason;
+      const runner = runnerRaw ? { ...runnerRaw, dnfReason } : undefined;
       const entry = entriesMap.get(horse.id);
 
       // Health & injury (energy, injury roll, insurance payout)
       impacts.push(
-        ...generateHealthInjuryImpacts(horse, newDay, hiredStaff, injuryWeatherCtx, rng, getId),
+        ...generateHealthInjuryImpacts(
+          horse,
+          newDay,
+          hiredStaff,
+          injuryWeatherCtx,
+          rng,
+          getId,
+          dnfReason,
+        ),
       );
 
       // Performance & career (form, fame, beyer, recovery, pattern jump, race history, TC, trainer)
@@ -222,8 +248,10 @@ export function generateRaceImpacts({
       );
     }
 
-    // 8. Analytics: Global pace samples for handicapping logic
-    if (result.length > 0) {
+    // 8. Analytics: Global pace samples for handicapping logic.
+    // Skipped for jumps races — an obstacle-race winner's time would corrupt
+    // the flat-racing calibrated pars and downstream Beyer figures.
+    if (result.length > 0 && !isJumpsRace(race)) {
       const winner = result[0];
       impacts.push({
         id: getId ? getId() : generateUUID(rng),

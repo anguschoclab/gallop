@@ -37,7 +37,9 @@ export type JockeyTrait =
   // Temperament & big-match
   | "big_match_temperament"
   | "veteran_poise"
-  | "closer_instinct";
+  | "closer_instinct"
+  // Jumps
+  | "jumps_specialist";
 
 export type JockeySilkPattern =
   "solid" | "stripes" | "halves" | "quarters" | "chevron" | "diamond" | "star" | "sash" | "hoops";

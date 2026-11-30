@@ -12,6 +12,8 @@ import type { GameState } from "@/platform/game/types";
 import { Flag, Play } from "lucide-react";
 import type { TrackCondition } from "@/platform/game/types";
 import { Hint } from "@/shared/ui/Hint";
+import { crowdForRace } from "@/domains/race/model/crowdSize";
+import { BookmarkMarks } from "@/domains/bookmarks/ui/BookmarkMarks";
 
 interface RacePreShowProps {
   race: {
@@ -22,6 +24,8 @@ interface RacePreShowProps {
     trackId?: string;
     trackCondition?: TrackCondition;
     graded?: { grade?: string; track?: string };
+    purse?: number;
+    entries?: { horseId: string; jockeyId?: string }[];
   };
   runners: { horseId: string; name: string; silk: string; owned: boolean }[];
   runnerOdds: Map<string, string>;
@@ -37,10 +41,20 @@ interface RacePreShowProps {
  */
 export function RacePreShow({ race, runners, runnerOdds, onStart }: RacePreShowProps) {
   const allRaces = useGameWithShallow((s: GameState) => s.races ?? []);
+  const horses = useGameWithShallow((s: GameState) => s.horses);
+  const jockeys = useGameWithShallow((s: GameState) => s.jockeys);
   const bestPace = useMemo(
     () => bestPerMileByHorse(Array.isArray(allRaces) ? allRaces : Object.values(allRaces ?? {})),
     [allRaces],
   );
+  const crowd = useMemo(() => {
+    if (!race.entries?.length) return null;
+    return crowdForRace(
+      race,
+      new Map(Object.entries(horses ?? {})),
+      new Map(Object.entries(jockeys ?? {})),
+    );
+  }, [race, horses, jockeys]);
   const field = buildPreShowField(runners, runnerOdds);
   const gradeLabel = race.graded?.grade ? `${race.graded.grade} Stakes` : "Race";
   const ownedRunner = runners.find((r) => r.owned);
@@ -60,6 +74,7 @@ export function RacePreShow({ race, runners, runnerOdds, onStart }: RacePreShowP
           <p className="text-sm text-muted-foreground">
             {race.distance}m{race.surface ? ` · ${race.surface}` : ""}
             {race.graded?.track ? ` · ${race.graded.track}` : ""}
+            {crowd != null ? ` · Crowd ~${crowd.toLocaleString("en-US")}` : ""}
           </p>
           <div className="pt-2">
             <WeatherForecastStrip trackId={race.trackId} trackCondition={race.trackCondition} />
@@ -84,6 +99,7 @@ export function RacePreShow({ race, runners, runnerOdds, onStart }: RacePreShowP
               <SilkDot color={r.silk} size="md" />
               <div className="flex items-center gap-2 min-w-0">
                 <span className="truncate text-foreground font-semibold">{r.name}</span>
+                <BookmarkMarks runner={{ horseId: r.horseId, horse: horses?.[r.horseId] }} />
                 {r.isFavourite && (
                   <Badge variant="g1" className="text-[9px] px-1.5 py-0">
                     FAV

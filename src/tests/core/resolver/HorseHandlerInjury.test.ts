@@ -221,6 +221,81 @@ describe("HorseHandler - Injury Handling", () => {
     expect(draft.inbox[0].body).not.toContain("999");
   });
 
+  it("should include the impact reason in the inbox body", () => {
+    const handler = new HorseHandler();
+    const state = {
+      horses: h2r([
+        { id: "horse-1", name: "Star", healthStatus: "healthy", ownership: makePlayerOwned() },
+      ] as unknown as Horse[]),
+      inbox: [],
+    } as unknown as GameState;
+
+    const impact: InjuryImpact = {
+      id: "imp-1",
+      intentId: "",
+      day: 10,
+      phase: "raceResolution",
+      logLevel: "always",
+      type: "injury",
+      horseId: "horse-1",
+      severity: "major",
+      injuryType: "Bowed tendon",
+      recoveryDays: 90,
+      reason: "Injury sustained during race: Bowed tendon (major) — heavy track, low energy",
+    };
+
+    const draft: any = structuredClone(state);
+    handler.handle(draft, impact);
+
+    expect(draft.inbox).toHaveLength(1);
+    expect(draft.inbox[0].body).toContain(impact.reason);
+  });
+
+  it("should include the impact reason in the campaign flag message", () => {
+    const handler = new HorseHandler();
+    const state = {
+      horses: h2r([
+        { id: "horse-1", name: "Star", healthStatus: "healthy", ownership: makePlayerOwned() },
+      ] as unknown as Horse[]),
+      inbox: [],
+      campaigns: [
+        {
+          horseId: "horse-1",
+          goalType: "free_run",
+          autoManaged: false,
+          flags: [],
+          slots: [],
+          confirmedAptitudes: {
+            surfaceStarts: { Turf: 0, Dirt: 0, Synthetic: 0 },
+            distanceBandStarts: { sprint: 0, mile: 0, intermediate: 0, staying: 0 },
+          },
+          createdDay: 1,
+          lastReviewedDay: 1,
+        },
+      ],
+    } as unknown as GameState;
+
+    const impact: InjuryImpact = {
+      id: "imp-1",
+      intentId: "",
+      day: 10,
+      phase: "raceResolution",
+      logLevel: "always",
+      type: "injury",
+      horseId: "horse-1",
+      severity: "moderate",
+      injuryType: "Splint bone inflammation",
+      recoveryDays: 30,
+      reason: "Injury sustained during race: Splint bone inflammation (moderate) — low energy",
+    };
+
+    const draft: any = structuredClone(state);
+    handler.handle(draft, impact);
+
+    expect(draft.campaigns[0].flags).toHaveLength(1);
+    expect(draft.campaigns[0].flags[0].message).toContain(impact.reason);
+  });
+
   // ── Severity-to-priority mapping tests ─────────────────────────────────────
 
   it("should assign priority 'info' for minor injuries", () => {

@@ -20,7 +20,12 @@ export function generateRaceHistoryImpact(
   race: Race,
   adjustedBeyer: number,
   newDay: number,
-  runner?: { horseId: string; gate?: number; lane?: number },
+  runner?: {
+    horseId: string;
+    gate?: number;
+    lane?: number;
+    dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
+  },
   rng?: Rng,
   raceEntry?: { jockeyId?: string; ownership?: HorseOwnership },
   getId?: () => string,
@@ -35,9 +40,14 @@ export function generateRaceHistoryImpact(
     };
   }
 
+  const dnfReason = runner?.dnfReason;
+  const raceFormat = race.discipline ?? race.raceFormat ?? "flat";
   const prizeSplit = race.graded ? GRADED_PRIZE_SPLIT : PRIZE_SPLIT;
+  // DNFs earn nothing even when their position lands inside the split.
   const purseEarned =
-    position - 1 < prizeSplit.length ? Math.round(race.purse * prizeSplit[position - 1]) : 0;
+    !dnfReason && position - 1 < prizeSplit.length
+      ? Math.round(race.purse * prizeSplit[position - 1])
+      : 0;
 
   return {
     id: getId ? getId() : generateUUID(rng),
@@ -63,6 +73,8 @@ export function generateRaceHistoryImpact(
       gate: runner?.gate,
       lane: runner?.lane,
       jockeyId: raceEntry?.jockeyId,
+      raceFormat,
+      dnfReason,
       stableId:
         raceEntry?.ownership?.type === "npc"
           ? raceEntry.ownership.stableId

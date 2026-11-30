@@ -127,6 +127,7 @@ describe("foalMilestoneActions", () => {
           acceleration: 50,
           consistency: 50,
           conformation: 50,
+          jumping: 50,
           temperament: 50,
         },
       });
@@ -144,6 +145,7 @@ describe("foalMilestoneActions", () => {
           acceleration: 50,
           consistency: 50,
           conformation: 50,
+          jumping: 50,
           temperament: 50,
         },
       });

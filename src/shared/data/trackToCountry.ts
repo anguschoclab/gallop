@@ -65,6 +65,9 @@ export const TRACK_TO_COUNTRY: Record<string, string> = {
   Kempton: "Great Britain",
   Salisbury: "Great Britain",
   Ayr: "Great Britain",
+  Cheltenham: "Great Britain",
+  Aintree: "Great Britain",
+  Chepstow: "Great Britain",
   // France
   "Saint-Cloud": "France",
   Longchamp: "France",
@@ -72,6 +75,7 @@ export const TRACK_TO_COUNTRY: Record<string, string> = {
   Chantilly: "France",
   Vichy: "France",
   Toulouse: "France",
+  Auteuil: "France",
   // Ireland
   Curragh: "Ireland",
   Leopardstown: "Ireland",
@@ -80,6 +84,7 @@ export const TRACK_TO_COUNTRY: Record<string, string> = {
   Cork: "Ireland",
   Fairyhouse: "Ireland",
   "Gowran Park": "Ireland",
+  Punchestown: "Ireland",
   Dundalk: "Ireland",
   // Germany
   Düsseldorf: "Germany",
@@ -105,6 +110,7 @@ export const TRACK_TO_COUNTRY: Record<string, string> = {
   Prague: "Czech Republic",
   Most: "Czech Republic",
   "Karlovy Vary": "Czech Republic",
+  Pardubice: "Czech Republic",
   // Hungary
   "Kincsem Park": "Hungary",
   // Spain

@@ -36,7 +36,8 @@ export type NorthAmericanCategory =
   | "champion_sprint_female"
   | "champion_turf_male"
   | "champion_turf_female"
-  | "champion_steeplechase";
+  | "champion_steeplechase"
+  | "jumps_jockey_of_the_year";
 
 // European Categories (Cartier Awards style)
 export type EuropeanCategory =
@@ -48,6 +49,8 @@ export type EuropeanCategory =
   | "champion_older_horse" // Combined gender - unique to Europe
   | "champion_sprinter_eu"
   | "champion_stayer"
+  | "champion_steeplechase"
+  | "jumps_jockey_of_the_year"
   | "award_of_merit";
 
 // Asia-Pacific Categories (Australian/JRA style)
@@ -91,6 +94,10 @@ export interface RegionalAward {
   qualifyingRaces: string[]; // Race IDs that contributed
   isHistoric?: boolean; // Particularly dominant win
   ceremonyDay: number; // Day of year when awarded
+  /** "horse" (default) or "jockey" for human awards. */
+  winnerType?: "horse" | "jockey";
+  jockeyId?: string;
+  jockeyName?: string;
 }
 
 export interface RegionalAwardsConfig {
@@ -255,6 +262,8 @@ export const EUROPEAN_CATEGORIES: readonly EuropeanCategory[] = [
   "champion_older_horse",
   "champion_sprinter_eu",
   "champion_stayer",
+  "champion_steeplechase",
+  "jumps_jockey_of_the_year",
   "award_of_merit",
 ];
 
@@ -376,6 +385,7 @@ export const CATEGORY_DISPLAY_NAMES: Record<RegionalAwardCategory, string> = {
   champion_turf_male: "Champion Turf Male",
   champion_turf_female: "Champion Turf Female",
   champion_steeplechase: "Champion Steeplechase",
+  jumps_jockey_of_the_year: "Jumps Jockey of the Year",
   // Europe
   champion_2yo_colt: "Best 2-year-old colt",
   champion_2yo_filly: "Best 2-year-old filly",
@@ -422,6 +432,7 @@ export const CATEGORY_DESCRIPTIONS: Record<RegionalAwardCategory, string> = {
   champion_turf_male: "Best male turf horse",
   champion_turf_female: "Best female turf horse",
   champion_steeplechase: "Best horse in jump racing",
+  jumps_jockey_of_the_year: "Leading jockey in hurdle and steeplechase races",
   // Europe
   champion_2yo_colt: "Best 2-year-old colt",
   champion_2yo_filly: "Best 2-year-old filly",

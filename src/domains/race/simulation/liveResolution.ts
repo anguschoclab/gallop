@@ -31,7 +31,12 @@ import { createRng, hashStr } from "@/shared/common/rng";
 
 export interface LiveRaceResolutionPayload {
   raceId: string;
-  result: { horseId: string; position: number; time: number }[];
+  result: {
+    horseId: string;
+    position: number;
+    time: number;
+    dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
+  }[];
   /** The live session's simulated field (RaceRunner). When absent the
    *  transform re-simulates once to recover gate/lane/jockey context. */
   runners?: RaceRunner[];

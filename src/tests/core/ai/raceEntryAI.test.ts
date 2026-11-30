@@ -29,6 +29,7 @@ function createMockHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     distanceAptitude: 1600,
     surfaceAptitude: { Turf: 1.0, Dirt: 1.0, Synthetic: 1.0 },
@@ -574,6 +575,7 @@ describe("competitor quality calculation", () => {
         consistency: 80,
         temperament: 70,
         conformation: 70,
+        jumping: 50,
       },
     });
     const competitor2 = createMockHorse({
@@ -585,6 +587,7 @@ describe("competitor quality calculation", () => {
         consistency: 80,
         temperament: 70,
         conformation: 70,
+        jumping: 50,
       },
     });
     const toughRace = createMockRace({
@@ -622,6 +625,7 @@ describe("competitor quality calculation", () => {
         consistency: 40,
         temperament: 30,
         conformation: 30,
+        jumping: 50,
       },
     });
     const weakRace = createMockRace({

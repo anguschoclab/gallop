@@ -27,6 +27,7 @@ function createTestHorseBase() {
       consistency: 80,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     energy: 100,
     form: 10,

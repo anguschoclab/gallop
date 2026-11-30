@@ -20,6 +20,7 @@ import type {
 import { TRAIT_VALUES, fiberDistanceModifier } from "@/domains/genetics/simulation/phenotype";
 import { clamp } from "@/shared/common/math";
 import { ensurePhenotypeResolved } from "@/domains/horse/simulation/horseFactory";
+import { getJumpStat } from "@/domains/horse/simulation/stats";
 import {
   REGIONAL_LINE_BIAS,
   type Bloodline,
@@ -422,6 +423,8 @@ export function buildRunner(
           ? 0
           : 0.5
         : 0.5,
+    jumpSkill: getJumpStat(h) / 100,
+    nextFenceIdx: 0,
     factorLedger: new FactorLedgerCollector(),
   };
 }

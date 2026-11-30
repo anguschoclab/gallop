@@ -7,6 +7,7 @@ import {
   LeaderboardEmpty,
 } from "@/domains/leaderboard/ui/LeaderboardPrimitives";
 import type { Runner } from "@/domains/race/application/raceFacade";
+import { BookmarkMarks } from "@/domains/bookmarks/ui/BookmarkMarks";
 import {
   BEYER_SLIDER_MIN,
   BEYER_SLIDER_MAX,
@@ -124,6 +125,7 @@ export const Leaderboard = memo(function Leaderboard({
               >
                 {r.name}
               </Link>
+              <BookmarkMarks runner={r} />
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-foreground tabular-nums font-bold shrink-0">
                 {runnerOdds.get(r.horseId) ?? "N/A"}
               </span>

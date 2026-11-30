@@ -26,6 +26,7 @@ function mockHorse(
     consistency: number;
     temperament: number;
     conformation: number;
+    jumping: number;
   },
   overrides?: Partial<Horse>,
 ): Horse {
@@ -45,6 +46,7 @@ describe("Breeding Lifecycle Integration", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         age: 6,
@@ -76,6 +78,7 @@ describe("Breeding Lifecycle Integration", () => {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         ownership: makeNpcOwned(asNpcStableId("stable-1")),
@@ -133,6 +136,7 @@ describe("Breeding Lifecycle Integration", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       {
         age: 6,

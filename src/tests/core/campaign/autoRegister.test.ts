@@ -118,6 +118,7 @@ describe("calculateAutoRegisterEntries", () => {
         consistency: 20,
         temperament: 20,
         conformation: 20,
+        jumping: 50,
       },
     });
     const race = mkRace({ day: baseDay + 3, minStat: 90 });
@@ -235,6 +236,7 @@ describe("calculateAutoRegisterEntries", () => {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const horse2 = mkHorse({
@@ -247,6 +249,7 @@ describe("calculateAutoRegisterEntries", () => {
         consistency: 50,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const race1 = mkRace({ id: "r1", day: baseDay + 3, purse: 50000 });

@@ -53,4 +53,11 @@ export const ADVANCED_WORKOUTS: AdvancedWorkout[] = [
     energy: Math.abs(TRAINING_ENERGY_MAP.treadmill),
     stat: "stamina",
   },
+  {
+    key: "jump_work",
+    label: "Jump Work",
+    cost: TRAINING_COST_MAP.jump_work,
+    energy: Math.abs(TRAINING_ENERGY_MAP.jump_work),
+    stat: "jumping",
+  },
 ];

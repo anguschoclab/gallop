@@ -37,6 +37,11 @@ import {
   type RunnerFactorLedger,
 } from "@/domains/race/application/raceResultService";
 import { Hint } from "@/shared/ui/Hint";
+import { Badge } from "@/shared/ui/badge";
+import type { StewardsInquiry } from "@/domains/stewards/model/stewardTypes";
+import { formatInquiryOutcome } from "@/domains/stewards/model/stewardTypes";
+import { computeCrowdSize } from "@/domains/race/model/crowdSize";
+import { BookmarkMarks } from "@/domains/bookmarks/ui/BookmarkMarks";
 
 /**
  * Props for the ResultOverlay component.
@@ -44,6 +49,7 @@ import { Hint } from "@/shared/ui/Hint";
 interface ResultOverlayProps {
   /** The race metadata (name, purse, optional sectionals/distance). */
   race: {
+    id?: string;
     name: string;
     purse: number;
     graded?: { track?: string; trackId?: string } | undefined;
@@ -52,6 +58,7 @@ interface ResultOverlayProps {
     distance?: number;
     snapshots?: RaceSnapshot[];
     paceSnapshots?: PaceSnapshot[];
+    inquiries?: StewardsInquiry[];
   };
   /** List of runners with their finish times and details. */
   runners: Runner[];
@@ -69,6 +76,10 @@ export function ResultOverlay({ race, runners, onClose, hideResults }: ResultOve
   const prizeSplit = race.graded ? GRADED_PRIZE_SPLIT : PRIZE_SPLIT;
   const venueMultiplier = venuePayoutMultiplier(race);
   const venueUpliftPct = Math.round((venueMultiplier - 1) * 100);
+  const crowd = computeCrowdSize(
+    race.purse,
+    runners.map((r) => ({ fanCount: r.horse?.fanCount, jockeyFame: r.jockey?.fame })),
+  );
   const ordered = [...runners].sort(compareFinishOrder);
   const finishedCount = runners.filter((r) => r.finishTime !== null).length;
   const allFinished = finishedCount === runners.length;
@@ -82,6 +93,17 @@ export function ResultOverlay({ race, runners, onClose, hideResults }: ResultOve
       fieldLedgers.set(r.horseId, r.finalizedLedger);
     }
   }
+
+  const stewardsLabel = (r: Runner): string | null => {
+    const inquiry = race.inquiries?.find((i) => i.accusedHorseId === r.horseId);
+    if (inquiry) {
+      return inquiry.outcome ? formatInquiryOutcome(inquiry.outcome) : "Inquiry";
+    }
+    const entry = race.id ? r.horse?.raceHistory?.find((e) => e.raceId === race.id) : undefined;
+    if (entry?.stewardsOutcome) return formatInquiryOutcome(entry.stewardsOutcome);
+    if (entry?.stewardsType) return "Inquiry";
+    return null;
+  };
 
   const tacticalRunners: RaceRunner[] = ordered.map((r) => ({
     horseId: r.horseId,
@@ -137,6 +159,15 @@ export function ResultOverlay({ race, runners, onClose, hideResults }: ResultOve
                 </div>
               </Hint>
             )}
+            <Hint
+              content={
+                "Estimated attendance — driven by the purse and the star power of the runners (horse fan counts and jockey fame)."
+              }
+            >
+              <div className="font-mono text-[10px] uppercase tracking-wide text-foreground/40">
+                Crowd ~{crowd.toLocaleString("en-US")}
+              </div>
+            </Hint>
           </div>
           <Trophy className="h-8 w-8 text-primary opacity-20" />
         </div>
@@ -159,9 +190,10 @@ export function ResultOverlay({ race, runners, onClose, hideResults }: ResultOve
               <div className="grid grid-cols-12 px-4 py-2 border-b border-white/5 font-mono text-[9px] uppercase font-black text-foreground/20 tracking-wide">
                 <div className="col-span-1">P</div>
                 <div className="col-span-1">Gate</div>
-                <div className="col-span-5">Horse / Jockey</div>
+                <div className="col-span-4">Horse / Jockey</div>
                 <div className="col-span-2 text-right">Time</div>
-                <div className="col-span-3 text-right">Earnings</div>
+                <div className="col-span-2 text-right">Stewards</div>
+                <div className="col-span-2 text-right">Earnings</div>
               </div>
 
               <div className="divide-y divide-white/5">
@@ -199,7 +231,7 @@ export function ResultOverlay({ race, runners, onClose, hideResults }: ResultOve
                           </span>
                         </div>
 
-                        <div className="col-span-5 space-y-1 min-w-0">
+                        <div className="col-span-4 space-y-1 min-w-0">
                           <div className="flex items-center gap-2">
                             {r.finalMood && (
                               <RunnerMoodFace
@@ -219,6 +251,7 @@ export function ResultOverlay({ race, runners, onClose, hideResults }: ResultOve
                             >
                               {r.name}
                             </Link>
+                            <BookmarkMarks runner={r} />
                           </div>
                           <Link
                             to="/jockey/$jockeyId"
@@ -237,7 +270,20 @@ export function ResultOverlay({ race, runners, onClose, hideResults }: ResultOve
                           />
                         </div>
 
-                        <div className="col-span-3 text-right">
+                        <div className="col-span-2 text-right">
+                          {(() => {
+                            const label = stewardsLabel(r);
+                            return label ? (
+                              <Badge variant="outline" className="text-[9px] px-1 py-0">
+                                {label}
+                              </Badge>
+                            ) : (
+                              <span className="font-mono text-[10px] text-foreground/20">—</span>
+                            );
+                          })()}
+                        </div>
+
+                        <div className="col-span-2 text-right">
                           {prize > 0 && (
                             <span
                               className={cn(

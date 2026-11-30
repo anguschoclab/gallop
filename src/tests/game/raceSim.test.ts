@@ -27,6 +27,7 @@ function mkHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     energy: 90,
     form: 0,
@@ -57,6 +58,7 @@ function mkField(): Horse[] {
         consistency: 70,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     }),
     mkHorse({
@@ -69,6 +71,7 @@ function mkField(): Horse[] {
         consistency: 80,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     }),
     mkHorse({
@@ -81,6 +84,7 @@ function mkField(): Horse[] {
         consistency: 60,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     }),
     mkHorse({
@@ -93,6 +97,7 @@ function mkField(): Horse[] {
         consistency: 90,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     }),
   ];
@@ -197,6 +202,7 @@ describe("raceSim caps", () => {
         consistency: 100,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       form: 10,
       energy: 100,

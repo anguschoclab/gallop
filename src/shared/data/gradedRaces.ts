@@ -55,6 +55,10 @@ export type GradedRace = {
   dayOfYearVariance?: number; // max ±days to shift from base dayOfYear each year (default: 3)
   purseGrowthRate?: number; // annual % purse growth (default: 0.02)
   fieldSize?: number; // Real-life field size for this race (defaults to 12 if not specified)
+  /** Jumps discipline for hurdle/steeplechase graded races (absent = flat). */
+  discipline?: "hurdle" | "chase";
+  /** Number of fences/hurdles for jumps races. */
+  fenceCount?: number;
 };
 
 /**

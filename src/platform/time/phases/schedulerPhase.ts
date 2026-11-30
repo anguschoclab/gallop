@@ -304,7 +304,11 @@ const campaignSchedulerImpl = {
               category: "race",
               priority: "urgent",
               title: `Bumped: ${horse.name} (Field Full)`,
-              body: `${horse.name} was bumped from ${raceName} (Day ${slot?.dayTarget ?? newDay}) because the field reached maximum capacity (${race?.fieldSize ?? 12}/${race?.fieldSize ?? 12}). Review campaign strategy to select an alternative race.`,
+              body: `${horse.name} was bumped from ${raceName} (Day ${slot?.dayTarget ?? newDay}) because the field reached maximum capacity (${race?.fieldSize ?? 12}/${race?.fieldSize ?? 12}).${
+                race
+                  ? ` ${race.graded?.grade ? `${race.graded.grade} ` : ""}${race.distance}m ${race.surface}${typeof race.purse === "number" ? ` · purse $${race.purse.toLocaleString("en-US")}` : ""}.`
+                  : ""
+              } Review campaign strategy to select an alternative race.`,
               cta: {
                 label: "Review Strategy",
                 route: "strategy.$horseId",

@@ -214,6 +214,7 @@ describe("computeWealthStandings", () => {
         consistency: 50,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
       potential: 50,
     });
@@ -228,6 +229,7 @@ describe("computeWealthStandings", () => {
         consistency: 90,
         temperament: 90,
         conformation: 90,
+        jumping: 50,
       },
       potential: 95,
     });
@@ -262,6 +264,7 @@ describe("computeWealthStandings", () => {
         consistency: 80,
         temperament: 80,
         conformation: 80,
+        jumping: 50,
       },
       potential: 85,
     });
@@ -277,6 +280,7 @@ describe("computeWealthStandings", () => {
         consistency: 90,
         temperament: 90,
         conformation: 90,
+        jumping: 50,
       },
       potential: 95,
     });
@@ -300,6 +304,7 @@ describe("computeWealthStandings", () => {
         consistency: 70,
         temperament: 70,
         conformation: 70,
+        jumping: 50,
       },
       potential: 75,
     });
@@ -315,6 +320,7 @@ describe("computeWealthStandings", () => {
         consistency: 95,
         temperament: 95,
         conformation: 95,
+        jumping: 50,
       },
       potential: 99,
     });

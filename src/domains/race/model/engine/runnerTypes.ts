@@ -82,6 +82,18 @@ export type Runner = {
    *  pacing bonus or a front_runner-on-stalker mismatch penalty.
    *  Consumed by calculateStaminaMultiplier in the next tick. */
   jockeyStaminaBonus?: number;
+  /** Jumps racing: fence positions (meters) for this race, when discipline is hurdle/chase. */
+  fencePositions?: number[];
+  /** Index of the next fence the runner hasn't cleared yet. */
+  nextFenceIdx?: number;
+  /** True when the runner fell at a fence (DNF). */
+  fell?: boolean;
+  /** True when the runner was pulled up mid-race (DNF). */
+  pulledUp?: boolean;
+  /** Why the runner did not finish. */
+  dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
+  /** Resolved jumping stat normalized to 0-1; scales jump penalties and fall risk. */
+  jumpSkill?: number;
 };
 
 export type ConditionsModifier = {

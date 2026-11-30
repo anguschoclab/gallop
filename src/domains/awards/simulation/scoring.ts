@@ -160,18 +160,18 @@ function isEligibleForCategory(
     case "champion_filly_or_mare":
       return isFemaleHorse(gender);
 
-    // Steeplechase - longer distance turf races (heuristic until proper steeplechase type added)
+    // Steeplechase - entries raced over jumps (hurdle or chase)
     case "champion_steeplechase":
-      // Steeplechase races are typically long-distance (3200m+) on turf
-      return distance >= 3200 && surface === "turf";
+      return historyEntry.raceFormat === "hurdle" || historyEntry.raceFormat === "chase";
 
     // Award of merit (special handling)
     case "award_of_merit":
       return false; // Handled separately
 
-    // International/Trainer (not horse awards)
+    // International/Trainer/Jockey (not horse awards)
     case "champion_international":
     case "champion_trainer":
+    case "jumps_jockey_of_the_year":
       return false;
 
     default:
@@ -279,7 +279,11 @@ export function determineRegionalWinners(
   raceMap: Map<string, Race>,
 ): Omit<RegionalAward, "id" | "ceremonyDay">[] {
   const categories = getCategoriesForRegion(region).filter(
-    (c) => c !== "award_of_merit" && c !== "champion_international" && c !== "champion_trainer",
+    (c) =>
+      c !== "award_of_merit" &&
+      c !== "champion_international" &&
+      c !== "champion_trainer" &&
+      c !== "jumps_jockey_of_the_year",
   );
   const weights = REGIONAL_SCORING[region];
   const yearStart = (year - 1) * DAYS_PER_YEAR + 1;
@@ -367,6 +371,98 @@ export function determineRegionalWinners(
   }
 
   return winners;
+}
+
+/**
+ * Determine the Jumps Jockey of the Year for a region.
+ *
+ * Jockeys score points from their mounts' hurdle/chase starts in the region's
+ * graded races (same weights as horse categories). Deterministic order:
+ * points desc → graded wins desc → jockeyId asc.
+ *
+ * @param horses - All horses in the game
+ * @param jockeys - All jockeys in the game
+ * @param raceMap - Pre-computed Map of race ID to Race for O(1) lookups
+ * @param year - Award year
+ * @param region - Award region
+ * @returns Array with the winner award (empty when no qualifying rides)
+ */
+export function determineJumpsJockeyWinners(
+  horses: Horse[],
+  jockeys: { id: string; name?: string; person?: { biography?: { displayName?: string } } }[],
+  raceMap: Map<string, Race>,
+  year: number,
+  region: AwardRegion,
+): Omit<RegionalAward, "id" | "ceremonyDay">[] {
+  const weights = REGIONAL_SCORING[region];
+  const yearStart = (year - 1) * DAYS_PER_YEAR + 1;
+  const yearEnd = year * DAYS_PER_YEAR;
+
+  const tallies = new Map<string, CategoryTally>();
+  const qualifying = new Map<string, string[]>();
+
+  for (const horse of horses) {
+    for (const entry of horse.raceHistory) {
+      if (entry.day < yearStart || entry.day > yearEnd) continue;
+      if (entry.raceFormat !== "hurdle" && entry.raceFormat !== "chase") continue;
+      if (!entry.jockeyId) continue;
+      const race = raceMap.get(entry.raceId);
+      if (!race?.graded?.track) continue;
+      const trackContinent = getTrackContinent(race.graded.track);
+      if (CONTINENT_TO_REGION[trackContinent] !== region) continue;
+
+      const pts = calculateRacePoints(entry, weights);
+      if (pts <= 0) continue;
+      const tally = tallies.get(entry.jockeyId) ?? { points: 0, gradedWins: 0, earnings: 0 };
+      tally.points += pts;
+      if (
+        entry.position === 1 &&
+        (entry.grade === "G1" || entry.grade === "G2" || entry.grade === "G3")
+      ) {
+        tally.gradedWins += 1;
+      }
+      tally.earnings += entry.purseEarned ?? entry.purse ?? 0;
+      tallies.set(entry.jockeyId, tally);
+      if (entry.grade) {
+        const races = qualifying.get(entry.jockeyId) ?? [];
+        races.push(entry.raceId);
+        qualifying.set(entry.jockeyId, races);
+      }
+    }
+  }
+
+  const jockeyName = (id: string): string => {
+    const j = jockeys.find((jk) => jk.id === id);
+    return j?.person?.biography?.displayName ?? j?.name ?? id;
+  };
+
+  const sorted = [...tallies.entries()].sort(([idA, a], [idB, b]) => {
+    if (b.points !== a.points) return b.points - a.points;
+    if (b.gradedWins !== a.gradedWins) return b.gradedWins - a.gradedWins;
+    return idA < idB ? -1 : idA > idB ? 1 : 0;
+  });
+
+  const winner = sorted[0];
+  if (!winner || winner[1].points <= 0) return [];
+  const runnerUp = sorted[1];
+
+  return [
+    {
+      year,
+      region,
+      category: "jumps_jockey_of_the_year",
+      horseId: "",
+      horseName: jockeyName(winner[0]),
+      points: winner[1].points,
+      runnerUpId: runnerUp?.[0],
+      runnerUpPoints: runnerUp?.[1].points ?? 0,
+      margin: runnerUp ? winner[1].points - runnerUp[1].points : winner[1].points,
+      qualifyingRaces: qualifying.get(winner[0]) ?? [],
+      winnerType: "jockey",
+      jockeyId: winner[0],
+      jockeyName: jockeyName(winner[0]),
+    },
+  ];
 }
 
 /**

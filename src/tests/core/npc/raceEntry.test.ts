@@ -20,6 +20,7 @@ function mkHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 75,
       temperament: 60,
       conformation: 60,
+      jumping: 50,
     },
     energy: 90,
     form: 5,

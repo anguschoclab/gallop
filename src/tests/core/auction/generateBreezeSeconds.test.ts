@@ -13,6 +13,7 @@ describe("Auction Engine - generateBreezeSeconds", () => {
         stamina: 100,
         temperament: 100,
         conformation: 100,
+        jumping: 50,
         consistency: 100,
       },
     });
@@ -39,6 +40,7 @@ describe("Auction Engine - generateBreezeSeconds", () => {
         stamina: 0,
         temperament: 0,
         conformation: 0,
+        jumping: 50,
         consistency: 0,
       },
     });
@@ -56,6 +58,7 @@ describe("Auction Engine - generateBreezeSeconds", () => {
         stamina: 50,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
         consistency: 50,
       },
     });
@@ -68,6 +71,7 @@ describe("Auction Engine - generateBreezeSeconds", () => {
         stamina: 50,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
         consistency: 50,
       },
     });
@@ -91,6 +95,7 @@ describe("Auction Engine - generateBreezeSeconds", () => {
         stamina: 50,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
         consistency: 50,
       },
     });

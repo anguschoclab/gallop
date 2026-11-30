@@ -34,6 +34,7 @@ function createMockHorse(overrides: Partial<Horse> = {}): Horse {
       consistency: 70,
       temperament: 50,
       conformation: 50,
+      jumping: 50,
     },
     distanceAptitude: 1600,
     surfaceAptitude: { Turf: 1.0, Dirt: 1.0, Synthetic: 1.0 },
@@ -328,6 +329,7 @@ describe("isWithdrawalStrategic", () => {
         consistency: 90,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const race = createMockRace({ entryFee: 500 });

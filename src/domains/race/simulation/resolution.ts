@@ -14,7 +14,13 @@ import { PRIZE_SPLIT, GRADED_PRIZE_SPLIT } from "@/domains/market/model/economic
 import { compareFinishOrder } from "@/domains/race/simulation/engine/compareFinishOrder";
 import { applyVenuePayout, type VenueLike } from "@/domains/race/simulation/venuePayout";
 
-export type RankedResult = { horseId: string; position: number; time: number; dnf: boolean };
+export type RankedResult = {
+  horseId: string;
+  position: number;
+  time: number;
+  dnf: boolean;
+  dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
+};
 
 /**
  * Computes prize money payout splits for a race
@@ -53,7 +59,11 @@ export function computePayoutSplits(
  * @returns Object containing ranked results, finishers only, and DNFs only
  */
 export function sanitizeAndRankResults(
-  rawResult: { horseId: string; time: number }[],
+  rawResult: {
+    horseId: string;
+    time: number;
+    dnfReason?: import("@/domains/race/model/jumpsConstants").DnfReason;
+  }[],
   _raceId: string,
 ): { ranked: RankedResult[]; finishers: RankedResult[]; dnfs: RankedResult[] } {
   const enriched = rawResult.map((r) => ({ ...r, dnf: !Number.isFinite(r.time) || r.time <= 0 }));

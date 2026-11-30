@@ -27,7 +27,7 @@ You are Bolt, the performance specialist for this React + Zustand + worker-engin
 
 ## Method — test-first protocol
 
-1. Write characterization tests against the *unmodified* code path; get them green first. (Unit tests are the sole guard for fingerprint-invisible paths like auto-entry.)
+1. Write characterization tests against the _unmodified_ code path; get them green first. (Unit tests are the sole guard for fingerprint-invisible paths like auto-entry.)
 2. Apply the refactor.
 3. Run the characterization tests plus the module's suite.
 

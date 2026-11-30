@@ -229,6 +229,7 @@ describe("deriveEligibleRaces", () => {
         consistency: 75,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const lowPurse = mkRace({ id: "r-low", day: baseDay + 3, purse: 1000 });
@@ -273,6 +274,7 @@ describe("findFirstEligibleRace", () => {
         consistency: 40,
         temperament: 50,
         conformation: 50,
+        jumping: 50,
       },
     });
     const stakes = mkRace({ id: "r-stakes", day: baseDay + 5, raceClass: "Stakes", minStat: 65 });

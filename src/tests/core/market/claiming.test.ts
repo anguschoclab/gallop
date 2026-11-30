@@ -103,6 +103,7 @@ describe("Claiming Mechanics", () => {
           consistency: 90,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       });
       // High stats mean estimated value > 1.5 * claiming price (5000)
@@ -118,6 +119,7 @@ describe("Claiming Mechanics", () => {
           consistency: 50,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
         raceHistory: [
           {
@@ -141,6 +143,7 @@ describe("Claiming Mechanics", () => {
           consistency: 40,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       });
       expect(isHorseEligibleForClaimingPrice(horse, 50000, [])).toBe(true);
@@ -157,6 +160,7 @@ describe("Claiming Mechanics", () => {
           consistency: 50,
           temperament: 50,
           conformation: 50,
+          jumping: 50,
         },
       });
       const range = getSuggestedClaimingPriceRange(horse);
