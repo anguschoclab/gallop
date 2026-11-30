@@ -28,15 +28,15 @@ describe("traitLabels — jockey traits", () => {
     expect(formatJockeyTrait("long_straight_pro")).toBe("Long Straight Pro");
   });
 
-  it("JOCKEY_TRAIT_OPTIONS has 14 entries (all + 13 traits)", () => {
-    expect(JOCKEY_TRAIT_OPTIONS).toHaveLength(14);
+  it("JOCKEY_TRAIT_OPTIONS has 15 entries (all + 14 traits)", () => {
+    expect(JOCKEY_TRAIT_OPTIONS).toHaveLength(15);
   });
 
   it("JOCKEY_TRAIT_OPTIONS first entry is the 'all' sentinel", () => {
     expect(JOCKEY_TRAIT_OPTIONS[0].value).toBe("all");
   });
 
-  it("JOCKEY_TRAIT_OPTIONS contains all 13 jockey traits", () => {
+  it("JOCKEY_TRAIT_OPTIONS contains all 14 jockey traits", () => {
     const values = JOCKEY_TRAIT_OPTIONS.map((o) => o.value);
     expect(values).toContain("gate_master");
     expect(values).toContain("bullring_expert");
@@ -51,6 +51,7 @@ describe("traitLabels — jockey traits", () => {
     expect(values).toContain("big_match_temperament");
     expect(values).toContain("veteran_poise");
     expect(values).toContain("closer_instinct");
+    expect(values).toContain("jumps_specialist");
   });
 
   it("formatJockeyTrait: turf_specialist → Turf Specialist", () => {

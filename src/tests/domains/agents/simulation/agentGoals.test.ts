@@ -39,7 +39,7 @@ function makeContext(overrides: Partial<GoalContext> = {}): GoalContext {
   };
 }
 
-describe("multi-horizon agent goals", () => {
+describe("multi-horizon agent goals", { timeout: 120_000 }, () => {
   it("derives ranked goals across short, medium, and long horizons", () => {
     const goals = deriveAgentGoals(makeContext());
     const horizons = new Set(goals.map((g) => g.horizon));

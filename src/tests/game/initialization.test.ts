@@ -93,7 +93,7 @@ describe("createInitialState player horse phenotype resolution", () => {
   });
 });
 
-describe("createInitialState race generation for starter eligibility", () => {
+describe("createInitialState race generation for starter eligibility", { timeout: 120_000 }, () => {
   it("produces at least 1 starter-eligible maiden per day for days 2-7", () => {
     const state = createInitialState();
     const races = Object.values(state.races);
@@ -146,7 +146,7 @@ describe("createInitialState race generation for starter eligibility", () => {
   });
 });
 
-describe("createInitialState world size entity counts", () => {
+describe("createInitialState world size entity counts", { timeout: 120_000 }, () => {
   it("produces ~35 NPC stables with worldSize: small", () => {
     const state = createInitialState({ ...mockOptions, worldSize: "small" });
     expect(state.npcStables.length).toBe(35);

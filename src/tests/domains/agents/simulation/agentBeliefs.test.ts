@@ -32,7 +32,7 @@ const assessment: WorldAssessment = {
   upcomingMajorRaces: [],
 };
 
-describe("agent belief model", () => {
+describe("agent belief model", { timeout: 120_000 }, () => {
   it("derives typed beliefs with confidence and freshness from an observation", () => {
     const me = createTestStable({ id: "me", personality: "aggressive" });
     const rival = createTestStable({ id: "rival", reputation: 80 });

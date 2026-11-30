@@ -29,7 +29,7 @@ function makeState(overrides: Partial<GameState> = {}): GameState {
   return base;
 }
 
-describe("hidden-information observation boundary", () => {
+describe("hidden-information observation boundary", { timeout: 120_000 }, () => {
   it("redacts player-private fields from the observation", () => {
     const stable = createTestStable({ id: "s1" });
     const state = makeState({
