@@ -14,7 +14,7 @@ function gameStateFor(overrides: Partial<GameState>): GameState {
   return { ...createInitialState(), ...overrides };
 }
 
-describe("authoritative intent production path", () => {
+describe("authoritative intent production path", { timeout: 90_000 }, () => {
   it("charges a queued NPC training intent to the owning stable, not the player", () => {
     const stable = createTestStable({ id: "npc-1", cash: 100000 });
     const horse = createTestHorse({

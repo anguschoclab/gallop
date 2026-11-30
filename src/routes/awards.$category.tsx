@@ -118,13 +118,23 @@ function CategoryHistoryPage() {
                       <Badge variant="outline" className="border-primary text-primary font-mono">
                         Y{a.year}
                       </Badge>
-                      <Link
-                        to="/stable/$horseId"
-                        params={{ horseId: a.horseId }}
-                        className="font-semibold text-foreground hover:text-primary"
-                      >
-                        {a.horseName}
-                      </Link>
+                      {a.winnerType === "jockey" && a.jockeyId ? (
+                        <Link
+                          to="/jockey/$jockeyId"
+                          params={{ jockeyId: a.jockeyId }}
+                          className="font-semibold text-foreground hover:text-primary"
+                        >
+                          {a.jockeyName ?? a.horseName}
+                        </Link>
+                      ) : (
+                        <Link
+                          to="/stable/$horseId"
+                          params={{ horseId: a.horseId }}
+                          className="font-semibold text-foreground hover:text-primary"
+                        >
+                          {a.horseName}
+                        </Link>
+                      )}
                       {a.isHistoric && (
                         <span className="text-xs text-primary" title="Historic victory">
                           ★

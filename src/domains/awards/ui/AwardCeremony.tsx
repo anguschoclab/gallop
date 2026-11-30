@@ -203,7 +203,7 @@ function AwardWinnersList({ awards }: { awards: RegionalAward[] }) {
                 <span className="font-medium truncate">
                   {CATEGORY_DISPLAY_NAMES[award.category]}
                 </span>
-                {!award.stableId && (
+                {!award.stableId && award.winnerType !== "jockey" && (
                   <Badge variant="default" className="text-[10px]">
                     Your Horse
                   </Badge>
