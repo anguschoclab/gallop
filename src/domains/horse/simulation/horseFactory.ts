@@ -314,6 +314,7 @@ export function createHorseFromDNA(
  * @param {Hemisphere} [opts.hemisphere] - Racing hemisphere.
  * @param {number} [opts.age] - Horse age in years.
  * @param {HorseGender} [opts.gender] - Biological gender.
+ * @param {boolean} [opts.jumpBias] - Re-roll jumping loci high (jump-race fillers).
  * @param {Rng} [rng=nondeterministicRng()] - Random number generator.
  * @param {Partial<NamingContext>} [namingContext] - Context for name generation.
  * @returns {Horse} A procedurally generated Horse object.

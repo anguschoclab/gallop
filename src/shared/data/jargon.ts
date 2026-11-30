@@ -88,17 +88,21 @@ export const JARGON_DEFINITIONS: Record<string, string> = {
   storm: "Heavy rain and wind — surface degrades sharply; expect a downgrade.",
 
   // Jump racing (National Hunt)
-  "National Hunt": "Jump racing discipline — races over obstacles (hurdles or fences), concentrated in Britain, Ireland, and France.",
+  "National Hunt":
+    "Jump racing discipline — races over obstacles (hurdles or fences), concentrated in Britain, Ireland, and France.",
   Hurdle: "Jump race over smaller obstacles (~3.5ft). Faster and less dangerous than chases.",
-  Chase: "Jump race over full-size fences — slower, more stamina-demanding, and higher fall risk than hurdles.",
+  Chase:
+    "Jump race over full-size fences — slower, more stamina-demanding, and higher fall risk than hurdles.",
   Steeplechase: "Collective term for jump racing; strictly refers to chases over fences.",
   Jumper: "A horse whose Jump stat exceeds its flat stats — bred/trained for obstacles.",
   Fell: "The horse fell at a fence — race over, elevated injury risk.",
   Unseated: "The jockey was unseated at a fence — race over for the horse.",
   Refused: "The horse declined to jump an obstacle — loses momentum but stays in the race.",
   "Brought Down": "The horse was knocked over by another faller — an unlucky DNF.",
-  "Pulled Up": "The jockey eased the horse out mid-race, usually when exhausted — a precautionary DNF.",
-  "Jump Work": "Schooling over fences — trains the Jump stat, gated behind schooling fences facilities.",
+  "Pulled Up":
+    "The jockey eased the horse out mid-race, usually when exhausted — a precautionary DNF.",
+  "Jump Work":
+    "Schooling over fences — trains the Jump stat, gated behind schooling fences facilities.",
   "Two-Mile": "Jump distance band, 3200–3899m — speedier hurdles/chases.",
   Intermediate: "Jump distance band, 3900–4499m.",
   Staying: "Jump distance band, 4500–5199m — stamina tests like the Stayers' Hurdle.",
