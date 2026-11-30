@@ -17,6 +17,7 @@ import { useGameWithShallow } from "@/platform/game/store";
 import type { GameState } from "@/platform/game/types";
 import type { Race } from "@/domains/race/application/raceFacade";
 import { cn } from "@/shared/lib/cn";
+import { Hint } from "@/shared/ui/Hint";
 
 interface HorseBenchmarkDialogProps {
   horseId: string;
@@ -201,9 +202,11 @@ export function HorseBenchmarkDialog({
               </div>
 
               <div className="border border-white/5 bg-slate-900/60 p-2.5 rounded flex flex-col justify-between">
-                <div className="text-[10px] font-mono uppercase tracking-wide text-foreground/50">
-                  Avg Pace Delta
-                </div>
+                <Hint content="Average of the gap to every reference time below: how much faster (positive) or slower (negative) this horse's best comparable run is than the real-world benchmarks, per mile.">
+                  <div className="text-[10px] font-mono uppercase tracking-wide text-foreground/50 cursor-help">
+                    Avg Pace Delta
+                  </div>
+                </Hint>
                 <div
                   className={cn(
                     "font-mono text-lg font-bold my-0.5",
@@ -221,12 +224,14 @@ export function HorseBenchmarkDialog({
 
             {/* Career Best Pace Summary */}
             <div className="flex items-center justify-between gap-2 rounded border border-white/10 bg-slate-900/40 px-3 py-2 text-xs">
-              <span className="text-muted-foreground">
-                Career best pace ·{" "}
-                <span className="text-foreground">
-                  {best.raceName} ({best.distance}m)
+              <Hint content="This horse's fastest run on record, converted to per-mile pace. It is the comparison used wherever no run at a similar trip and surface exists.">
+                <span className="text-muted-foreground cursor-help">
+                  Career best pace ·{" "}
+                  <span className="text-foreground">
+                    {best.raceName} ({best.distance}m)
+                  </span>
                 </span>
-              </span>
+              </Hint>
               <RaceTimeDisplay
                 seconds={best.seconds}
                 distance={best.distance}
@@ -373,10 +378,14 @@ export function HorseBenchmarkDialog({
                       Benchmark
                     </th>
                     <th scope="col" className="px-3 py-2 text-right">
-                      Their / mi
+                      <Hint content="The reference horse's real-world time for that trip, shown per mile. This is the mark the horse's own pace is measured against.">
+                        <span className="cursor-help">Their / mi</span>
+                      </Hint>
                     </th>
                     <th scope="col" className="px-3 py-2 text-right">
-                      {horseName} / mi
+                      <Hint content={`This horse's best run at a similar trip and surface, per mile. Where nothing similar exists, its career best pace is used instead.`}>
+                        <span className="cursor-help">{horseName} / mi</span>
+                      </Hint>
                     </th>
                     {compareStanding && (
                       <th scope="col" className="px-3 py-2 text-right">

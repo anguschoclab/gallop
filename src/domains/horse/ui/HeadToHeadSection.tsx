@@ -7,6 +7,7 @@ import { NumericValue } from "@/domains/horse/ui/HorseBits";
 import { calculateHeadToHeadOdds } from "@/domains/race/application/raceFacade";
 import { useHeadToHeadSim } from "@/domains/horse/application/hooks/useHeadToHeadSim";
 import { cn } from "@/shared/lib/cn";
+import { Hint } from "@/shared/ui/Hint";
 import { SIM_ITERATIONS, DEFAULT_SIM_DISTANCE } from "@/shared/constants/uiConstants";
 
 const DISTANCE_OPTIONS = [
@@ -120,7 +121,9 @@ export function HeadToHeadSection({ horses }: { horses: Horse[] }) {
                   <NumericValue value={o.projectedBeyer} className="text-foreground/80" />
                 </div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-foreground/50">Finish Time</span>
+                  <Hint content="The model's single projected finish time for this horse at the distance and surface selected above. Compare it directly with the other horses shown here — lower is faster.">
+                    <span className="text-foreground/50 cursor-help">Finish Time</span>
+                  </Hint>
                   <NumericValue
                     value={o.projectedFinishTime.toFixed(1)}
                     suffix="s"
@@ -179,7 +182,9 @@ export function HeadToHeadSection({ horses }: { horses: Horse[] }) {
                     />
                   </div>
                   <div className="flex justify-between text-xs">
-                    <span className="text-foreground/50">Avg Time</span>
+                    <Hint content={`Average finish time across the ${SIM_ITERATIONS} simulated runs at the distance and surface selected above, against the same field of horses shown here. Lower is faster.`}>
+                      <span className="text-foreground/50 cursor-help">Avg Time</span>
+                    </Hint>
                     <NumericValue
                       value={r.avgFinishTime.toFixed(1)}
                       suffix="s"

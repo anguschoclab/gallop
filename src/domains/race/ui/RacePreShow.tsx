@@ -71,7 +71,9 @@ export function RacePreShow({ race, runners, runnerOdds, onStart }: RacePreShowP
           <div className="grid grid-cols-[40px_1fr_90px_80px] gap-3 px-4 py-2 text-[10px] font-black uppercase tracking-wide text-muted-foreground border-b border-white/10">
             <span>Silk</span>
             <span>Runner</span>
-            <span className="text-right">Best / mi</span>
+            <Hint content="Each runner's fastest recorded pace, converted to seconds per mile so runs over different trips line up against each other. Lower is faster.">
+              <span className="text-right cursor-help">Best / mi</span>
+            </Hint>
             <span className="text-right">M/L</span>
           </div>
           {field.map((r) => (
@@ -99,8 +101,8 @@ export function RacePreShow({ race, runners, runnerOdds, onStart }: RacePreShowP
                   <Hint
                     content={
                       best
-                        ? `Best per-mile pace: ${formatClockTime(best.perMile)} · ${formatClockTime(best.seconds)} over ${best.distance}m in ${best.raceName}`
-                        : "No recorded times yet"
+                        ? `This horse's fastest run on record, converted to per-mile pace so it compares directly with the other runners here. Set in ${best.raceName} over ${best.distance}m: ${formatClockTime(best.seconds)} final time, ${formatClockTime(best.perMile)} per mile. Lower is faster.`
+                        : "No finished race on record yet, so there is no pace to compare against."
                     }
                   >
                     <span className="text-right font-mono tabular-nums text-muted-foreground text-xs">
