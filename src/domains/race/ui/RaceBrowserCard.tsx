@@ -7,6 +7,7 @@ import { getCountry } from "@/shared/data/gradedRaces";
 import type { GameState, Race } from "@/platform/game/types";
 import { useGameWithShallow } from "@/platform/game/store";
 import { crowdForRace } from "@/domains/race/model/crowdSize";
+import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 
 interface Props {
   race: Race;
@@ -42,6 +43,11 @@ export function RaceBrowserCard({ race }: Props) {
                   {race.graded.grade}
                 </Badge>
               )}
+              {isJumpsDiscipline(race.discipline) && (
+                <Badge variant="outline" className="border-amber-500/40 text-amber-500 uppercase">
+                  {race.discipline}
+                </Badge>
+              )}
               {hasOwnedEntry && <Badge className="bg-success text-background">Entered</Badge>}
               {race.resolved && (race.inquiries?.length ?? 0) > 0 && (
                 <Badge variant="outline" className="border-amber-500/40 text-amber-500">
@@ -59,7 +65,7 @@ export function RaceBrowserCard({ race }: Props) {
                 · Purse{" "}
                 <span className="font-medium text-foreground">${race.purse.toLocaleString()}</span>
               </span>
-              {race.entries.length > 0 && <span>· Crowd ~{crowd.toLocaleString("en-US")}</span>}
+              <span>· Crowd ~{crowd.toLocaleString("en-US")}</span>
             </div>
             <div className="mt-2">
               <WeatherForecastStrip
