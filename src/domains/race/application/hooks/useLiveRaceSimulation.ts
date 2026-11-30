@@ -14,6 +14,7 @@ import { toRaceRunner } from "@/domains/race/simulation/raceSimulationExecutor";
 import type { RunnerFactorLedger } from "@/domains/race/simulation/factorLedger";
 import type { RaceSnapshot } from "@/domains/race/model/engine/raceSnapshotTypes";
 import { isJumpsDiscipline, computeFencePositions } from "@/domains/race/model/jumpsConstants";
+import type { FenceEvent } from "@/domains/race/simulation/engine/fenceEvents";
 import { createRng, hashStr } from "@/shared/common/rng";
 
 /**
@@ -32,6 +33,57 @@ export type OnTickCallback = (sortedField: Runner[], simTime: number, silent: bo
  * @returns rankMap keyed by horseId → 0-based rank among still-running horses,
  *          and aliveRank = total count of still-running horses
  */
+/**
+ * Format a fence incident into a live-commentary line. `jumped` events are
+ * intentionally not rendered (one per runner per fence would flood the feed);
+ * only incidents reach the queue.
+ *
+ * @param ev - The fence event from the simulation session
+ * @param horseName - Display name of the runner
+ * @param fenceCount - Total fences in the race (for "the last" phrasing)
+ * @param simTime - Current simulation time in seconds
+ */
+export function fenceEventCommentary(
+  ev: FenceEvent,
+  horseName: string,
+  fenceCount: number,
+  simTime: number,
+): CommentaryLine | null {
+  const fence = ev.fenceIndex === fenceCount - 1 ? "the last" : `fence ${ev.fenceIndex + 1}`;
+  let text: string;
+  let isHighImpact = false;
+  switch (ev.kind) {
+    case "fell":
+      text = `${horseName} falls at ${fence}!`;
+      isHighImpact = true;
+      break;
+    case "unseated":
+      text = `${horseName} unseats the rider at ${fence}!`;
+      isHighImpact = true;
+      break;
+    case "brought_down":
+      text = `${horseName} is brought down at ${fence}!`;
+      isHighImpact = true;
+      break;
+    case "refused":
+      text = `${horseName} refuses at ${fence}!`;
+      break;
+    case "pulled_up":
+      text = `${horseName} is pulled up.`;
+      break;
+    default:
+      return null;
+  }
+  return {
+    id: `fence-${ev.tick}-${ev.horseId}-${ev.fenceIndex}-${ev.kind}`,
+    text,
+    timestamp: simTime,
+    type: "FENCE",
+    horseId: ev.horseId,
+    isHighImpact,
+  };
+}
+
 export function buildRankMap(runners: Runner[]): {
   rankMap: Map<string, number>;
   aliveRank: number;
@@ -188,17 +240,19 @@ export function useLiveRaceSimulation({
     let last = performance.now();
     let accumulator = 0;
 
+    const fencePositions = isJumpsDiscipline(race.discipline)
+      ? computeFencePositions(
+          race.distance,
+          race.discipline as "hurdle" | "chase",
+          createRng(hashStr(`${race.id}:fences`)),
+        )
+      : undefined;
+
     const session = new RaceSimulationSession(runners, {
       distance: race.distance,
       rng: rngRef.current!,
       discipline: race.discipline,
-      fencePositions: isJumpsDiscipline(race.discipline)
-        ? computeFencePositions(
-            race.distance,
-            race.discipline as "hurdle" | "chase",
-            createRng(hashStr(`${race.id}:fences`)),
-          )
-        : undefined,
+      fencePositions,
       dt: FIXED_DT,
       course,
       windKph,
@@ -227,6 +281,11 @@ export function useLiveRaceSimulation({
       simTimeRef.current = session.simTime;
     }
 
+    // Fence incidents drain into the commentary queue once per frame. Start
+    // past anything emitted during fast-forward so replayed falls don't spam.
+    let fenceCursor = session.fenceEvents.length;
+    const nameByHorseId = new Map(runners.map((r) => [r.horseId, r.name]));
+
     const loop = (now: number) => {
       const real = (now - last) / 1000;
       last = now;
@@ -244,6 +303,16 @@ export function useLiveRaceSimulation({
         stillRunning = session.step(false);
       }
       simTimeRef.current = session.simTime;
+
+      for (; fenceCursor < session.fenceEvents.length; fenceCursor++) {
+        const line = fenceEventCommentary(
+          session.fenceEvents[fenceCursor],
+          nameByHorseId.get(session.fenceEvents[fenceCursor].horseId) ?? "A runner",
+          fencePositions?.length ?? 0,
+          session.simTime,
+        );
+        if (line) messageQueue.current.push(line);
+      }
 
       setTick((t) => t + 1);
 

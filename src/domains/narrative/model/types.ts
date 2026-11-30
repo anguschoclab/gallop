@@ -50,7 +50,8 @@ export type NarrativeEvent =
   | "FLAGGING"
   | "IN_TROUBLE"
   | "AILING"
-  | "SETTLED";
+  | "SETTLED"
+  | "FENCE";
 
 export interface CommentaryLine {
   id: string;

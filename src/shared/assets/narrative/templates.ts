@@ -631,4 +631,12 @@ export const TEMPLATES: Record<NarrativeEvent, string[]> = {
     "A relaxed and comfortable {horse}!",
     "{horse} is travelling nicely within itself!",
   ],
+  FENCE: [
+    "{horse} falls at the fence!",
+    "{horse} is down at the obstacle!",
+    "{horse} unseats the rider at the fence!",
+    "{horse} refuses at the fence!",
+    "{horse} is brought down at the obstacle!",
+    "{horse} is pulled up — the race is over for them!",
+  ],
 };
