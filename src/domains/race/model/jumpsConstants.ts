@@ -8,6 +8,7 @@
 
 import type { Rng } from "@/shared/common/rng";
 import type { RaceClass } from "@/platform/game/types";
+import type { TrackCondition } from "@/domains/race/simulation/types";
 
 export type RaceDiscipline = "flat" | "hurdle" | "chase";
 
@@ -167,6 +168,52 @@ export const PULLED_UP_BASE_RATE = 0.008;
 /** Injury roll multiplier when a runner fell (vs the standard post-race base). */
 export const FELL_INJURY_MULTIPLIER = 8;
 export const UNSEATED_INJURY_MULTIPLIER = 6;
+
+/**
+ * Going → fall-risk multiplier for jumps races. U-shaped per NH research:
+ * falls are lowest on good going and rise at both extremes — firm/"fast"
+ * ground speeds horses into fences (more clipping falls) while soft/heavy
+ * ground produces tired falls. Flat races see going only via TRACK_SPEED_MUL
+ * and stamina drain; this table is the jumps-only delta on top of that.
+ * (Grand National: failure-to-complete rises on ground "too soft or too
+ * hard"; UK NH studies tie rainfall/going to chase fall risk.)
+ */
+export const JUMPS_GOING_FALL_MUL: Partial<Record<TrackCondition, number>> = {
+  fast: 1.35,
+  good: 1.0,
+  yielding: 1.15,
+  soft: 1.35,
+  heavy: 1.6,
+};
+
+/** Chase distance (m) beyond which soft/heavy going further raises fall risk. */
+export const JUMPS_LONG_CHASE_DISTANCE = 4000;
+
+/**
+ * Extra fall multiplier for long chases on soft/heavy going — tired falls in
+ * long-distance chases on testing ground (Täby steeplechase study: OR 5.2 for
+ * chases >4000m on soft-to-heavy).
+ */
+export const JUMPS_LONG_CHASE_SOFT_MUL = 1.5;
+
+/**
+ * Fall-risk multiplier for a jumps runner given the going, discipline, and
+ * trip. Long chases on soft/heavy ground get the additional tired-fall term.
+ * @param trackCondition - the going; undefined means unrated (multiplier 1)
+ * @param discipline - hurdle or chase
+ * @param distance - race distance in meters
+ */
+export function jumpsGoingFallMul(
+  trackCondition: TrackCondition | undefined,
+  discipline: "hurdle" | "chase",
+  distance: number,
+): number {
+  const base = (trackCondition && JUMPS_GOING_FALL_MUL[trackCondition]) ?? 1;
+  const softHeavy = trackCondition === "soft" || trackCondition === "heavy";
+  return discipline === "chase" && distance > JUMPS_LONG_CHASE_DISTANCE && softHeavy
+    ? base * JUMPS_LONG_CHASE_SOFT_MUL
+    : base;
+}
 
 /**
  * Display labels for NH-style race names by flat class + discipline.

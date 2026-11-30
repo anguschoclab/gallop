@@ -6,6 +6,7 @@ import {
   computeFencePositions,
   isJumpsDiscipline,
   isJumpsRace,
+  jumpsGoingFallMul,
 } from "@/domains/race/model/jumpsConstants";
 import { createRng } from "@/shared/common/rng";
 
@@ -121,5 +122,34 @@ describe("isJumpsDiscipline / isJumpsRace", () => {
     expect(isJumpsRace({ discipline: "chase" })).toBe(true);
     expect(isJumpsRace({ discipline: "flat" })).toBe(false);
     expect(isJumpsRace({})).toBe(false);
+  });
+});
+
+describe("jumpsGoingFallMul", () => {
+  it("is U-shaped across the going — lowest on good, rising at both extremes", () => {
+    expect(jumpsGoingFallMul("good", "hurdle", 3200)).toBe(1.0);
+    expect(jumpsGoingFallMul("fast", "hurdle", 3200)).toBeGreaterThan(1.0);
+    expect(jumpsGoingFallMul("yielding", "hurdle", 3200)).toBeGreaterThan(1.0);
+    expect(jumpsGoingFallMul("soft", "hurdle", 3200)).toBeGreaterThan(1.0);
+    expect(jumpsGoingFallMul("heavy", "hurdle", 3200)).toBeGreaterThan(
+      jumpsGoingFallMul("soft", "hurdle", 3200),
+    );
+    expect(jumpsGoingFallMul("fast", "hurdle", 3200)).toBeLessThan(
+      jumpsGoingFallMul("heavy", "hurdle", 3200),
+    );
+  });
+
+  it("amplifies soft/heavy going in long chases but not hurdles or short trips", () => {
+    const softLongChase = jumpsGoingFallMul("soft", "chase", 5200);
+    const softShortChase = jumpsGoingFallMul("soft", "chase", 3200);
+    const softLongHurdle = jumpsGoingFallMul("soft", "hurdle", 5200);
+    expect(softLongChase).toBeGreaterThan(softShortChase);
+    expect(softLongHurdle).toBe(softShortChase);
+    expect(jumpsGoingFallMul("fast", "chase", 5200)).toBe(jumpsGoingFallMul("fast", "chase", 3200));
+    expect(jumpsGoingFallMul("soft", "chase", 4000)).toBe(softShortChase);
+  });
+
+  it("returns 1 for undefined going", () => {
+    expect(jumpsGoingFallMul(undefined, "chase", 5200)).toBe(1.0);
   });
 });

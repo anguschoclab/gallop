@@ -28,7 +28,7 @@ import {
   checkPullUp,
   type FenceEvent,
 } from "@/domains/race/simulation/engine/fenceEvents";
-import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
+import { isJumpsDiscipline, jumpsGoingFallMul } from "@/domains/race/model/jumpsConstants";
 import type { DnfReason } from "@/domains/race/model/jumpsConstants";
 
 export interface RaceSessionOptions {
@@ -321,12 +321,7 @@ export class RaceSimulationSession {
   private processFences(r: Runner, progress: number, tick: number): void {
     const format = this.opts.discipline as "hurdle" | "chase";
     const fences = this.opts.fencePositions ?? r.fencePositions ?? [];
-    const goingMul =
-      r.trackCondition === "soft" || r.trackCondition === "yielding"
-        ? 1.3
-        : r.trackCondition === "heavy"
-          ? 1.5
-          : 1;
+    const goingMul = jumpsGoingFallMul(r.trackCondition, format, this.distance);
 
     let idx = r.nextFenceIdx ?? 0;
     while (idx < fences.length && r.position >= fences[idx] && r.finishTime === null) {
