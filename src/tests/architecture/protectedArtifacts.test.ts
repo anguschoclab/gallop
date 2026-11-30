@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = process.cwd();
-const TRACKED_ARTIFACT_DIRS = [".claude", ".gemini", ".windsurf"];
+const TRACKED_ARTIFACT_DIRS = [".claude", ".devin", ".gemini", ".windsurf"];
 
 function trackedFiles(path: string): string[] {
   return execSync(`git ls-files "${path}"`, { cwd: ROOT, encoding: "utf8" })
