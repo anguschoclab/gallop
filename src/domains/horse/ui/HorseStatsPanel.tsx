@@ -1,5 +1,5 @@
 import { StatBar } from "@/domains/horse/ui/HorseBits";
-import { getJumpStat } from "@/domains/horse/simulation/stats";
+import { getJumpStat } from "@/domains/horse/application/horseFacade";
 import { BeyerSparkline } from "@/domains/horse/ui/BeyerSparkline";
 import { JargonTooltip } from "@/domains/horse/ui/JargonTooltip";
 import { scoutGrade } from "@/domains/horse/application/horseFacade";

@@ -8,7 +8,7 @@ import { scoutGrade } from "@/domains/horse/application/horseFacade";
 import { genderSymbol } from "@/domains/horse/application/horseFacade";
 import { getCoatColor } from "@/domains/horse/application/horseFacade";
 import { SilkDot } from "@/domains/shell/ui/SilkDot";
-import { isJumper } from "@/domains/horse/simulation/stats";
+import { isJumper } from "@/domains/horse/application/horseFacade";
 import { HorsePortraitBadge } from "@/domains/horse/ui/HorsePortrait";
 import { cn } from "@/shared/lib/cn";
 import type { useHorseCard } from "@/domains/horse/application/hooks/useHorseCard";

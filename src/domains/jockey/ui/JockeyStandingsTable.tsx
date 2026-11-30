@@ -103,10 +103,7 @@ export function JockeyStandingsTable({ jockeys }: JockeyStandingsTableProps) {
             badges={
               <>
                 {jockey.traits.includes("jumps_specialist") && (
-                  <Badge
-                    variant="outline"
-                    className="text-xs border-amber-500/40 text-amber-500"
-                  >
+                  <Badge variant="outline" className="text-xs border-amber-500/40 text-amber-500">
                     Jumps
                   </Badge>
                 )}

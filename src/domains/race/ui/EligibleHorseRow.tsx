@@ -5,7 +5,7 @@ import { Badge } from "@/shared/ui/badge";
 import { HorsePortraitBadge } from "@/domains/horse/ui/HorsePortrait";
 import { Check } from "lucide-react";
 import { calculateOverallRating } from "@/domains/horse/application/horseFacade";
-import { getJumpStat } from "@/domains/horse/simulation/stats";
+import { getJumpStat } from "@/domains/horse/application/horseFacade";
 import { isJumpsDiscipline } from "@/domains/race/model/jumpsConstants";
 import { getTrackById } from "@/shared/data/tracks";
 import type { Horse, Race } from "@/platform/game/types";

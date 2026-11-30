@@ -25,6 +25,7 @@ const VALID_TRAITS: JockeyTrait[] = [
   "big_match_temperament",
   "veteran_poise",
   "closer_instinct",
+  "jumps_specialist",
 ];
 
 describe("generateJockey — trait assignment", () => {

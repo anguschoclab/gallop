@@ -82,6 +82,7 @@ export function validateStablemate(
  * @param distance
  * @param surface
  * @param currentDay
+ * @param discipline
  */
 export function buildTrialRace(
   horse: Horse,

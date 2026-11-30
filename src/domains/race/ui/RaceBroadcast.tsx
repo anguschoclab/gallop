@@ -16,10 +16,7 @@ import { BeyerExplainer } from "@/domains/tutorial/ui/BeyerExplainer";
 import { InRunningSnapshotDialog } from "@/domains/race/ui/InRunningSnapshotDialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/ui/collapsible";
 import { ChevronDown } from "lucide-react";
-import {
-  isJumpsDiscipline,
-  computeFencePositions,
-} from "@/domains/race/model/jumpsConstants";
+import { isJumpsDiscipline, computeFencePositions } from "@/domains/race/model/jumpsConstants";
 import { createRng, hashStr } from "@/shared/common/rng";
 import type { CommentaryLine } from "@/domains/narrative/application/commentaryGenerator";
 import type { Runner } from "@/domains/race/application/raceFacade";
