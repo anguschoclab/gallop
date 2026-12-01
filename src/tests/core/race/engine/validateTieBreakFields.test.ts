@@ -124,8 +124,13 @@ describe("validateTieBreakFields", () => {
     expect(issues[0].field).toBe("finishTime");
   });
 
-  it("reports issue for Infinity finishTime", () => {
+  it("accepts Infinity finishTime as the DNF sentinel (sorts last)", () => {
     const runners = [makeRunner({ finishTime: Infinity })];
+    expect(validateTieBreakFields(runners)).toEqual([]);
+  });
+
+  it("reports issue for -Infinity finishTime", () => {
+    const runners = [makeRunner({ finishTime: -Infinity })];
     const issues = validateTieBreakFields(runners);
     expect(issues).toHaveLength(1);
     expect(issues[0].field).toBe("finishTime");

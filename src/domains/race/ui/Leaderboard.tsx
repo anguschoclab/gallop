@@ -43,6 +43,14 @@ const FILTER_OPTIONS = [
   { value: "top5", label: "Top 5" },
 ];
 
+const DNF_LABEL: Record<string, string> = {
+  fell: "Fell",
+  unseated: "Unseated",
+  refused: "Refused",
+  brought_down: "Brought down",
+  pulled_up: "Pulled up",
+};
+
 import { memo } from "react";
 
 export const Leaderboard = memo(function Leaderboard({
@@ -136,7 +144,9 @@ export const Leaderboard = memo(function Leaderboard({
               )}
               {r.finishTime !== null && (
                 <span className="text-xs text-muted-foreground tabular-nums shrink-0 hidden sm:inline">
-                  {r.finishTime.toFixed(FINISH_TIME_DECIMALS)}s
+                  {Number.isFinite(r.finishTime)
+                    ? `${r.finishTime.toFixed(FINISH_TIME_DECIMALS)}s`
+                    : (DNF_LABEL[r.dnfReason ?? ""] ?? "DNF")}
                 </span>
               )}
             </div>

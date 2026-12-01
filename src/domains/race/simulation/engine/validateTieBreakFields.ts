@@ -34,13 +34,14 @@ export function validateTieBreakFields(runners: Runner[]): TieBreakIssue[] {
     }
     if (
       r.finishTime !== null &&
+      r.finishTime !== Infinity &&
       !(Number.isFinite(r.finishTime) && r.finishTime > MIN_FINISH_TIME)
     ) {
       issues.push({
         horseId: r.horseId,
         field: "finishTime",
         value: r.finishTime,
-        reason: "must be null or a finite positive number",
+        reason: "must be null, a finite positive number, or Infinity (DNF sentinel)",
       });
     }
   }

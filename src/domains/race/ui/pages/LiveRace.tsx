@@ -148,8 +148,18 @@ function LiveRace() {
     [narrativeRef, messageQueue],
   );
 
-  const { tick, speed, setSpeed, finished, paused, setPaused, simTime, simTimeRef, liveSplits } =
-    useLiveRaceSimulation({
+  const {
+    tick,
+    speed,
+    setSpeed,
+    finished,
+    paused,
+    setPaused,
+    simTime,
+    simTimeRef,
+    liveSplits,
+    finalRunners,
+  } = useLiveRaceSimulation({
       race,
       runners,
       resolveRaceWithImpacts,
@@ -291,7 +301,7 @@ function LiveRace() {
       >
         <RaceBroadcast
           race={race}
-          runners={runners}
+          runners={finalRunners ?? runners}
           raceWeather={raceWeather}
           simulation={{
             tick,

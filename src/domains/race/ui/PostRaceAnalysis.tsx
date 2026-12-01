@@ -8,6 +8,7 @@ import { RacePrestigeBreakdown } from "@/domains/prestige/ui/PrestigeBreakdownPa
 import type { Runner } from "@/domains/race/application/raceFacade";
 import type { Horse } from "@/platform/game/types";
 import type { Race } from "@/domains/race/application/raceFacade";
+import { compareFinishOrder } from "@/domains/race/application/raceResultService";
 
 interface PostRaceAnalysisProps {
   race: Race;
@@ -99,7 +100,7 @@ export function PostRaceAnalysis({
           {runners.some((r) => r.isPlayer && r.finishTime !== null) && (
             <JockeyReportPanel
               runners={runners}
-              ordered={[...runners].sort((a, b) => (a.finishTime ?? 999) - (b.finishTime ?? 999))}
+              ordered={[...runners].sort(compareFinishOrder)}
               sectionalSplits={race.sectionalSplits}
             />
           )}

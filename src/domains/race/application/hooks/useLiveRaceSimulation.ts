@@ -215,6 +215,10 @@ export function useLiveRaceSimulation({
   const [speed, setSpeed] = useState(initialSpeed ?? 1);
   const [finished, setFinished] = useState(false);
   const [paused, setPaused] = useState(initialPaused);
+  // Frozen copy of the session's runners at finish — the page's `runners` memo
+  // rebuilds from scratch once the resolution commit lands, so without this the
+  // results overlay shows un-simulated runners (gate order, no times/DNFs).
+  const [finalRunners, setFinalRunners] = useState<Runner[] | null>(null);
 
   const simTimeRef = useRef(0);
   const speedRef = useRef(speed);
@@ -236,6 +240,7 @@ export function useLiveRaceSimulation({
   useEffect(() => {
     if (!race || race.resolved || !running) return;
 
+    setFinalRunners(null);
     let raf = 0;
     let last = performance.now();
     let accumulator = 0;
@@ -320,6 +325,7 @@ export function useLiveRaceSimulation({
         raf = requestAnimationFrame(loop);
       } else {
         setFinished(true);
+        setFinalRunners(session.runners.slice());
         const outcome = session.finalize();
         resolveRaceWithImpacts(
           race.id,
@@ -360,5 +366,6 @@ export function useLiveRaceSimulation({
     simTime: simTimeRef.current,
     simTimeRef,
     liveSplits: splitCrossingsRef.current,
+    finalRunners,
   };
 }
