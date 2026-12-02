@@ -30,6 +30,13 @@ Notes that save time:
 - `bun run build` additionally validates the auto-generated `routeTree.gen.ts` — run it after adding/removing/redirecting routes, and confirm `routeTree.gen.ts` is committed (not left dirty).
 - A lint run that's red on `prettier/prettier` is usually just formatting: `bun run format` fixes it. `jsdoc/require-param` / `jsdoc/require-returns` errors mean an exported (or JSDoc-commented) function in a `.ts` file is missing `@param`/`@returns` — add them.
 
+Conditional gates based on what the change touched (tools installed):
+
+```bash
+actionlint      # if .github/workflows/** changed — catches workflow bugs locally in ms
+typos           # if player-facing copy/narrative text changed — typecheck can't see prose
+```
+
 ## The render-loop bug class — check this every time
 
 This is Gallop's signature, recurring bug. Internalize it; you will see it again.
