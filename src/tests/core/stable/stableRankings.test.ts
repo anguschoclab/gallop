@@ -3,8 +3,10 @@ import {
   computeStableRankings,
   recordStableRankingsHistory,
   stableRankingsDays,
+  stableCashChange,
   STABLE_RANKINGS_MAX_ENTRIES,
   type StableRankingsInput,
+  type StableRankingsSnapshot,
 } from "@/domains/stable/simulation/stableRankings";
 import { PLAYER_OWNER_ID } from "@/domains/horse/simulation/ownership";
 import { createTestHorse } from "@/tests/helpers/createTestHorse";
@@ -44,8 +46,21 @@ const input = (overrides: Partial<StableRankingsInput> = {}): StableRankingsInpu
   horses: [],
   npcStables: [],
   playerReputationScore: 0,
+  playerCash: 50000,
   day: 10,
   ...overrides,
+});
+
+const snapshot = (day: number, cash: number): StableRankingsSnapshot => ({
+  day,
+  cash,
+  rank: 1,
+  points: 1,
+  earnedPoints: 1,
+  earnings: 1,
+  reputation: 1,
+  price: 1,
+  wins: 1,
 });
 
 describe("computeStableRankings", () => {
@@ -94,8 +109,10 @@ describe("computeStableRankings", () => {
     const b = rows.find((r) => r.stableId === "b")!;
     expect(a.earnedPoints).toBeGreaterThan(0);
     expect(a.earnings).toBe(10000);
+    expect(a.wins).toBe(1);
     expect(b.earnedPoints).toBeGreaterThan(0);
     expect(b.earnings).toBe(20000);
+    expect(b.wins).toBe(1);
     // Roster points follow the horse's current owner regardless of attribution
     expect(b.points).toBeGreaterThan(a.points);
   });
@@ -179,14 +196,92 @@ describe("recordStableRankingsHistory", () => {
   });
 });
 
+describe("stable profitability metrics", () => {
+  it("shows each stable's current cash and attributes wins to the racing stable", () => {
+    const rows = computeStableRankings(
+      input({
+        horses: [
+          npcHorse("h-a", "a", [result(9, { stableId: "a" }), result(10, { stableId: "a" })]),
+          playerHorse("h-p", [result(10)]),
+        ],
+        npcStables: [stable("a", { cash: 125000 })],
+        playerCash: 80000,
+      }),
+    );
+    expect(rows.find((r) => r.stableId === "a")?.cash).toBe(125000);
+    expect(rows.find((r) => r.stableId === "a")?.wins).toBe(2);
+    expect(rows.find((r) => r.isPlayer)?.cash).toBe(80000);
+    expect(rows.find((r) => r.isPlayer)?.wins).toBe(1);
+  });
+
+  it("records cash and wins in the daily snapshot", () => {
+    const hist = recordStableRankingsHistory(
+      undefined,
+      input({ npcStables: [stable("a", { cash: 125000 })] }),
+    );
+    expect(hist.a?.[0]?.cash).toBe(125000);
+    expect(hist[PLAYER_OWNER_ID]?.[0]?.cash).toBe(50000);
+    expect(hist.a?.[0]?.wins).toBe(0);
+  });
+
+  it("compares cash with the latest snapshot at least seven days old", () => {
+    const change = stableCashChange(
+      [snapshot(1, 40000), snapshot(3, 45000), snapshot(8, 60000)],
+      55000,
+      10,
+    );
+    expect(change).toEqual({ amount: 10000, days: 7 });
+  });
+
+  it("labels the actual shorter period when a save has less than seven days of history", () => {
+    expect(stableCashChange([snapshot(1, 40000), snapshot(2, 42000)], 48000, 4)).toEqual({
+      amount: 8000,
+      days: 3,
+    });
+    expect(stableCashChange([], 48000, 4)).toBeNull();
+  });
+});
+
 describe("stableRankingsDays", () => {
   it("returns the union of recorded days, newest first", () => {
     const days = stableRankingsDays({
       a: [
-        { day: 5, rank: 1, points: 1, earnedPoints: 1, earnings: 1, reputation: 1, price: 1 },
-        { day: 9, rank: 1, points: 1, earnedPoints: 1, earnings: 1, reputation: 1, price: 1 },
+        {
+          day: 5,
+          rank: 1,
+          points: 1,
+          earnedPoints: 1,
+          earnings: 1,
+          reputation: 1,
+          price: 1,
+          cash: 1000,
+          wins: 1,
+        },
+        {
+          day: 9,
+          rank: 1,
+          points: 1,
+          earnedPoints: 1,
+          earnings: 1,
+          reputation: 1,
+          price: 1,
+          cash: 1000,
+          wins: 1,
+        },
       ],
-      b: [{ day: 1, rank: 1, points: 1, earnedPoints: 1, earnings: 1, reputation: 1, price: 1 }],
+      b: [
+        {
+          day: 1,
+          rank: 1,
+          points: 1,
+          earnedPoints: 1,
+          earnings: 1,
+          reputation: 1,
+          price: 1,
+          cash: 1000,
+          wins: 1,
+        },
+      ],
     });
     expect(days).toEqual([9, 5, 1]);
   });

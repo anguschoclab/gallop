@@ -50,6 +50,7 @@ export const dailySnapshotPhase: PipelinePhase = {
       horses: allHorses,
       npcStables: state.npcStables ?? [],
       playerReputationScore: state.reputation?.score ?? 0,
+      playerCash: state.cash ?? 0,
       playerProfile: state.playerProfile,
       day: newDay,
     });

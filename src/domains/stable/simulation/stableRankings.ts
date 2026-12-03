@@ -4,8 +4,8 @@
  * Recorded by the daily snapshot pipeline phase: each day every NPC stable
  * plus the player's stable gets a snapshot with its position, roster ranking
  * points, results earned while campaigned by the stable, windowed prize
- * money, reputation (normalized to a 0-100 scale) and the market value of
- * its current roster. Pure: no state mutation.
+ * money, reputation/prestige (normalized to a 0-100 scale), liquid cash,
+ * wins and the market value of its current roster. Pure: no state mutation.
  *
  * Dependencies: @/core/horse/types, @/core/horse/pricing, @/core/market/raceForm,
  *   @/core/horse/ownership, @/core/standings/computeStandings, ./types
@@ -36,10 +36,14 @@ export interface StableRankingsSnapshot {
   earnedPoints: number;
   /** Prize money earned while campaigned by this stable, within the window. */
   earnings: number;
-  /** Reputation on a 0-100 scale (player score is normalized down from 0-1000). */
+  /** Reputation/prestige on a 0-100 scale (player score is normalized down from 0-1000). */
   reputation: number;
   /** Sum of the current roster's auction-house market value. */
   price: number;
+  /** Liquid cash on hand at the end of the day. */
+  cash: number;
+  /** Races won while campaigned by this stable, within the window. */
+  wins: number;
 }
 
 export type StableRankingsHistory = Record<string, StableRankingsSnapshot[]>;
@@ -55,8 +59,45 @@ export interface StableRankingsInput {
   horses: Horse[];
   npcStables: Stable[];
   playerReputationScore: number;
+  playerCash: number;
   playerProfile?: PlayerProfile;
   day: number;
+}
+
+export interface StableCashChange {
+  /** Current cash minus the comparison snapshot's cash. */
+  amount: number;
+  /** Actual number of days covered, which can be less than the requested window. */
+  days: number;
+}
+
+/**
+ * Compare current cash with the latest snapshot at least `windowDays` old.
+ * Early in a save, fall back to the oldest available prior day so the page
+ * still shows a clearly-labelled shorter comparison. Legacy snapshots without
+ * cash are ignored.
+ * @param snapshots - Recorded daily snapshots for one stable
+ * @param currentCash - The stable's live cash balance
+ * @param currentDay - Current game day
+ * @param windowDays - Preferred comparison window, defaults to seven days
+ */
+export function stableCashChange(
+  snapshots: StableRankingsSnapshot[] | undefined,
+  currentCash: number,
+  currentDay: number,
+  windowDays = 7,
+): StableCashChange | null {
+  const prior = (snapshots ?? [])
+    .filter((s) => s.day < currentDay && Number.isFinite(s.cash))
+    .sort((a, b) => a.day - b.day);
+  if (!prior.length) return null;
+  const outsideWindow = prior.filter((s) => s.day <= currentDay - windowDays);
+  const baseline = outsideWindow[outsideWindow.length - 1] ?? prior[0];
+  if (!baseline) return null;
+  return {
+    amount: Math.round(currentCash - baseline.cash),
+    days: currentDay - baseline.day,
+  };
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -67,7 +108,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
  * @param input
  */
 export function computeStableRankings(input: StableRankingsInput): StableRankingRow[] {
-  const { horses, npcStables, playerReputationScore, playerProfile, day } = input;
+  const { horses, npcStables, playerReputationScore, playerCash, playerProfile, day } = input;
   const byId = new Map(horses.map((h) => [h.id, h]));
 
   // Roster ranking points: sum of each owner's ranked horses (uncapped list).
@@ -83,6 +124,7 @@ export function computeStableRankings(input: StableRankingsInput): StableRanking
   // stableId fall back to the player bucket.
   const earnedPointsByOwner = new Map<string, number>();
   const earningsByOwner = new Map<string, number>();
+  const winsByOwner = new Map<string, number>();
   for (const h of horses) {
     const playerKey = isPlayerOwned(h) ? PLAYER_OWNER_ID : null;
     for (const e of h.raceHistory ?? []) {
@@ -97,6 +139,7 @@ export function computeStableRankings(input: StableRankingsInput): StableRanking
         key,
         (earningsByOwner.get(key) ?? 0) + (e.purseEarned ?? computeFallbackPurse(e)),
       );
+      if (e.position === 1) winsByOwner.set(key, (winsByOwner.get(key) ?? 0) + 1);
     }
   }
 
@@ -114,6 +157,7 @@ export function computeStableRankings(input: StableRankingsInput): StableRanking
     earnedPoints: round1(earnedPointsByOwner.get(key) ?? 0),
     earnings: Math.round(earningsByOwner.get(key) ?? 0),
     price: priceByOwner.get(key) ?? 0,
+    wins: winsByOwner.get(key) ?? 0,
   });
 
   const rows: StableRankingRow[] = [
@@ -123,6 +167,7 @@ export function computeStableRankings(input: StableRankingsInput): StableRanking
       isPlayer: true,
       silkColor: playerProfile?.silk?.primary,
       reputation: Math.round(playerReputationScore / 10),
+      cash: Math.round(playerCash),
       rank: null,
       ...metricsFor(PLAYER_OWNER_ID),
     },
@@ -132,6 +177,7 @@ export function computeStableRankings(input: StableRankingsInput): StableRanking
       isPlayer: false,
       silkColor: s.colors?.primary,
       reputation: Math.round(s.reputation),
+      cash: Math.round(s.cash),
       rank: null as number | null,
       ...metricsFor(s.id),
     })),
@@ -180,6 +226,8 @@ export function recordStableRankingsHistory(
       earnings: row.earnings,
       reputation: row.reputation,
       price: row.price,
+      cash: row.cash,
+      wins: row.wins,
     };
     next[row.stableId] = [...(next[row.stableId] ?? []), snapshot].slice(
       -STABLE_RANKINGS_MAX_ENTRIES,

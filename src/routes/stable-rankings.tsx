@@ -22,21 +22,26 @@ import { SilkDot } from "@/domains/shell/ui/SilkDot";
 import { PillToggleGroup } from "@/shared/ui/common/PillToggleGroup";
 import { useGameWithShallow } from "@/platform/game/store";
 import { formatCurrency } from "@/shared/common/formatting";
-import type {
-  StableRankingsHistory,
-  StableRankingsSnapshot,
+import {
+  computeStableRankings,
+  stableCashChange,
+  type StableCashChange,
+  type StableRankingsHistory,
+  type StableRankingsSnapshot,
 } from "@/domains/stable/simulation/stableRankings";
 import { getStableReputationTierMeta } from "@/domains/stable/simulation/stableReputationTier";
 import { formatReputationTier } from "@/domains/reputation/simulation";
-import { PLAYER_OWNER_ID } from "@/domains/horse/simulation/ownership";
+import { Hint } from "@/shared/ui/Hint";
 
 const EMPTY_HISTORY: StableRankingsHistory = {};
 
 const SORT_KEYS = [
+  { value: "cash", label: "Cash" },
+  { value: "wins", label: "Wins" },
+  { value: "reputation", label: "Prestige" },
   { value: "points", label: "Points" },
   { value: "earnedPoints", label: "Earned pts" },
   { value: "earnings", label: "Earnings" },
-  { value: "reputation", label: "Reputation" },
   { value: "price", label: "Value" },
 ] as const;
 type SortKey = (typeof SORT_KEYS)[number]["value"];
@@ -44,12 +49,19 @@ type SortKey = (typeof SORT_KEYS)[number]["value"];
 export const Route = createFileRoute("/stable-rankings")({
   head: () => ({
     meta: [
-      { title: "Stable Rankings — Position, Points, Reputation & Value Over Time" },
+      { title: "Stable Rankings — Cash, Prestige, Wins & Profitability" },
       {
         name: "description",
         content:
-          "Track your stable's world position, ranking points, earnings, reputation and roster value against every rival stable, day by day.",
+          "Compare every stable's cash, prestige, wins and cash growth to see which racing houses are truly profitable.",
       },
+      { property: "og:title", content: "Stable Rankings — Cash, Prestige, Wins & Profitability" },
+      {
+        property: "og:description",
+        content: "A daily league table of stable cash, prestige, wins and profitability.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: StableRankingsPage,
@@ -77,6 +89,7 @@ interface StableRow {
   latest: StableRankingsSnapshot;
   prev: StableRankingsSnapshot | undefined;
   snaps: StableRankingsSnapshot[];
+  cashChange: StableCashChange | null;
 }
 
 function StableRankingsPage() {
@@ -84,33 +97,50 @@ function StableRankingsPage() {
     (s) => (s.stableRankingsHistory as StableRankingsHistory | undefined) ?? EMPTY_HISTORY,
   );
   const npcStables = useGameWithShallow((s) => s.npcStables ?? []);
+  const horses = useGameWithShallow((s) => Object.values(s.horses ?? {}));
   const playerProfile = useGameWithShallow((s) => s.playerProfile);
   const reputation = useGameWithShallow((s) => s.reputation);
+  const playerCash = useGameWithShallow((s) => s.cash ?? 0);
+  const day = useGameWithShallow((s) => s.day);
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [sortKey, setSortKey] = useState<SortKey>("points");
+  const [sortKey, setSortKey] = useState<SortKey>("cash");
 
   const rows = useMemo<StableRow[]>(() => {
-    const meta = new Map(npcStables.map((s) => [s.id as string, s]));
-    return Object.entries(history)
-      .map(([stableId, snaps]) => {
-        const latest = snaps[snaps.length - 1];
-        const isPlayer = stableId === PLAYER_OWNER_ID;
-        const stable = meta.get(stableId);
-        return {
-          stableId,
-          name: isPlayer
-            ? (playerProfile?.stableName ?? "Your stable")
-            : (stable?.name ?? "Unknown stable"),
-          isPlayer,
-          silkColor: isPlayer ? playerProfile?.silk?.primary : stable?.colors?.primary,
-          latest,
-          prev: snaps.length > 1 ? snaps[snaps.length - 2] : undefined,
-          snaps,
-        };
-      })
-      .filter((r): r is StableRow => r.latest !== undefined);
-  }, [history, npcStables, playerProfile]);
+    const current = computeStableRankings({
+      horses,
+      npcStables,
+      playerReputationScore: reputation?.score ?? 0,
+      playerCash,
+      playerProfile,
+      day,
+    });
+    return current.map((row) => {
+      const snaps = history[row.stableId] ?? [];
+      const lastSnapshot = snaps[snaps.length - 1];
+      const prev = lastSnapshot?.day === day ? snaps[snaps.length - 2] : lastSnapshot;
+      return {
+        stableId: row.stableId,
+        name: row.name,
+        isPlayer: row.isPlayer,
+        silkColor: row.silkColor,
+        latest: {
+          day,
+          rank: row.rank,
+          points: row.points,
+          earnedPoints: row.earnedPoints,
+          earnings: row.earnings,
+          reputation: row.reputation,
+          price: row.price,
+          cash: row.cash,
+          wins: row.wins,
+        },
+        prev,
+        snaps,
+        cashChange: stableCashChange(snaps, row.cash, day),
+      };
+    });
+  }, [history, horses, npcStables, playerCash, playerProfile, reputation?.score, day]);
 
   const sorted = useMemo(
     () => [...rows].sort((a, b) => b.latest[sortKey] - a.latest[sortKey]),
@@ -137,10 +167,19 @@ function StableRankingsPage() {
             Stable Rankings
           </h1>
           <p className="text-sm text-muted-foreground">
-            Position, points, reputation and stable value vs every yard — recorded daily
+            Cash, prestige, wins and profitability for every racing house — updated daily
           </p>
         </div>
       </header>
+
+      {Object.keys(history).length === 0 ? (
+        <Card className="border-primary/20 bg-slate-900/40">
+          <CardContent className="p-3 text-xs text-muted-foreground">
+            Current totals are live. Advance a day to start recording cash-growth and profitability
+            trends.
+          </CardContent>
+        </Card>
+      ) : null}
 
       {rows.length === 0 ? (
         <Card className="border-white/5 bg-slate-900/40">
@@ -187,10 +226,17 @@ function StableRankingsPage() {
                   value={formatCurrency(playerRow.latest.earnings)}
                   d={delta(playerRow.latest.earnings, playerRow.prev?.earnings)}
                 />
+                <DeltaStat label="Cash" value={formatCurrency(playerRow.latest.cash)} d={null} />
+                <CashTrendStat change={playerRow.cashChange} />
                 <DeltaStat
-                  label="Reputation"
+                  label="Prestige"
                   value={String(playerRow.latest.reputation)}
                   d={delta(playerRow.latest.reputation, playerRow.prev?.reputation)}
+                />
+                <DeltaStat
+                  label="Wins (365d)"
+                  value={String(playerRow.latest.wins)}
+                  d={delta(playerRow.latest.wins, playerRow.prev?.wins)}
                 />
                 <DeltaStat
                   label="Roster value"
@@ -219,8 +265,48 @@ function StableRankingsPage() {
                   ariaLabel="Sort stable rankings"
                 />
               </div>
-              <div className="max-h-[560px] overflow-y-auto">
-                <table className="w-full text-[11px] font-mono">
+              <div className="space-y-2 md:hidden">
+                {filtered.map((r) => (
+                  <button
+                    key={r.stableId}
+                    type="button"
+                    aria-label={`View ${r.name} ranking details`}
+                    onClick={() => setSelectedId(r.stableId)}
+                    className={`w-full rounded-lg border p-3 text-left transition-colors ${
+                      selected?.stableId === r.stableId
+                        ? "border-primary/40 bg-primary/10"
+                        : r.isPlayer
+                          ? "border-primary/20 bg-primary/5"
+                          : "border-border bg-card"
+                    }`}
+                  >
+                    <span className="mb-3 flex items-center gap-2">
+                      <span className="w-5 text-right font-mono text-xs font-black text-primary">
+                        {r.latest.rank ?? "—"}
+                      </span>
+                      {r.silkColor ? <SilkDot color={r.silkColor} size="sm" /> : null}
+                      <span
+                        className={`min-w-0 flex-1 truncate text-xs font-bold ${r.isPlayer ? "text-primary" : "text-foreground"}`}
+                      >
+                        {r.name}
+                      </span>
+                    </span>
+                    <span className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <MobileStat label="Cash" value={formatCurrency(r.latest.cash)} />
+                      <MobileStat label="Prestige" value={String(r.latest.reputation)} />
+                      <MobileStat label="Wins (365d)" value={String(r.latest.wins)} />
+                      <MobileCashTrend change={r.cashChange} />
+                    </span>
+                  </button>
+                ))}
+                {filtered.length === 0 ? (
+                  <p className="p-3 text-center text-[10px] font-mono uppercase text-muted-foreground">
+                    No stables match.
+                  </p>
+                ) : null}
+              </div>
+              <div className="hidden max-h-[560px] overflow-auto md:block">
+                <table className="w-full min-w-[1080px] text-[11px] font-mono">
                   <thead className="sticky top-0 bg-slate-900">
                     <tr className="border-b border-white/10 text-left text-[10px] uppercase tracking-wide text-foreground/40">
                       <th scope="col" className="p-2 w-8 text-right">
@@ -230,6 +316,20 @@ function StableRankingsPage() {
                         Stable
                       </th>
                       <th scope="col" className="p-2 text-right">
+                        Cash
+                      </th>
+                      <th scope="col" className="p-2 text-right">
+                        <Hint content="Current cash compared with the latest snapshot at least 7 days ago. Early in a save, the oldest prior day is used and the actual period is shown. Positive growth means profitable; negative growth means cash is declining.">
+                          <span tabIndex={0}>Cash trend</span>
+                        </Hint>
+                      </th>
+                      <th scope="col" className="p-2 text-right">
+                        Prestige
+                      </th>
+                      <th scope="col" className="p-2 text-right">
+                        Wins
+                      </th>
+                      <th scope="col" className="p-2 text-right">
                         Points
                       </th>
                       <th scope="col" className="p-2 text-right">
@@ -237,9 +337,6 @@ function StableRankingsPage() {
                       </th>
                       <th scope="col" className="p-2 text-right">
                         Earnings
-                      </th>
-                      <th scope="col" className="p-2 text-right">
-                        Rep
                       </th>
                       <th scope="col" className="p-2 text-right">
                         Value
@@ -288,6 +385,18 @@ function StableRankingsPage() {
                             ) : null}
                           </span>
                         </td>
+                        <td className="p-2 text-right tabular-nums font-bold text-foreground">
+                          {formatCurrency(r.latest.cash)}
+                        </td>
+                        <td className="p-2 text-right">
+                          <CashChangeCell change={r.cashChange} />
+                        </td>
+                        <td className="p-2 text-right tabular-nums text-foreground/80">
+                          {r.latest.reputation}
+                        </td>
+                        <td className="p-2 text-right tabular-nums font-bold text-foreground/80">
+                          {r.latest.wins}
+                        </td>
                         <td className="p-2 text-right tabular-nums text-foreground/80">
                           {r.latest.points.toFixed(1)}
                         </td>
@@ -296,9 +405,6 @@ function StableRankingsPage() {
                         </td>
                         <td className="p-2 text-right tabular-nums text-foreground/80">
                           {formatCurrency(r.latest.earnings)}
-                        </td>
-                        <td className="p-2 text-right tabular-nums text-foreground/80">
-                          {r.latest.reputation}
                         </td>
                         <td className="p-2 text-right tabular-nums text-foreground/80">
                           {formatCurrency(r.latest.price)}
@@ -351,18 +457,25 @@ function StableRankingsPage() {
                   />
                   <Stat label="Points" value={selected.latest.points.toFixed(1)} />
                   <Stat label="Earned pts" value={selected.latest.earnedPoints.toFixed(1)} />
-                  <Stat label="Earnings" value={formatCurrency(selected.latest.earnings)} />
-                  <Stat label="Reputation" value={String(selected.latest.reputation)} />
+                  <Stat label="Earnings (365d)" value={formatCurrency(selected.latest.earnings)} />
+                  <Stat label="Cash" value={formatCurrency(selected.latest.cash)} />
+                  <CashTrendStat change={selected.cashChange} />
+                  <Stat label="Prestige" value={String(selected.latest.reputation)} />
+                  <Stat label="Wins (365d)" value={String(selected.latest.wins)} />
                   <Stat label="Roster value" value={formatCurrency(selected.latest.price)} />
                 </CardContent>
               </Card>
 
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <TrendCard
                   title="Rank (lower is better)"
                   data={selected.snaps.filter((s) => s.rank !== null).map((s) => -(s.rank ?? 0))}
                 />
-                <TrendCard title="Reputation" data={selected.snaps.map((s) => s.reputation)} />
+                <TrendCard
+                  title="Cash"
+                  data={selected.snaps.filter((s) => Number.isFinite(s.cash)).map((s) => s.cash)}
+                />
+                <TrendCard title="Prestige" data={selected.snaps.map((s) => s.reputation)} />
                 <TrendCard title="Roster value" data={selected.snaps.map((s) => s.price)} />
               </div>
 
@@ -373,6 +486,12 @@ function StableRankingsPage() {
                       <tr className="border-b border-white/10 text-left text-[10px] uppercase tracking-wide text-foreground/40">
                         <th scope="col" className="p-2">
                           Day
+                        </th>
+                        <th scope="col" className="p-2 text-right">
+                          Cash
+                        </th>
+                        <th scope="col" className="p-2 text-right">
+                          Wins
                         </th>
                         <th scope="col" className="p-2 text-right">
                           Rank
@@ -387,7 +506,7 @@ function StableRankingsPage() {
                           Earnings
                         </th>
                         <th scope="col" className="p-2 text-right">
-                          Rep
+                          Prestige
                         </th>
                         <th scope="col" className="p-2 text-right">
                           Value
@@ -398,6 +517,12 @@ function StableRankingsPage() {
                       {[...selected.snaps].reverse().map((s: StableRankingsSnapshot) => (
                         <tr key={s.day} className="text-foreground/80">
                           <td className="p-2 tabular-nums">Day {s.day}</td>
+                          <td className="p-2 text-right tabular-nums">
+                            {Number.isFinite(s.cash) ? formatCurrency(s.cash) : "—"}
+                          </td>
+                          <td className="p-2 text-right tabular-nums">
+                            {Number.isFinite(s.wins) ? s.wins : "—"}
+                          </td>
                           <td className="p-2 text-right tabular-nums font-black text-primary">
                             {s.rank ? `#${s.rank}` : "Unranked"}
                           </td>
@@ -421,6 +546,101 @@ function StableRankingsPage() {
         </>
       )}
     </div>
+  );
+}
+
+function MobileStat({ label, value }: { label: string; value: string }) {
+  return (
+    <span className="block">
+      <span className="block text-[9px] font-mono uppercase tracking-wide text-muted-foreground">
+        {label}
+      </span>
+      <span className="block text-sm font-black tabular-nums text-foreground">{value}</span>
+    </span>
+  );
+}
+
+function MobileCashTrend({ change }: { change: StableCashChange | null }) {
+  return (
+    <span className="block">
+      <span className="block text-[9px] font-mono uppercase tracking-wide text-muted-foreground">
+        Cash trend
+      </span>
+      <span
+        className={`block text-sm font-black tabular-nums ${
+          change && change.amount > 0
+            ? "text-success"
+            : change && change.amount < 0
+              ? "text-destructive"
+              : "text-foreground"
+        }`}
+      >
+        {change ? signedCurrency(change.amount) : "—"}
+      </span>
+      <span className="block text-[9px] font-mono uppercase text-muted-foreground">
+        {change ? `${change.days}d · ${profitabilityLabel(change)}` : "No earlier snapshot"}
+      </span>
+    </span>
+  );
+}
+
+function signedCurrency(amount: number): string {
+  return `${amount > 0 ? "+" : ""}${formatCurrency(amount)}`;
+}
+
+function profitabilityLabel(change: StableCashChange): string {
+  if (change.amount > 0) return "Profitable";
+  if (change.amount < 0) return "Cash down";
+  return "Flat";
+}
+
+function CashTrendStat({ change }: { change: StableCashChange | null }) {
+  return (
+    <div>
+      <p className="text-[9px] font-mono uppercase tracking-wide text-foreground/40">Cash trend</p>
+      <p
+        className={`text-sm font-black tabular-nums ${
+          change && change.amount > 0
+            ? "text-success"
+            : change && change.amount < 0
+              ? "text-destructive"
+              : "text-foreground"
+        }`}
+      >
+        {change ? signedCurrency(change.amount) : "—"}
+      </p>
+      <p className="text-[9px] font-mono uppercase tracking-wide text-foreground/40">
+        {change ? `${change.days}d · ${profitabilityLabel(change)}` : "No earlier snapshot"}
+      </p>
+    </div>
+  );
+}
+
+function CashChangeCell({ change }: { change: StableCashChange | null }) {
+  if (!change) {
+    return (
+      <span className="text-foreground/30" title="Advance a day to record a cash baseline">
+        —
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex flex-col items-end">
+      <span
+        className={`font-bold tabular-nums ${
+          change.amount > 0
+            ? "text-success"
+            : change.amount < 0
+              ? "text-destructive"
+              : "text-muted-foreground"
+        }`}
+      >
+        {signedCurrency(change.amount)}
+      </span>
+      <span className="text-[8px] uppercase tracking-wide text-foreground/40">
+        {change.days}d · {profitabilityLabel(change)}
+      </span>
+    </span>
   );
 }
 

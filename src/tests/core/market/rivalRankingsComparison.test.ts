@@ -38,6 +38,8 @@ const stableRankingsHistory: StableRankingsHistory = {
       earnings: 400000,
       reputation: 90,
       price: 1500000,
+      cash: 500000,
+      wins: 8,
     },
   ],
   "stable-b": [
@@ -49,6 +51,8 @@ const stableRankingsHistory: StableRankingsHistory = {
       earnings: 250000,
       reputation: 80,
       price: 900000,
+      cash: 300000,
+      wins: 5,
     },
   ],
   [PLAYER_OWNER_ID]: [
@@ -60,6 +64,8 @@ const stableRankingsHistory: StableRankingsHistory = {
       earnings: 60000,
       reputation: 40,
       price: 250000,
+      cash: 100000,
+      wins: 2,
     },
   ],
 };
