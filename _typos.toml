@@ -1,0 +1,40 @@
+# typos-cli configuration — gallop
+# Triaged 2026-12-03: corpus dominated by real racehorse proper nouns in
+# homogeneous data files (incl. American Pharoah's famous registered
+# misspelling — it is correct as-is).
+
+[files]
+extend-exclude = [
+  # Homogeneous real-world racing data — proper nouns are arbitrary to a
+  # spellchecker and correct by reference to the historical record.
+  "src/shared/data/realHorses.json",
+  "src/shared/data/pedigreeData.ts",
+  "src/shared/data/gradedRaces.ts",
+  "src/shared/data/stallionDNAData.ts",
+]
+
+[default.extend-words]
+# --- Proper nouns appearing outside the data files ---
+Loder = "Loder"      # racing surname
+Pharoah = "Pharoah"  # American Pharoah — actual registered spelling
+Lookin = "Lookin"    # Lookin at Lucky
+Chater = "Chater"    # Chater Cup (HK racing)
+Internacional = "Internacional"  # race-name proper noun (es/pt)
+# --- Deliberate abbreviations ---
+nd = "nd"            # ordinal suffix (2nd)
+strat = "strat"      # strategy ids in tests
+Strat = "Strat"
+anc = "anc"          # ancestral id fragments
+# --- Round 2 triage ---
+caf = "caf"          # test local abbreviation (fence-drain spies)
+ths = "ths"          # th-elements plural in DOM test locals
+flem = "flem"        # Flemington racecourse id fragments
+ure = "ure"          # name-generation suffix-list entry
+alikes = "alikes"    # hyphenated "sound-alikes"
+Ines = "Ines"        # proper noun (investor types)
+Winn = "Winn"        # Matt Winn Turf Course — real proper noun
+Bult = "Bult"        # proper noun in research scripts
+ba = "ba"            # romanized/fragment usage in audit docs
+mis = "mis"          # hyphenated prefix usage
+unparseable = "unparseable"  # standard tech usage
+PN = "PN"            # PNG refs
