@@ -23,6 +23,8 @@ jobs:
         run: bun x @tanstack/router-cli generate
       - name: Typecheck
         run: bunx tsc --noEmit
+      - name: Typos
+        uses: crate-ci/typos@v1.52.2
       - name: Lint
         run: bun run lint
       - name: Capability audit
