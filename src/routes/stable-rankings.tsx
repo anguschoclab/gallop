@@ -632,16 +632,16 @@ function HorseContributions({
             <ul className="divide-y divide-white/5">
               {shown.map((r) => (
                 <li key={r.horseId} className="py-2">
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                     <div className="min-w-0">
                       <Link
                         to="/stable/$horseId"
                         params={{ horseId: r.horseId }}
-                        className="block truncate text-sm font-bold text-primary"
+                        className="block text-sm font-bold text-primary"
                       >
                         {r.horseName}
                       </Link>
-                      <p className="truncate text-[10px] font-mono uppercase tracking-wide text-foreground/40">
+                      <p className="text-[10px] font-mono uppercase tracking-wide text-foreground/40">
                         {r.autoEntered ? "Auto-entered · " : ""}
                         {r.starts} start{r.starts === 1 ? "" : "s"}
                         {r.nextRace ? ` · next: ${r.nextRace.name} (day ${r.nextRace.day})` : ""}
@@ -651,7 +651,7 @@ function HorseContributions({
                       Value {formatCurrency(r.value)}
                     </p>
                   </div>
-                  <div className="mt-1 grid grid-cols-3 gap-2 text-xs tabular-nums">
+                  <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs tabular-nums">
                     <p>
                       <span className="text-foreground/40">Cash </span>
                       <span className={`font-bold ${tone(r.cashNet)}`}>
