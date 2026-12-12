@@ -16,6 +16,9 @@ import type { PipelineContext, PipelinePhase } from "@/platform/time/pipeline";
 import type { AnyIntent } from "@/platform/resolver/intents";
 import { generateNpcIntentsDetailed } from "@/domains/agents/simulation/npc/intentGenerators";
 import { generateUUID } from "@/shared/uuid/uuid";
+import { planAutoTraining } from "@/domains/campaign/simulation/autoTraining";
+import { getAvailableTrainingTypes } from "@/domains/facilities/simulation";
+import { asHorseId } from "@/shared/types/branded";
 
 /**
  * Intent Collection Phase (Order 5)
@@ -92,6 +95,45 @@ export const intentCollectionPhase: PipelinePhase = {
             }
           }
         }
+      }
+    }
+
+    // Collect system intents: daily workouts for the player's auto-run horses.
+    // Auto-entry and auto-managed campaigns book races; without this the horses
+    // never trained and their stats stayed flat between starts.
+    const autoEntryOn = state.userSettings?.gameplay?.autoEnterRaces === true;
+    const autoCampaignHorseIds = new Set(
+      (state.campaigns ?? []).filter((c) => c.autoManaged).map((c) => c.horseId as string),
+    );
+    if (autoEntryOn || autoCampaignHorseIds.size > 0) {
+      const alreadyTraining = new Set<string>();
+      for (const intent of intents) {
+        if (intent.type === "training") alreadyTraining.add(intent.horseId);
+      }
+      const plans = planAutoTraining({
+        horses: Object.values(state.horses).filter(
+          (h) => autoEntryOn || autoCampaignHorseIds.has(h.id),
+        ),
+        races: Object.values(state.races),
+        day: newDay,
+        cash: state.cash ?? 0,
+        alreadyTraining,
+        pregnantDamIds: new Set(
+          (state.pregnancies ?? []).filter((p) => !p.resolved).map((p) => p.damId as string),
+        ),
+        availableTypes: state.facilities ? getAvailableTrainingTypes(state.facilities) : [],
+      });
+      for (const plan of plans) {
+        intents.push({
+          id: generateUUID(),
+          entityId: plan.horseId,
+          source: "system",
+          day: newDay,
+          priority: 60,
+          type: "training",
+          horseId: asHorseId(plan.horseId),
+          trainingType: plan.trainingType,
+        });
       }
     }
 

@@ -29,6 +29,7 @@ export function PlayerRacePrompt() {
   const setRaceTactics = useGame((s) => s.setRaceTactics);
   const navigate = useNavigate();
   const [selectedPreset, setSelectedPreset] = useState<PresetId>("default");
+  const [resolving, setResolving] = useState(false);
 
   const race = pendingRaceId ? races[pendingRaceId] : undefined;
   const raceWeather = useGame((s) => {
@@ -109,14 +110,21 @@ export function PlayerRacePrompt() {
       raceWeather?.windKph,
       raceWeather?.windDirectionDeg,
     );
-    resolveRaceWithImpacts(
-      race!.id,
-      result.result,
-      runners.map(toRaceRunner),
-      result.factorLedgers,
-      result.snapshots,
-    );
-    clearPending();
+    // Resume the paused advance only once the result is committed: resuming
+    // first raced it against the commit and the same race prompted again.
+    setResolving(true);
+    void Promise.resolve(
+      resolveRaceWithImpacts(
+        race!.id,
+        result.result,
+        runners.map(toRaceRunner),
+        result.factorLedgers,
+        result.snapshots,
+      ),
+    ).finally(() => {
+      setResolving(false);
+      clearPending();
+    });
   }
 
   return (
@@ -180,7 +188,7 @@ export function PlayerRacePrompt() {
           <Button onClick={goToRace} className="flex-1">
             Go to Race ↗
           </Button>
-          <Button onClick={autoResolve} variant="secondary" className="flex-1">
+          <Button onClick={autoResolve} variant="secondary" className="flex-1" disabled={resolving}>
             Auto-Resolve & Continue
           </Button>
           <Button onClick={stopHere} variant="ghost" className="flex-1">

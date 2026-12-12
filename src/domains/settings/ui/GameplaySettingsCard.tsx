@@ -59,7 +59,8 @@ export function GameplaySettingsCard({ settings, onUpdate }: GameplaySettingsCar
             <Label htmlFor="auto-enter">Daily Auto-Entry</Label>
             <p className="text-xs text-muted-foreground">
               Each day, enter idle horses in their best race by stats, past results, class, distance
-              and surface
+              and surface. Fresh horses also get one workout a day on their weakest stat, resting
+              the day before and the day of a race.
             </p>
           </div>
           <Switch

@@ -131,3 +131,11 @@ describe("interruptionForDay", () => {
     expect(interruptionForDay(plan, later, 3)?.raceId).toBe("race-3");
   });
 });
+
+describe("interruptionForDay with a called-off race", () => {
+  it("does not stop the advance for a cancelled player race", () => {
+    const state = stateWithRace({ ...raceOnDay(3), cancelled: true });
+    const plan = buildAdvancePlan(state, 7, false);
+    expect(interruptionForDay(plan, state, 3)).toBeUndefined();
+  });
+});

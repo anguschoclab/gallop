@@ -99,13 +99,18 @@ export function interruptionForDay(
     // Entries applied earlier in this range aren't in the precomputed days either.
     const any = Object.values(state.races).some(
       (r: Race) =>
-        !r.resolved && r.day === day && r.entries.some((e) => e.ownership?.type === "player"),
+        !r.resolved &&
+        !r.cancelled &&
+        r.day === day &&
+        r.entries.some((e) => e.ownership?.type === "player"),
     );
     if (!any) return undefined;
   }
   const race = Object.values(state.races).find(
     (r: Race) =>
       !r.resolved &&
+      // A called-off race never runs, so stopping for it would prompt forever.
+      !r.cancelled &&
       r.day === day &&
       !alreadyRun.has(r.id) &&
       (queuedEntryRaces.has(r.id) || r.entries.some((e) => e.ownership?.type === "player")),

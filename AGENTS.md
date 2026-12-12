@@ -91,3 +91,5 @@ Dependency rules (enforced by `src/tests/architecture/layeringRules.test.ts`, ze
 
 - **Race fame has one rule**: `raceFameGain` (`src/domains/prestige/simulation/raceFame.ts`) — grade/position base + purse bonus × racecourse prestige — credited once per runner in race resolution (`generateFameImpact` with the race). The NPC cycle must not emit fame again. Why: two paths double-credited fame and the player's path ignored venue prestige.
 - **Prices value deferred phenotypes**: `horseMarketValueParts` resolves `phenotypeResolved: false` horses first (deterministic). Why: unresolved horses priced at $0 on house boards and the Exchange.
+- **Auto-run horses train through `planAutoTraining`** (`src/domains/campaign/simulation/autoTraining.ts`), queued as system training intents in `intentCollection` when Daily Auto-Entry is on or a campaign is auto-managed. Why: auto-entry booked races but never trained, so stats stayed flat.
+- **Cancelled races never interrupt an advance** (`interruptionForDay`), and the race-day prompt clears only after `resolveRaceWithImpacts` settles. Why: both re-prompted the same race forever.
