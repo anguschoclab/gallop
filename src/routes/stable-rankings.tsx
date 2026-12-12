@@ -32,6 +32,10 @@ import {
 import { getStableReputationTierMeta } from "@/domains/stable/simulation/stableReputationTier";
 import { formatReputationTier } from "@/domains/reputation/simulation";
 import { Hint } from "@/shared/ui/Hint";
+import {
+  computeHorseContributions,
+  type HorseContributionRow,
+} from "@/domains/stable/simulation/horseContributions";
 
 const EMPTY_HISTORY: StableRankingsHistory = {};
 
@@ -102,6 +106,20 @@ function StableRankingsPage() {
   const reputation = useGameWithShallow((s) => s.reputation);
   const playerCash = useGameWithShallow((s) => s.cash ?? 0);
   const day = useGameWithShallow((s) => s.day);
+  const transactions = useGameWithShallow((s) => s.transactions);
+  const journal = useGameWithShallow((s) => s.strategyJournal);
+  const [horseScope, setHorseScope] = useState<"auto" | "all">("auto");
+  const horseRows = useMemo(
+    () =>
+      computeHorseContributions({
+        horses,
+        transactions: transactions ?? [],
+        reputationEvents: reputation?.events ?? [],
+        journal: journal ?? [],
+        day,
+      }),
+    [horses, transactions, reputation?.events, journal, day],
+  );
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("cash");
@@ -246,6 +264,8 @@ function StableRankingsPage() {
               </CardContent>
             </Card>
           ) : null}
+
+          <HorseContributions rows={horseRows} scope={horseScope} onScope={setHorseScope} />
 
           <Card className="border-white/5 bg-slate-900/40">
             <CardContent className="space-y-2 p-3">
@@ -546,6 +566,114 @@ function StableRankingsPage() {
         </>
       )}
     </div>
+  );
+}
+
+const HORSE_SCOPES: readonly { value: "auto" | "all"; label: string }[] = [
+  { value: "auto", label: "Auto-entered" },
+  { value: "all", label: "All my horses" },
+];
+
+function HorseContributions({
+  rows,
+  scope,
+  onScope,
+}: {
+  rows: HorseContributionRow[];
+  scope: "auto" | "all";
+  onScope: (s: "auto" | "all") => void;
+}) {
+  if (rows.length === 0) return null;
+  const shown = scope === "auto" ? rows.filter((r) => r.autoEntered) : rows;
+  const total = shown.reduce(
+    (t, r) => ({
+      wins: t.wins + r.wins,
+      cashNet: t.cashNet + r.cashNet,
+      prestige: t.prestige + r.prestige,
+    }),
+    { wins: 0, cashNet: 0, prestige: 0 },
+  );
+  const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}`;
+  const tone = (n: number) =>
+    n > 0 ? "text-success" : n < 0 ? "text-destructive" : "text-foreground/60";
+  return (
+    <Card className="border-white/5 bg-slate-900/40">
+      <CardContent className="space-y-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-sm font-black uppercase tracking-wide text-foreground">
+              Your horses
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              What each horse has added to your stable: cash after entry and jockey fees, prestige
+              and wins.
+            </p>
+          </div>
+          <PillToggleGroup
+            options={HORSE_SCOPES}
+            value={scope}
+            onChange={onScope}
+            ariaLabel="Which horses to show"
+          />
+        </div>
+        {shown.length === 0 ? (
+          <p className="text-xs text-muted-foreground">
+            No horse has been entered automatically yet. Turn on Daily Auto-Entry in Settings and
+            advance a day, or switch to All my horses.
+          </p>
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-6">
+              <Stat label="Horses" value={String(shown.length)} />
+              <Stat label="Wins" value={String(total.wins)} />
+              <Stat label="Cash after fees" value={signedCurrency(total.cashNet)} />
+              <Stat label="Prestige" value={signed(total.prestige)} />
+            </div>
+            <ul className="divide-y divide-white/5">
+              {shown.map((r) => (
+                <li key={r.horseId} className="py-2">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2">
+                    <div className="min-w-0">
+                      <Link
+                        to="/stable/$horseId"
+                        params={{ horseId: r.horseId }}
+                        className="block truncate text-sm font-bold text-primary"
+                      >
+                        {r.horseName}
+                      </Link>
+                      <p className="truncate text-[10px] font-mono uppercase tracking-wide text-foreground/40">
+                        {r.autoEntered ? "Auto-entered · " : ""}
+                        {r.starts} start{r.starts === 1 ? "" : "s"}
+                        {r.nextRace ? ` · next: ${r.nextRace.name} (day ${r.nextRace.day})` : ""}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-xs tabular-nums text-foreground/60">
+                      Value {formatCurrency(r.value)}
+                    </p>
+                  </div>
+                  <div className="mt-1 grid grid-cols-3 gap-2 text-xs tabular-nums">
+                    <p>
+                      <span className="text-foreground/40">Cash </span>
+                      <span className={`font-bold ${tone(r.cashNet)}`}>
+                        {signedCurrency(r.cashNet)}
+                      </span>
+                    </p>
+                    <p>
+                      <span className="text-foreground/40">Prestige </span>
+                      <span className={`font-bold ${tone(r.prestige)}`}>{signed(r.prestige)}</span>
+                    </p>
+                    <p>
+                      <span className="text-foreground/40">Wins </span>
+                      <span className="font-bold text-foreground">{r.wins}</span>
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

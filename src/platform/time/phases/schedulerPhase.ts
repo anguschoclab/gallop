@@ -134,6 +134,7 @@ function runDailyAutoEntry(context: PipelineContext): PipelineContext {
       raceName: e.raceName,
       raceDay: e.raceDay,
       createdDay: newDay,
+      autoEntered: true,
     });
   }
   return {
@@ -267,6 +268,7 @@ const campaignSchedulerImpl = {
             raceName: race.name,
             raceDay: race.day,
             createdDay: newDay,
+            autoEntered: true,
           });
           entryLogs.push({ day: newDay, text: `Auto-entered ${horse.name} in ${race.name}.` });
           autoEntryImpacts.push({
