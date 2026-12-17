@@ -2,6 +2,7 @@
 // Stored in SystemsState for persistence
 
 import type { TrainingPlanSettings } from "@/domains/training/model/trainingPlan";
+import type { TrainingBudgetSettings } from "@/domains/training/model/trainingBudget";
 import type { NextActionKind } from "@/domains/dashboard/simulation/nextAction";
 
 /**
@@ -48,6 +49,8 @@ export interface GameplaySettings {
   autoEnterRaces?: boolean;
   /** Standing workout plan: frequency and intensity, stable-wide and per horse */
   trainingPlan?: TrainingPlanSettings;
+  /** Optional daily cap for automatic workout spending */
+  trainingBudget?: TrainingBudgetSettings;
   /** Show earnings summary after each race day */
   showDailyEarnings: boolean;
   /** Pause on significant events (awards, Triple Crown races) */

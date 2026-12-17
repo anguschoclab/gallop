@@ -80,6 +80,7 @@ export interface Transaction {
  * @param options - Optional metadata
  * @param options.horseId - Optional horse associated with transaction
  * @param options.raceId - Optional race associated with transaction
+ * @param options.workout - Workout type, stat gains and energy for a training expense
  * @param options.recurring - Whether this is a repeating daily transaction
  * @returns Complete Transaction object
  */

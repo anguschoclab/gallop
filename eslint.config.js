@@ -13,6 +13,7 @@ export default tseslint.config(
       "dist",
       ".output",
       ".vinxi",
+      ".oj-cache",
       "storybook-static",
       "*.gen.ts",
       "src/routeTree.gen.ts",

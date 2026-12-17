@@ -56,3 +56,7 @@
 - [x] Fix the automatic save so progress is never lost, with a manual save button if it fails (verified in a played game, including a forced failure and retry)
 - [x] Stable Rankings: workout costs and stat gains for every stable, plus each of my horses' workout cost against its race cash (verified in a played game)
 - [x] Horse page Workouts section: training history, gains and projected race chance (history verified in a played game; the race-chance figure is covered by tests only)
+- [x] Race Results: Training Plan choices, projected race-day stats and win-chance lift (verified in a played game, including a +0.2-point lift)
+- [x] Training Plan: nine-plan comparison by seven-day cost, expected stat gains and cost per point (verified in a played game)
+- [x] Finances: daily training costs for the last seven actual game days against current cash (verified in a played game)
+- [x] Training Budget page: saved daily cap, per-horse affordability and cash reserve (verified in a played game: a $75 cap produced one $75 workout)

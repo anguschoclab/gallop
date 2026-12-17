@@ -11,8 +11,9 @@ import {
   summarizeRaceResults,
 } from "@/domains/race/simulation/raceResultsLedger";
 import type { Horse } from "@/domains/horse/simulation/types";
-import { buildAutoTrainingInsights } from "@/domains/race/simulation/autoTrainingInsights";
+import { buildTrainingRaceDayInsights } from "@/domains/race/simulation/trainingRaceDayInsights";
 import { AutoTrainingInsights } from "@/domains/race/ui/AutoTrainingInsights";
+import { getAvailableTrainingTypes } from "@/domains/facilities/simulation";
 
 const TITLE = "Race Results — Finishes, Prize Money & Prestige";
 const DESC =
@@ -51,17 +52,37 @@ function Signed({ value, money }: { value: number; money?: boolean }) {
 }
 
 function RaceResultsPage() {
-  const { horses, transactions, events, races, journal, progress, day } = useGameWithShallow(
-    (s) => ({
-      horses: s.horses,
-      transactions: s.transactions,
-      events: s.reputation?.events,
-      races: s.races,
-      journal: s.strategyJournal,
-      progress: s.horseDailyProgress,
-      day: s.day,
-    }),
-  );
+  const {
+    horses,
+    transactions,
+    events,
+    races,
+    journal,
+    progress,
+    day,
+    trainingPlan,
+    dailyCap,
+    automaticTrainingActive,
+    cash,
+    facilities,
+    pregnancies,
+  } = useGameWithShallow((s) => ({
+    horses: s.horses,
+    transactions: s.transactions,
+    events: s.reputation?.events,
+    races: s.races,
+    journal: s.strategyJournal,
+    progress: s.horseDailyProgress,
+    day: s.day,
+    trainingPlan: s.userSettings?.gameplay?.trainingPlan,
+    dailyCap: s.userSettings?.gameplay?.trainingBudget?.dailyCap,
+    automaticTrainingActive:
+      s.userSettings?.gameplay?.autoEnterRaces === true ||
+      (s.campaigns ?? []).some((campaign) => campaign.autoManaged),
+    cash: s.cash,
+    facilities: s.facilities,
+    pregnancies: s.pregnancies,
+  }));
   const [horseFilter, setHorseFilter] = useState("all");
 
   const all = useMemo(
@@ -82,15 +103,36 @@ function RaceResultsPage() {
   const sum = summarizeRaceResults(rows);
   const autoTraining = useMemo(
     () =>
-      buildAutoTrainingInsights({
+      buildTrainingRaceDayInsights({
         horses: Object.values(horses) as Horse[],
         races: Object.values(races ?? {}),
         journal: journal ?? [],
         transactions: transactions ?? [],
         progress: progress ?? {},
         day,
+        trainingPlan,
+        automaticTrainingActive,
+        cash,
+        dailyCap,
+        availableTypes: facilities ? getAvailableTrainingTypes(facilities) : [],
+        pregnantDamIds: new Set(
+          (pregnancies ?? []).filter((p) => !p.resolved).map((p) => p.damId as string),
+        ),
       }),
-    [horses, races, journal, transactions, progress, day],
+    [
+      horses,
+      races,
+      journal,
+      transactions,
+      progress,
+      day,
+      trainingPlan,
+      automaticTrainingActive,
+      cash,
+      dailyCap,
+      facilities,
+      pregnancies,
+    ],
   );
   const trainingRows =
     horseFilter === "all"

@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useGameWithShallow } from "@/platform/game/store";
 import { formatCurrency } from "@/shared/common/formatting";
 import type { Horse } from "@/domains/horse/simulation/types";
+import { isPlayerOwned } from "@/domains/horse/simulation/ownership";
 import { getAvailableTrainingTypes } from "@/domains/facilities/simulation";
 import {
   DEFAULT_TRAINING_PLAN,
@@ -25,6 +26,13 @@ import {
   type PlanStatCell,
   type TrainingPlanRow,
 } from "@/domains/training/simulation/trainingPlanView";
+import {
+  bestValuePlan,
+  compareTrainingPlans,
+  mostGainsPlan,
+} from "@/domains/training/simulation/trainingPlanComparison";
+import { lastWorkoutDays } from "@/domains/training/simulation/workoutLedger";
+import { TrainingPlanComparison } from "@/domains/training/ui/TrainingPlanComparison";
 
 const TITLE = "Training Plan — Workout Frequency & Intensity";
 const DESC =
@@ -74,6 +82,8 @@ function todayText(row: TrainingPlanRow, planOn: boolean): string {
       return `Next workout on day ${t.nextDay}`;
     case "at_ceiling":
       return "At its ceiling for its age";
+    case "daily_cap":
+      return `Paused: ${formatCurrency(t.remaining)} left in today's training budget`;
     case "cash_reserve":
       return "Paused: cash would fall below $5,000";
     default:
@@ -125,6 +135,7 @@ function TrainingPlanPage() {
     facilities,
     pregnancies,
     saved,
+    dailyCap,
     update,
   } = useGameWithShallow((s) => ({
     horses: s.horses,
@@ -136,29 +147,62 @@ function TrainingPlanPage() {
     facilities: s.facilities,
     pregnancies: s.pregnancies,
     saved: s.userSettings?.gameplay?.trainingPlan,
+    dailyCap: s.userSettings?.gameplay?.trainingBudget?.dailyCap,
     update: s.updateGameplaySettings,
   }));
   const settings: TrainingPlanSettings = saved ?? DEFAULT_TRAINING_PLAN;
   const save = (next: TrainingPlanSettings) => update({ trainingPlan: next });
+  const playerHorses = useMemo(
+    () => (Object.values(horses) as Horse[]).filter(isPlayerOwned),
+    [horses],
+  );
 
   const rows = useMemo(
     () =>
       buildTrainingPlanRows({
-        horses: Object.values(horses) as Horse[],
+        horses: playerHorses,
         races: Object.values(races ?? {}),
         transactions: transactions ?? [],
         progress: progress ?? {},
         settings,
         day,
         cash: cash ?? 0,
+        dailyCap,
         availableTypes: facilities ? getAvailableTrainingTypes(facilities) : [],
         pregnantDamIds: new Set(
           (pregnancies ?? []).filter((p) => !p.resolved).map((p) => p.damId as string),
         ),
       }),
-    [horses, races, transactions, progress, settings, day, cash, facilities, pregnancies],
+    [
+      playerHorses,
+      races,
+      transactions,
+      progress,
+      settings,
+      day,
+      cash,
+      dailyCap,
+      facilities,
+      pregnancies,
+    ],
   );
   const weekly = rows.reduce((sum, r) => sum + r.weeklyCost, 0);
+  const comparison = useMemo(
+    () =>
+      compareTrainingPlans({
+        horses: playerHorses,
+        races: Object.values(races ?? {}),
+        day,
+        cash: cash ?? 0,
+        ...(dailyCap !== null && dailyCap !== undefined ? { dailyCap } : {}),
+        lastWorkoutDay: lastWorkoutDays(transactions ?? [], day + 1, 30),
+        availableTypes: facilities ? getAvailableTrainingTypes(facilities) : [],
+        pregnantDamIds: new Set(
+          (pregnancies ?? []).filter((p) => !p.resolved).map((p) => p.damId as string),
+        ),
+      }),
+    [playerHorses, races, day, cash, dailyCap, transactions, facilities, pregnancies],
+  );
 
   const setHorse = (horseId: string, plan: HorseTrainingPlan | null) => {
     const { [horseId]: _removed, ...rest } = settings.horses;
@@ -176,6 +220,10 @@ function TrainingPlanPage() {
           each workout cost and gained is on the{" "}
           <Link to="/workouts" className="text-primary hover:underline">
             Workouts
+          </Link>{" "}
+          page. Limit automatic workout spending on the{" "}
+          <Link to="/trainingBudget" className="text-primary hover:underline">
+            Training Budget
           </Link>{" "}
           page.
         </p>
@@ -253,7 +301,11 @@ function TrainingPlanPage() {
           <p className="text-sm text-muted-foreground">
             {INTENSITY_PROFILES[settings.stable.intensity].description} Horses always rest the day
             before and the day of a race, and workouts pause if they would take your cash below
-            $5,000.
+            $5,000
+            {dailyCap !== null && dailyCap !== undefined
+              ? ` or spend more than ${formatCurrency(dailyCap)} in a day`
+              : ""}
+            .
           </p>
           <p className="text-sm">
             {rows.length} horse{rows.length === 1 ? "" : "s"} · about{" "}
@@ -262,6 +314,12 @@ function TrainingPlanPage() {
           </p>
         </CardContent>
       </Card>
+
+      <TrainingPlanComparison
+        rows={comparison}
+        bestValueLabel={bestValuePlan(comparison)?.label}
+        mostGainsLabel={mostGainsPlan(comparison)?.label}
+      />
 
       <Card>
         <CardHeader className="space-y-1">

@@ -42,6 +42,8 @@ export interface AutoTrainingInput {
   planFor?: (horseId: string) => HorseTrainingPlan;
   /** Day of each horse's most recent paid workout, for the frequency gap. */
   lastWorkoutDay?: ReadonlyMap<string, number>;
+  /** Automatic workout money left in today's cap. Undefined means no daily cap. */
+  dailyCapRemaining?: number;
 }
 
 export interface AutoTrainingPlan {
@@ -61,6 +63,7 @@ export type AutoTrainingSkip =
   | { reason: "race_soon"; raceDay: number }
   | { reason: "frequency"; nextDay: number }
   | { reason: "at_ceiling" }
+  | { reason: "daily_cap"; remaining: number }
   | { reason: "cash_reserve" };
 
 export type AutoTrainingAssessment =
@@ -163,6 +166,9 @@ export function assessAutoTraining(
 
   const trainingType = workoutForIntensity(stat, plan.intensity, allowed);
   const cost = TRAINING_COST_MAP[trainingType] ?? TRAINING_COST;
+  if (input.dailyCapRemaining !== undefined && cost > input.dailyCapRemaining) {
+    return { ok: false, reason: "daily_cap", remaining: Math.max(0, input.dailyCapRemaining) };
+  }
   if (cash - cost < AUTO_TRAIN_CASH_RESERVE) return { ok: false, reason: "cash_reserve" };
   return { ok: true, trainingType, cost };
 }
@@ -174,11 +180,13 @@ export function assessAutoTraining(
 export function planAutoTraining(input: AutoTrainingInput): AutoTrainingPlan[] {
   const plans: AutoTrainingPlan[] = [];
   let cash = input.cash;
+  let capRemaining = input.dailyCapRemaining ?? Number.POSITIVE_INFINITY;
 
   for (const horse of input.horses) {
-    const result = assessAutoTraining(horse, input, cash);
+    const result = assessAutoTraining(horse, { ...input, dailyCapRemaining: capRemaining }, cash);
     if (!result.ok) continue;
     cash -= result.cost;
+    capRemaining -= result.cost;
     plans.push({
       horseId: horse.id,
       horseName: horse.name,

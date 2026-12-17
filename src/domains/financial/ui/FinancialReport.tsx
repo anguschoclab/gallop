@@ -9,6 +9,7 @@ import { FinancialSummaryCards } from "@/domains/financial/ui/FinancialSummaryCa
 import { RevenueAnalysisPanel } from "@/domains/financial/ui/RevenueAnalysisPanel";
 import { OperatingCostsPanel } from "@/domains/financial/ui/OperatingCostsPanel";
 import { TransactionLedger } from "@/domains/financial/ui/TransactionLedger";
+import { TrainingSpendRow } from "@/domains/financial/ui/TrainingSpendRow";
 
 export function FinancialReport() {
   const {
@@ -20,6 +21,7 @@ export function FinancialReport() {
     incomeBreakdown,
     expenseBreakdown,
     activePeriodData,
+    trainingSpend,
   } = useLedgerTransactions();
 
   return (
@@ -73,6 +75,8 @@ export function FinancialReport() {
       </div>
 
       <FinancialSummaryCards cash={cash} periodData={activePeriodData} />
+
+      <TrainingSpendRow summary={trainingSpend} />
 
       <section className="pt-4">
         <FinancialChart transactions={transactions} day={day} period={selectedPeriod} />

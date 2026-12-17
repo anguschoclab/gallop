@@ -87,6 +87,16 @@ describe("planAutoTraining", () => {
     expect(plan(horses, [], AUTO_TRAIN_CASH_RESERVE + 74)).toHaveLength(0);
     expect(plan(horses, [], AUTO_TRAIN_CASH_RESERVE + 100)).toHaveLength(1);
   });
+
+  it("shares the daily cap across horses without changing the cash reserve", () => {
+    const horses = [mkHorse(), mkHorse({ id: "h2" })];
+    const run = (dailyCapRemaining: number) =>
+      planAutoTraining({ horses, races: [], day: 10, cash: 50_000, dailyCapRemaining });
+    expect(run(74)).toHaveLength(0);
+    expect(run(75)).toHaveLength(1);
+    expect(run(150)).toHaveLength(2);
+    expect(run(0)).toHaveLength(0);
+  });
 });
 
 describe("planAutoTraining with a training plan", () => {

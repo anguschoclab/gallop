@@ -42,6 +42,7 @@ import {
   Trophy,
   User,
   Users,
+  WalletCards,
 } from "lucide-react";
 import type { NavItem } from "@/domains/shell/ui/NavSection";
 
@@ -90,6 +91,7 @@ export const moreNavGroup: { label: string; items: NavItem[] } = {
     { to: "/financial-report", label: "Finances", icon: DollarSign, exact: false },
     { to: "/workouts", label: "Workouts", icon: Dumbbell, exact: false },
     { to: "/trainingPlan", label: "Training Plan", icon: ClipboardList, exact: false },
+    { to: "/trainingBudget", label: "Training Budget", icon: WalletCards, exact: false },
     { to: "/bookmarks", label: "Bookmarks", icon: Bookmark, exact: false },
     { to: "/horse-gallery", label: "Horse Gallery", icon: LayoutGrid, exact: false },
     { to: "/broodmares", label: "Broodmares", icon: Egg, exact: false },

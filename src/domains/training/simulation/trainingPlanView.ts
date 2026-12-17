@@ -58,6 +58,7 @@ export interface TrainingPlanViewInput {
   settings: TrainingPlanSettings;
   day: number;
   cash: number;
+  dailyCap?: number | null;
   availableTypes?: readonly string[];
   pregnantDamIds?: ReadonlySet<string>;
 }
@@ -107,6 +108,9 @@ export function buildTrainingPlanRows(input: TrainingPlanViewInput): TrainingPla
           cash: input.cash,
           planFor,
           lastWorkoutDay: last,
+          ...(input.dailyCap !== null && input.dailyCap !== undefined
+            ? { dailyCapRemaining: input.dailyCap }
+            : {}),
           availableTypes: allowed,
           ...(input.pregnantDamIds ? { pregnantDamIds: input.pregnantDamIds } : {}),
         }),

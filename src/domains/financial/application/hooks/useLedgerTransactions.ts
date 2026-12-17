@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { useGame } from "@/platform/game/store";
 import { useTransactions } from "@/platform/game/hooks/useCoreState";
 import { buildProfitLossReport } from "@/domains/financial/simulation/reportBuilder";
+import { buildTrainingSpendSummary } from "@/domains/financial/simulation/trainingSpend";
 
 export type PeriodKey = "week" | "month" | "year" | "allTime";
 
@@ -27,6 +28,7 @@ export interface LedgerData {
   incomeBreakdown: LedgerTransaction[];
   expenseBreakdown: LedgerTransaction[];
   activePeriodData: ReturnType<typeof buildProfitLossReport>["currentMonth"];
+  trainingSpend: ReturnType<typeof buildTrainingSpendSummary>;
   report: ReturnType<typeof buildProfitLossReport>;
 }
 
@@ -37,6 +39,10 @@ export function useLedgerTransactions(): LedgerData {
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>("month");
 
   const report = useMemo(() => buildProfitLossReport(transactions, day), [transactions, day]);
+  const trainingSpend = useMemo(
+    () => buildTrainingSpendSummary(transactions, day, cash),
+    [transactions, day, cash],
+  );
 
   const activePeriodData = useMemo(() => {
     switch (selectedPeriod) {
@@ -89,6 +95,7 @@ export function useLedgerTransactions(): LedgerData {
     incomeBreakdown,
     expenseBreakdown,
     activePeriodData,
+    trainingSpend,
     report,
   };
 }

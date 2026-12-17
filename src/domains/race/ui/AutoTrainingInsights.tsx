@@ -4,10 +4,10 @@ import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Hint } from "@/shared/ui/Hint";
 import { formatCurrency } from "@/shared/common/formatting";
-import type {
-  AutoTrainingInsightRow,
-  AutoTrainingMetric,
-} from "@/domains/race/simulation/autoTrainingInsights";
+import type { AutoTrainingMetric } from "@/domains/race/simulation/autoTrainingInsights";
+import type { TrainingRaceDayRow } from "@/domains/race/simulation/trainingRaceDayInsights";
+import { FREQUENCY_LABELS, INTENSITY_PROFILES } from "@/domains/training/model/trainingPlan";
+import { PLANNED_STATS } from "@/domains/training/model/workoutOutcomes";
 
 const number = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
 
@@ -45,7 +45,7 @@ function WorkoutMetric({
   );
 }
 
-function ChanceChange({ row }: { row: AutoTrainingInsightRow }) {
+function ChanceChange({ row }: { row: TrainingRaceDayRow }) {
   const next = row.nextRace;
   if (!next || next.winPct === undefined) return null;
   if (next.winPctBeforeStats === undefined) {
@@ -67,21 +67,66 @@ function ChanceChange({ row }: { row: AutoTrainingInsightRow }) {
   );
 }
 
-/** Seven-day workout readout for horses whose races were booked automatically. */
-export function AutoTrainingInsights({ rows }: { rows: AutoTrainingInsightRow[] }) {
+function RaceDayPlan({ row }: { row: TrainingRaceDayRow }) {
+  const raceDay = row.nextRace?.raceDay;
+  if (!raceDay) {
+    return (
+      <p className="mt-3 text-xs text-muted-foreground">
+        No automatic Training Plan is running for this horse. Its current chance is shown.
+      </p>
+    );
+  }
+  const currentChance = raceDay.winPctWithoutPlan;
+  const chanceLift =
+    raceDay.winPct !== undefined && currentChance !== undefined
+      ? (raceDay.winPct - currentChance) * 100
+      : undefined;
+  return (
+    <div className="mt-3 border-t border-primary/20 pt-3">
+      <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+        Race-day stats under this plan
+      </div>
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {PLANNED_STATS.map((stat) => (
+          <div key={stat}>
+            <div className="text-[10px] capitalize text-muted-foreground">{stat}</div>
+            <div className="font-mono text-xs">
+              {row.stats[stat].value.toFixed(0)} → {raceDay.stats[stat].toFixed(1)}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Energy {Math.round(raceDay.energy)}% · {raceDay.workouts} planned{" "}
+        {raceDay.workouts === 1 ? "workout" : "workouts"} · {formatCurrency(raceDay.spend)}
+      </p>
+      {chanceLift !== undefined && (
+        <p
+          className={`mt-2 text-xs font-medium ${chanceLift > 0 ? "text-success" : chanceLift < 0 ? "text-destructive" : "text-muted-foreground"}`}
+        >
+          {chanceLift > 0 ? "+" : chanceLift < 0 ? "−" : ""}
+          {Math.abs(chanceLift).toFixed(1)} percentage points from this plan before race day
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Seven-day training history and a race-day forecast under each horse's current plan. */
+export function AutoTrainingInsights({ rows }: { rows: TrainingRaceDayRow[] }) {
   return (
     <Card>
       <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-1">
           <CardTitle className="flex items-center gap-2 text-sm uppercase tracking-wide">
-            <Dumbbell className="h-4 w-4 text-primary" /> Auto-entry training
+            <Dumbbell className="h-4 w-4 text-primary" /> Training Plan &amp; race day
           </CardTitle>
           <p className="text-xs text-muted-foreground">
-            Seven-day workout stats and the projected chance in each horse&apos;s next auto-booked
-            race.
+            Seven-day training history, then each horse&apos;s projected stats and win chance on its
+            next race day under your current plan.
           </p>
         </div>
-        <Hint content="Win chance compares the currently entered horses using speed, stamina, acceleration, form, distance and surface aptitude. The training effect substitutes the horse's first stat snapshot from the last seven days while holding current form and every other runner constant. It is an estimate, not a guaranteed finish. Workout totals include automatic and manual training.">
+        <Hint content="Race-day projections apply your frequency, intensity, energy floors, race-day taper, current cash and daily budget. Stat gains and daily energy recovery are estimates; real workouts use the game's seeded outcomes. Win chance compares the entered horses using speed, stamina, acceleration, form, distance and surface aptitude. The separate seven-day effect substitutes the horse's first stat snapshot while holding current form and every other runner constant. Workout totals include automatic and manual training.">
           <button type="button" className="w-fit text-xs text-primary hover:underline">
             How training affects the chance
           </button>
@@ -90,13 +135,13 @@ export function AutoTrainingInsights({ rows }: { rows: AutoTrainingInsightRow[] 
       <CardContent className="space-y-3">
         {rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No auto-entered horses to show. Turn on Daily Auto-Entry and advance a day to start
-            their workout record.
+            No automatically trained horses to show. Turn on your Training Plan or Daily Auto-Entry,
+            then enter a horse in a race.
           </p>
         ) : (
           rows.map((row) => (
             <article key={row.horseId} className="rounded-lg border border-border p-4">
-              <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px]">
+              <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
@@ -106,7 +151,13 @@ export function AutoTrainingInsights({ rows }: { rows: AutoTrainingInsightRow[] 
                     >
                       {row.horseName}
                     </Link>
-                    <Badge variant="outline">Auto-entered</Badge>
+                    <Badge variant="outline">
+                      {row.managedBy === "training_plan" ? "Training Plan" : "Auto-entered"}
+                    </Badge>
+                    <Badge variant="secondary">
+                      {FREQUENCY_LABELS[row.plan.frequency]} ·{" "}
+                      {INTENSITY_PROFILES[row.plan.intensity].label}
+                    </Badge>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
                     <div className="rounded-md bg-muted/30 p-2.5">
@@ -130,7 +181,7 @@ export function AutoTrainingInsights({ rows }: { rows: AutoTrainingInsightRow[] 
                   {row.nextRace ? (
                     <>
                       <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                        Next auto-booked race
+                        Next race
                       </div>
                       <div className="mt-1 text-sm font-semibold">{row.nextRace.raceName}</div>
                       <div className="text-xs text-muted-foreground">
@@ -138,21 +189,23 @@ export function AutoTrainingInsights({ rows }: { rows: AutoTrainingInsightRow[] 
                         {row.nextRace.fieldSize === 1 ? "runner" : "runners"}
                       </div>
                       <div className="mt-3 font-mono text-2xl tabular-nums">
-                        {row.nextRace.winPct === undefined
+                        {(row.nextRace.raceDay?.winPct ?? row.nextRace.winPct) === undefined
                           ? "—"
-                          : `${(row.nextRace.winPct * 100).toFixed(1)}%`}
+                          : `${((row.nextRace.raceDay?.winPct ?? row.nextRace.winPct)! * 100).toFixed(1)}%`}
                       </div>
                       <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                        Projected win chance
+                        {row.nextRace.raceDay
+                          ? "Projected race-day win chance"
+                          : "Current win chance"}
                       </div>
-                      <div className="mt-2">
+                      <RaceDayPlan row={row} />
+                      <div className="mt-3 border-t border-primary/20 pt-2">
                         <ChanceChange row={row} />
                       </div>
                     </>
                   ) : (
                     <p className="text-sm text-muted-foreground">
-                      No upcoming auto-booked race. A win chance appears when automatic entry books
-                      the next start.
+                      No upcoming race. Enter this horse to see its race-day stats and win chance.
                     </p>
                   )}
                 </div>

@@ -126,6 +126,10 @@ export const intentCollectionPhase: PipelinePhase = {
           (state.pregnancies ?? []).filter((p) => !p.resolved).map((p) => p.damId as string),
         ),
         availableTypes: state.facilities ? getAvailableTrainingTypes(state.facilities) : [],
+        ...(state.userSettings?.gameplay?.trainingBudget?.dailyCap !== null &&
+        state.userSettings?.gameplay?.trainingBudget?.dailyCap !== undefined
+          ? { dailyCapRemaining: state.userSettings.gameplay.trainingBudget.dailyCap }
+          : {}),
         ...(planOn
           ? {
               planFor: (horseId: string) => resolveHorsePlan(trainingPlan, horseId),
