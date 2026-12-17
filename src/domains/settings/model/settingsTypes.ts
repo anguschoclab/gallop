@@ -1,6 +1,7 @@
 // Settings Types - User preferences and game configuration
 // Stored in SystemsState for persistence
 
+import type { TrainingPlanSettings } from "@/domains/training/model/trainingPlan";
 import type { NextActionKind } from "@/domains/dashboard/simulation/nextAction";
 
 /**
@@ -45,6 +46,8 @@ export interface GameplaySettings {
   suggestRaceEntries: boolean;
   /** Automatically enter idle player horses into their best-suited races each day */
   autoEnterRaces?: boolean;
+  /** Standing workout plan: frequency and intensity, stable-wide and per horse */
+  trainingPlan?: TrainingPlanSettings;
   /** Show earnings summary after each race day */
   showDailyEarnings: boolean;
   /** Pause on significant events (awards, Triple Crown races) */

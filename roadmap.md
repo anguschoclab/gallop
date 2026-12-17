@@ -52,3 +52,7 @@
 - [ ] In-game check: Race Advisor plan, confidence and Apply to entry on a real entered horse
 - [x] Close house-to-house resale profit (buy cheap at low-prestige house, sell same day at high-prestige house)
 - [x] Race Results page: each start's finish, prize, entry fee, cash and prestige change
+- [x] Training Plan page: set workout frequency and intensity, shown against each horse's stats (verified in a played game: every-other-day plan ran on days 2, 4, 6, 8)
+- [ ] Fix the automatic save so progress is never lost, with a manual save button if it fails
+- [ ] Stable Rankings: workout costs and stat gains, showing how training contributes to cash
+- [ ] Horse page Workouts tab: its training history, gains and projected race chance

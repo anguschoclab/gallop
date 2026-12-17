@@ -13,12 +13,14 @@
 
 import { PHASE_ORDER_INTENT_COLLECTION } from "@/platform/time/pipelineConstants";
 import type { PipelineContext, PipelinePhase } from "@/platform/time/pipeline";
-import type { AnyIntent } from "@/platform/resolver/intents";
+import type { AnyIntent, TrainingIntent } from "@/platform/resolver/intents";
 import { generateNpcIntentsDetailed } from "@/domains/agents/simulation/npc/intentGenerators";
 import { generateUUID } from "@/shared/uuid/uuid";
 import { planAutoTraining } from "@/domains/campaign/simulation/autoTraining";
 import { getAvailableTrainingTypes } from "@/domains/facilities/simulation";
 import { asHorseId } from "@/shared/types/branded";
+import { resolveHorsePlan } from "@/domains/training/model/trainingPlan";
+import { lastWorkoutDays } from "@/domains/training/simulation/workoutLedger";
 
 /**
  * Intent Collection Phase (Order 5)
@@ -105,14 +107,16 @@ export const intentCollectionPhase: PipelinePhase = {
     const autoCampaignHorseIds = new Set(
       (state.campaigns ?? []).filter((c) => c.autoManaged).map((c) => c.horseId as string),
     );
-    if (autoEntryOn || autoCampaignHorseIds.size > 0) {
+    const trainingPlan = state.userSettings?.gameplay?.trainingPlan;
+    const planOn = trainingPlan?.enabled === true;
+    if (planOn || autoEntryOn || autoCampaignHorseIds.size > 0) {
       const alreadyTraining = new Set<string>();
       for (const intent of intents) {
         if (intent.type === "training") alreadyTraining.add(intent.horseId);
       }
       const plans = planAutoTraining({
         horses: Object.values(state.horses).filter(
-          (h) => autoEntryOn || autoCampaignHorseIds.has(h.id),
+          (h) => planOn || autoEntryOn || autoCampaignHorseIds.has(h.id),
         ),
         races: Object.values(state.races),
         day: newDay,
@@ -122,6 +126,12 @@ export const intentCollectionPhase: PipelinePhase = {
           (state.pregnancies ?? []).filter((p) => !p.resolved).map((p) => p.damId as string),
         ),
         availableTypes: state.facilities ? getAvailableTrainingTypes(state.facilities) : [],
+        ...(planOn
+          ? {
+              planFor: (horseId: string) => resolveHorsePlan(trainingPlan, horseId),
+              lastWorkoutDay: lastWorkoutDays(state.transactions ?? [], newDay),
+            }
+          : {}),
       });
       for (const plan of plans) {
         intents.push({
@@ -132,7 +142,7 @@ export const intentCollectionPhase: PipelinePhase = {
           priority: 60,
           type: "training",
           horseId: asHorseId(plan.horseId),
-          trainingType: plan.trainingType,
+          trainingType: plan.trainingType as TrainingIntent["trainingType"],
         });
       }
     }

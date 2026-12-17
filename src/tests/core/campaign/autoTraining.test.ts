@@ -88,3 +88,60 @@ describe("planAutoTraining", () => {
     expect(plan(horses, [], AUTO_TRAIN_CASH_RESERVE + 100)).toHaveLength(1);
   });
 });
+
+describe("planAutoTraining with a training plan", () => {
+  const run = (
+    plan: {
+      frequency: "off" | "every_third_day" | "every_other_day" | "daily";
+      intensity: "light" | "standard" | "hard";
+    },
+    opts: { horse?: Partial<Horse>; last?: number; types?: string[] } = {},
+  ) =>
+    planAutoTraining({
+      horses: [mkHorse(opts.horse)],
+      races: [],
+      day: 10,
+      cash: 50_000,
+      planFor: () => plan,
+      ...(opts.last !== undefined ? { lastWorkoutDay: new Map([["h1", opts.last]]) } : {}),
+      ...(opts.types ? { availableTypes: opts.types } : {}),
+    });
+
+  it("gives no workouts when the frequency is off", () => {
+    expect(run({ frequency: "off", intensity: "standard" })).toHaveLength(0);
+  });
+
+  it("waits the plan's gap between workouts", () => {
+    const everyOther = { frequency: "every_other_day", intensity: "standard" } as const;
+    expect(run(everyOther, { last: 9 })).toHaveLength(0);
+    expect(run(everyOther, { last: 8 })).toHaveLength(1);
+    const third = { frequency: "every_third_day", intensity: "standard" } as const;
+    expect(run(third, { last: 8 })).toHaveLength(0);
+    expect(run(third, { last: 7 })).toHaveLength(1);
+    expect(run({ frequency: "daily", intensity: "standard" }, { last: 9 })).toHaveLength(1);
+  });
+
+  it("sets the energy a horse needs by intensity: light 85, standard 70, hard 60", () => {
+    const at = (energy: number, intensity: "light" | "standard" | "hard") =>
+      run({ frequency: "daily", intensity }, { horse: { energy } }).length;
+    expect([at(84, "light"), at(85, "light")]).toEqual([0, 1]);
+    expect([at(69, "standard"), at(70, "standard")]).toEqual([0, 1]);
+    expect([at(59, "hard"), at(60, "hard")]).toEqual([0, 1]);
+  });
+
+  it("uses harder or gentler workouts only when the facilities allow them", () => {
+    const base = ["speed", "stamina", "acceleration", "rest"];
+    const speedWeak = { stats: { ...mkHorse().stats, speed: 50, stamina: 80, acceleration: 80 } };
+    const hard = { frequency: "daily", intensity: "hard" } as const;
+    expect(run(hard, { horse: speedWeak, types: base })[0]?.trainingType).toBe("speed");
+    expect(run(hard, { horse: speedWeak, types: [...base, "breeze"] })[0]?.trainingType).toBe(
+      "breeze",
+    );
+    expect(run(hard, { horse: speedWeak, types: [...base, "breeze", "bullet"] })[0]).toMatchObject({
+      trainingType: "bullet",
+      cost: 100,
+    });
+    const light = { frequency: "daily", intensity: "light" } as const;
+    expect(run(light, { types: [...base, "swimming"] })[0]?.trainingType).toBe("swimming");
+  });
+});

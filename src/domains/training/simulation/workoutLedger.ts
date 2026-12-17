@@ -232,3 +232,23 @@ export function buildWorkoutLedger(input: WorkoutLedgerInput): WorkoutLedger {
     },
   };
 }
+
+/**
+ * Day of each horse's most recent paid workout before `day`, looking back only
+ * as far as the longest plan gap needs.
+ */
+export function lastWorkoutDays(
+  transactions: readonly Transaction[],
+  day: number,
+  lookbackDays = 7,
+): Map<string, number> {
+  const last = new Map<string, number>();
+  for (let i = transactions.length - 1; i >= 0; i--) {
+    const t = transactions[i];
+    if (!t) continue;
+    if (t.day < day - lookbackDays) break;
+    if (t.subcategory !== "training" || !t.horseId || t.day >= day) continue;
+    if ((last.get(t.horseId) ?? -Infinity) < t.day) last.set(t.horseId, t.day);
+  }
+  return last;
+}

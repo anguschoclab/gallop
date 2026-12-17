@@ -125,6 +125,7 @@ export const GAME_PHASE_DESCRIPTORS: PhaseDescriptor[] = [
       "horses",
       "races",
       "userSettings",
+      "transactions",
       "facilities",
       "cash",
     ],
@@ -417,6 +418,7 @@ export const GAME_PHASE_DESCRIPTORS: PhaseDescriptor[] = [
     label: "Training",
     cadence: "daily",
     reads: [
+      "cash",
       "npcAIManager",
       "npcStables",
       "outposts",

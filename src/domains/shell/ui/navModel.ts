@@ -89,6 +89,7 @@ export const moreNavGroup: { label: string; items: NavItem[] } = {
     { to: "/analytics", label: "Analytics", icon: BarChart3, exact: false },
     { to: "/financial-report", label: "Finances", icon: DollarSign, exact: false },
     { to: "/workouts", label: "Workouts", icon: Dumbbell, exact: false },
+    { to: "/trainingPlan", label: "Training Plan", icon: ClipboardList, exact: false },
     { to: "/bookmarks", label: "Bookmarks", icon: Bookmark, exact: false },
     { to: "/horse-gallery", label: "Horse Gallery", icon: LayoutGrid, exact: false },
     { to: "/broodmares", label: "Broodmares", icon: Egg, exact: false },
