@@ -11,6 +11,8 @@ import {
   summarizeRaceResults,
 } from "@/domains/race/simulation/raceResultsLedger";
 import type { Horse } from "@/domains/horse/simulation/types";
+import { buildAutoTrainingInsights } from "@/domains/race/simulation/autoTrainingInsights";
+import { AutoTrainingInsights } from "@/domains/race/ui/AutoTrainingInsights";
 
 const TITLE = "Race Results — Finishes, Prize Money & Prestige";
 const DESC =
@@ -49,11 +51,17 @@ function Signed({ value, money }: { value: number; money?: boolean }) {
 }
 
 function RaceResultsPage() {
-  const { horses, transactions, events } = useGameWithShallow((s) => ({
-    horses: s.horses,
-    transactions: s.transactions,
-    events: s.reputation?.events,
-  }));
+  const { horses, transactions, events, races, journal, progress, day } = useGameWithShallow(
+    (s) => ({
+      horses: s.horses,
+      transactions: s.transactions,
+      events: s.reputation?.events,
+      races: s.races,
+      journal: s.strategyJournal,
+      progress: s.horseDailyProgress,
+      day: s.day,
+    }),
+  );
   const [horseFilter, setHorseFilter] = useState("all");
 
   const all = useMemo(
@@ -72,6 +80,22 @@ function RaceResultsPage() {
   }, [all]);
   const rows = horseFilter === "all" ? all : all.filter((r) => r.horseId === horseFilter);
   const sum = summarizeRaceResults(rows);
+  const autoTraining = useMemo(
+    () =>
+      buildAutoTrainingInsights({
+        horses: Object.values(horses) as Horse[],
+        races: Object.values(races ?? {}),
+        journal: journal ?? [],
+        transactions: transactions ?? [],
+        progress: progress ?? {},
+        day,
+      }),
+    [horses, races, journal, transactions, progress, day],
+  );
+  const trainingRows =
+    horseFilter === "all"
+      ? autoTraining
+      : autoTraining.filter((row) => row.horseId === horseFilter);
 
   return (
     <div className="space-y-6 p-4 md:p-6">
@@ -105,6 +129,8 @@ function RaceResultsPage() {
           </Card>
         ))}
       </div>
+
+      <AutoTrainingInsights rows={trainingRows} />
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
