@@ -1,3 +1,4 @@
+import { SaveGameButton } from "@/domains/shell/ui/SaveGameButton";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/shared/ui/tooltip";
 import {
@@ -226,6 +227,7 @@ export function SidebarNav({
             </TooltipProvider>
           </div>
         </div>
+        <SaveGameButton />
         <Button
           onClick={() => setNewGameDialogOpen(true)}
           className="w-full text-sidebar-foreground/60 hover:text-sidebar-foreground"

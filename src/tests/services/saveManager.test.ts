@@ -1,3 +1,4 @@
+import { pickPersistedState } from "@/platform/game/store/persistedKeys";
 import { describe, it, expect, vi, beforeEach, afterEach, beforeAll } from "vitest";
 
 const {
@@ -137,13 +138,33 @@ describe("saveManager", () => {
       expect(mockSaveSlotState).toHaveBeenCalledWith("slot1", mockGameState);
     });
 
+    it("saves only game data, leaving out the live store's actions and session fields", async () => {
+      const liveStore = {
+        ...mockGameState,
+        advanceDay: () => {},
+        enqueueIntent: () => {},
+        engineRevision: 42,
+      } as unknown as GameState;
+
+      await saveManager.saveToSlot("slot1", "Test Save", liveStore);
+
+      const saved = mockSaveSlotState.mock.calls[0]?.[1] as Record<string, unknown>;
+      expect(saved["day"]).toBe(mockGameState.day);
+      expect(saved).not.toHaveProperty("advanceDay");
+      expect(saved).not.toHaveProperty("enqueueIntent");
+      expect(saved).not.toHaveProperty("engineRevision");
+      expect(() => structuredClone(saved)).not.toThrow();
+    });
+
     it("saves state to localStorage fallback when IDB unavailable", async () => {
       mockIsIndexedDbAvailable.mockReturnValue(false);
 
       await saveManager.saveToSlot("slot1", "Test Save", mockGameState);
 
       expect(mockSaveSlotState).not.toHaveBeenCalled();
-      expect(localStorage.getItem("gallop_save_slot1")).toBe(JSON.stringify(mockGameState));
+      expect(JSON.parse(localStorage.getItem("gallop_save_slot1")!)).toEqual(
+        JSON.parse(JSON.stringify(pickPersistedState(mockGameState))),
+      );
     });
 
     it("updates existing slot metadata", async () => {

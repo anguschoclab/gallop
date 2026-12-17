@@ -110,4 +110,51 @@ describe("useAutoSave", () => {
       });
     });
   });
+
+  describe("never skipping a week", () => {
+    it("saves after a jump that lands between multiples of seven", async () => {
+      const { rerender } = renderHook(() => useAutoSave());
+
+      setupStore({ day: 31 });
+      rerender();
+
+      await waitFor(() => {
+        expect(saveToSlot).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it("tries again on the next day after a failed save", async () => {
+      const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      (saveToSlot as any).mockRejectedValueOnce(new Error("IndexedDB write failed"));
+      const { rerender } = renderHook(() => useAutoSave());
+
+      setupStore({ day: 7 });
+      rerender();
+      await waitFor(() => {
+        expect(consoleErrorSpy).toHaveBeenCalled();
+      });
+
+      setupStore({ day: 8 });
+      rerender();
+      await waitFor(() => {
+        expect(saveToSlot).toHaveBeenCalledTimes(2);
+      });
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it("waits for a running advance to finish, then saves", async () => {
+      const { rerender } = renderHook(() => useAutoSave());
+
+      setupStore({ day: 7, execution: { status: "running" } });
+      rerender();
+      expect(saveToSlot).not.toHaveBeenCalled();
+
+      setupStore({ day: 7, execution: { status: "idle" } });
+      rerender();
+      await waitFor(() => {
+        expect(saveToSlot).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
 });

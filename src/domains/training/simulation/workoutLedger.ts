@@ -236,6 +236,9 @@ export function buildWorkoutLedger(input: WorkoutLedgerInput): WorkoutLedger {
 /**
  * Day of each horse's most recent paid workout before `day`, looking back only
  * as far as the longest plan gap needs.
+ * @param transactions
+ * @param day
+ * @param lookbackDays
  */
 export function lastWorkoutDays(
   transactions: readonly Transaction[],

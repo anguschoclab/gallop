@@ -174,3 +174,18 @@ export const PERSISTED_KEYS: PersistedStateKey[] = [
 export const META_KEYS = PERSISTED_KEYS.filter(
   (k): k is Exclude<PersistedStateKey, "storeVersion"> => !DEDICATED_BUCKET_KEYS.has(k),
 );
+
+/**
+ * The saved part of a store state: persisted keys only. The live store also
+ * holds its actions (functions) and session-only fields, which IndexedDB
+ * cannot store and a reloaded game must not inherit.
+ * @param state - The live store state, or any state object
+ */
+export function pickPersistedState<T extends object>(state: T): GameState {
+  const picked: Record<string, unknown> = {};
+  const source = state as Record<string, unknown>;
+  for (const key of PERSISTED_KEYS) {
+    if (key in source && typeof source[key] !== "function") picked[key] = source[key];
+  }
+  return picked as unknown as GameState;
+}

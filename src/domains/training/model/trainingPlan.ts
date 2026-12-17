@@ -88,7 +88,10 @@ export function resolveHorsePlan(
   return settings.horses[horseId] ?? settings.stable;
 }
 
-/** Expected workouts in a week at this frequency. */
+/**
+ * Expected workouts in a week at this frequency.
+ * @param frequency
+ */
 export function workoutsPerWeek(frequency: WorkoutFrequency): number {
   const gap = FREQUENCY_GAP_DAYS[frequency];
   return gap === null ? 0 : 7 / gap;

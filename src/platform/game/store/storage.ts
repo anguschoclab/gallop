@@ -14,6 +14,7 @@
  * IndexedDB-based structured storage for game state persistence
  */
 
+import { markSaved, markSaveFailed } from "@/platform/persistence/storage/saveStatus";
 import type { GameState } from "@/platform/game/types";
 import type { Horse } from "@/domains/horse/simulation/types";
 import {
@@ -264,9 +265,15 @@ export const saveCoordinator = {
       if (session !== _session) return;
       return saveGameStateToIDB(state);
     });
-    _writeChain = write.catch((error) => {
-      console.error("Failed to save game state to IndexedDB:", error);
-    });
+    _writeChain = write.then(
+      () => {
+        if (session === _session) markSaved(state.day, "working");
+      },
+      (error) => {
+        console.error("Failed to save game state to IndexedDB:", error);
+        markSaveFailed(error, "working");
+      },
+    );
     return write;
   },
   /** Await all queued writes (tests, explicit flush). */

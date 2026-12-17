@@ -13,6 +13,7 @@ import {
   isIndexedDbAvailable,
 } from "@/platform/persistence/storage/indexedDbService";
 import { saveGameStateToIDB } from "@/platform/game/store/storage";
+import { pickPersistedState } from "@/platform/game/store/persistedKeys";
 import type { GameState } from "@/platform/game/types";
 import {
   safeParseJson,
@@ -64,6 +65,9 @@ export async function saveToSlot(
   isAutoSave: boolean = false,
 ): Promise<void> {
   const storageKey = `gallop_save_${slotId}`;
+  // Callers pass the live store, which carries its actions; only the saved
+  // fields can be written, and only they may come back on load.
+  state = pickPersistedState(state);
 
   // 1. Save the state
   if (isIndexedDbAvailable()) {
