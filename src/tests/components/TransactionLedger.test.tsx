@@ -74,6 +74,35 @@ describe("TransactionLedger", () => {
       expect(screen.queryByText(/race entries/i)).not.toBeInTheDocument();
     });
 
+    it("groups same-day workouts into one row apart from entry fees", () => {
+      renderLedger([
+        mkTx({
+          subcategory: "training",
+          amount: -75,
+          day: 10,
+          description: "speed training for A",
+        }),
+        mkTx({
+          subcategory: "training",
+          amount: -100,
+          day: 10,
+          description: "bullet training for B",
+        }),
+        mkTx({
+          subcategory: "entry_fee",
+          amount: -500,
+          day: 10,
+          description: "Entry fee for Race A",
+        }),
+      ]);
+      expect(screen.getByText(/2 workouts/i)).toBeInTheDocument();
+      expect(screen.getByText("-$175")).toBeInTheDocument();
+      expect(screen.getByText("Entry fee for Race A")).toBeInTheDocument();
+      expect(screen.queryByText("speed training for A")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByText(/2 workouts/i));
+      expect(screen.getByText("speed training for A")).toBeInTheDocument();
+    });
+
     it("renders multiple same-day entry-fee transactions as a grouped row", () => {
       const txs = [
         mkTx({

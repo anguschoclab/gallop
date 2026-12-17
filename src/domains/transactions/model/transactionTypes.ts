@@ -42,6 +42,13 @@ export type TransactionSubcategory =
   | "refund"
   | "penalty";
 
+/** What a paid workout bought: its type, stat points gained and energy used. */
+export interface WorkoutTransactionMeta {
+  type: string;
+  gains: Record<string, number>;
+  energy: number;
+}
+
 /**
  * Transaction record for tracking cash movements
  */
@@ -55,6 +62,8 @@ export interface Transaction {
   balanceAfter: number;
   horseId?: string;
   raceId?: string;
+  /** Present on workout expenses recorded since workouts were itemised. */
+  workout?: WorkoutTransactionMeta;
   /** Whether this is a recurring transaction (e.g., daily upkeep) */
   recurring: boolean;
 }
@@ -85,6 +94,7 @@ export function createTransaction(
     horseId?: string;
     raceId?: string;
     recurring?: boolean;
+    workout?: WorkoutTransactionMeta;
   } = {},
 ): Transaction {
   return {
@@ -98,6 +108,7 @@ export function createTransaction(
     horseId: options.horseId,
     raceId: options.raceId,
     recurring: options.recurring ?? false,
+    ...(options.workout ? { workout: options.workout } : {}),
   };
 }
 

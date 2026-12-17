@@ -60,6 +60,8 @@ export const trainingResolutionPhase: PipelinePhase = {
     const impacts: AnyImpact[] = [];
     const newExpenses: typeof state.expenses = [];
     const newTransactions: typeof state.transactions = [];
+    // Each workout's balance follows the one before it, not the day's opening cash.
+    let runningCash = state.cash;
 
     // Filter for training intents
     const trainingIntents = intents.filter((i): i is TrainingIntent => i.type === "training");
@@ -108,6 +110,7 @@ export const trainingResolutionPhase: PipelinePhase = {
 
       const isPlayer = isPlayerOwned(horse);
       const impactsBefore = isPlayer ? impacts.length : 0;
+      let paidCost = 0;
 
       // Skip training for retired or deceased horses
       if (horse.lifecycleStatus === "retired" || horse.lifecycleStatus === "deceased") {
@@ -173,28 +176,21 @@ export const trainingResolutionPhase: PipelinePhase = {
       if (intent.trainingType !== "rest") {
         // Different workout types have different costs
         const cost = TRAINING_COST_MAP[intent.trainingType] ?? TRAINING_COST;
-        const ownerId = horse.ownership?.type === "npc" ? horse.ownership.stableId : "player";
+        // Cash impacts must name a payer: the player, the rival stable, or nobody.
+        const ownerId = isPlayer
+          ? "player"
+          : horse.ownership?.type === "npc"
+            ? horse.ownership.stableId
+            : "unowned";
 
-        if (ownerId === "player") {
+        if (isPlayer) {
+          paidCost = cost;
           newExpenses.push(
             createExpense(
               "training",
               cost,
               `${intent.trainingType} training for ${horse.name}`,
               newDay,
-              { horseId: horse.id },
-            ),
-          );
-
-          // Record transaction for training expense
-          newTransactions.push(
-            createTransaction(
-              "expense",
-              "training",
-              -cost,
-              `${intent.trainingType} training for ${horse.name}`,
-              newDay,
-              state.cash - cost,
               { horseId: horse.id },
             ),
           );
@@ -419,6 +415,32 @@ export const trainingResolutionPhase: PipelinePhase = {
             reason: `OCD injury during ${intent.trainingType} - ${recoveryDuration} day recovery`,
           });
         }
+      }
+
+      // Money ledger: one workout row per paid player workout, carrying what it bought.
+      if (paidCost > 0) {
+        const gains: Record<string, number> = {};
+        let energy = 0;
+        for (const imp of impacts.slice(impactsBefore)) {
+          if (imp.type === "horse_stat_change") {
+            const s = imp as unknown as { stat: string; delta: number };
+            gains[s.stat] = (gains[s.stat] ?? 0) + s.delta;
+          } else if (imp.type === "energy_change") {
+            energy += (imp as unknown as { delta: number }).delta;
+          }
+        }
+        runningCash -= paidCost;
+        newTransactions.push(
+          createTransaction(
+            "expense",
+            "training",
+            -paidCost,
+            `${intent.trainingType} training for ${horse.name}`,
+            newDay,
+            runningCash,
+            { horseId: horse.id, workout: { type: intent.trainingType, gains, energy } },
+          ),
+        );
       }
 
       // Generate jockey affinity XP for non-rest workouts

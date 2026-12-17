@@ -19,31 +19,48 @@ interface TransactionLedgerProps {
 
 type LedgerRow =
   | { kind: "single"; key: string; tx: Transaction }
-  | { kind: "group"; key: string; day: number; amount: number; children: Transaction[] };
+  | {
+      kind: "group";
+      key: string;
+      day: number;
+      amount: number;
+      group: GroupedSubcategory;
+      children: Transaction[];
+    };
 
-/** Collapse same-day race entry fees into a single grouped row. */
+type GroupedSubcategory = "entry_fee" | "training";
+
+const GROUP_LABELS: Record<GroupedSubcategory, { badge: string; noun: string }> = {
+  entry_fee: { badge: "ENTRY FEES", noun: "race entries" },
+  training: { badge: "WORKOUTS", noun: "workouts" },
+};
+
+/** Collapse same-day race entry fees, and same-day workouts, into one grouped row each. */
 function buildLedgerRows(items: Transaction[]): LedgerRow[] {
   const rows: LedgerRow[] = [];
-  const groupIndex = new Map<number, number>();
+  const groupIndex = new Map<string, number>();
 
   items.forEach((tx, idx) => {
-    if (tx.subcategory !== "entry_fee") {
+    if (tx.subcategory !== "entry_fee" && tx.subcategory !== "training") {
       rows.push({ kind: "single", key: tx.id || `t-${idx}`, tx });
       return;
     }
-    const existing = groupIndex.get(tx.day);
+    const group: GroupedSubcategory = tx.subcategory;
+    const groupKey = `${group}-${tx.day}`;
+    const existing = groupIndex.get(groupKey);
     if (existing !== undefined) {
       const row = rows[existing] as Extract<LedgerRow, { kind: "group" }>;
       row.children.push(tx);
       row.amount += tx.amount;
       return;
     }
-    groupIndex.set(tx.day, rows.length);
+    groupIndex.set(groupKey, rows.length);
     rows.push({
       kind: "group",
-      key: `entry-fees-d${tx.day}`,
+      key: group === "entry_fee" ? `entry-fees-d${tx.day}` : `workouts-d${tx.day}`,
       day: tx.day,
       amount: tx.amount,
+      group,
       children: [tx],
     });
   });
@@ -289,7 +306,7 @@ export function TransactionLedger({ transactions, day }: TransactionLedgerProps)
                         </td>
                         <td className="px-4 py-3">
                           <span className="text-[9px] font-black uppercase text-foreground/40 tracking-wide px-1.5 py-0.5 border border-white/5 bg-black/40 rounded-sm">
-                            ENTRY FEES
+                            {GROUP_LABELS[row.group].badge}
                           </span>
                         </td>
                         <td className="px-4 py-3 font-black font-mono text-xs text-right tabular-nums tracking-tighter text-destructive">
@@ -302,7 +319,7 @@ export function TransactionLedger({ transactions, day }: TransactionLedgerProps)
                             ) : (
                               <ChevronRight className="w-3 h-3" />
                             )}
-                            {row.children.length} race entries
+                            {row.children.length} {GROUP_LABELS[row.group].noun}
                             {(() => {
                               const net = netFlowByDay.get(row.day) ?? 0;
                               return (
