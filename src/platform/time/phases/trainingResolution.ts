@@ -39,7 +39,8 @@ import { BANISTER_CONSTANTS, calculateImpulse } from "@/domains/health/simulatio
 import { getOutpostSpecialty } from "@/domains/facilities/model/outpostTypes";
 import { getBranchModifiers } from "@/domains/facilities/simulation/facilityBranching";
 import { generateWorkoutAffinityImpact } from "@/domains/race/simulation/impacts/jockeyAffinity";
-import { isPlayerOwned } from "@/domains/horse/simulation/ownership";
+import { isPlayerOwned, PLAYER_OWNER_ID } from "@/domains/horse/simulation/ownership";
+import { addWorkout } from "@/domains/training/model/stableTraining";
 import type { InboxImpact } from "@/platform/resolver/impacts";
 
 /**
@@ -62,6 +63,7 @@ export const trainingResolutionPhase: PipelinePhase = {
     const newTransactions: typeof state.transactions = [];
     // Each workout's balance follows the one before it, not the day's opening cash.
     let runningCash = state.cash;
+    let stableTraining = state.stableTraining ?? {};
 
     // Filter for training intents
     const trainingIntents = intents.filter((i): i is TrainingIntent => i.type === "training");
@@ -111,6 +113,7 @@ export const trainingResolutionPhase: PipelinePhase = {
       const isPlayer = isPlayerOwned(horse);
       const impactsBefore = isPlayer ? impacts.length : 0;
       let paidCost = 0;
+      let workoutCost = 0;
 
       // Skip training for retired or deceased horses
       if (horse.lifecycleStatus === "retired" || horse.lifecycleStatus === "deceased") {
@@ -176,6 +179,7 @@ export const trainingResolutionPhase: PipelinePhase = {
       if (intent.trainingType !== "rest") {
         // Different workout types have different costs
         const cost = TRAINING_COST_MAP[intent.trainingType] ?? TRAINING_COST;
+        workoutCost = cost;
         // Cash impacts must name a payer: the player, the rival stable, or nobody.
         const ownerId = isPlayer
           ? "player"
@@ -443,6 +447,18 @@ export const trainingResolutionPhase: PipelinePhase = {
         );
       }
 
+      // Per-stable training totals, for the player and every rival stable.
+      if (workoutCost > 0) {
+        const stableKey = isPlayer
+          ? PLAYER_OWNER_ID
+          : horse.ownership?.type === "npc"
+            ? horse.ownership.stableId
+            : null;
+        if (stableKey) {
+          stableTraining = addWorkout(stableTraining, stableKey, workoutCost, totalGain);
+        }
+      }
+
       // Generate jockey affinity XP for non-rest workouts
       if (intent.trainingType !== "rest" && horse.ownership?.type === "npc") {
         const horseStableId = horse.ownership.stableId;
@@ -534,6 +550,7 @@ export const trainingResolutionPhase: PipelinePhase = {
         ...state,
         npcAIManager: aiManagerUpdated ? aiManager : state.npcAIManager,
         trainingUsed: newTrainingUsed,
+        stableTraining,
         expenses: [...(state.expenses ?? []), ...newExpenses],
         transactions: [...(state.transactions ?? []), ...newTransactions],
       },

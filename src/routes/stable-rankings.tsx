@@ -36,6 +36,14 @@ import {
   computeHorseContributions,
   type HorseContributionRow,
 } from "@/domains/stable/simulation/horseContributions";
+import {
+  EMPTY_TRAINING_TOTALS,
+  trainingCostPerPoint,
+  type StableTrainingTotals,
+} from "@/domains/training/model/stableTraining";
+
+const TRAINING_HINT =
+  "What the stable has paid for workouts, the stat points those workouts gained, and the cost per point. Counted from the day this was added to your game, so older workouts are not included.";
 
 const EMPTY_HISTORY: StableRankingsHistory = {};
 
@@ -43,6 +51,7 @@ const SORT_KEYS = [
   { value: "cash", label: "Cash" },
   { value: "wins", label: "Wins" },
   { value: "reputation", label: "Prestige" },
+  { value: "training", label: "Training" },
   { value: "points", label: "Points" },
   { value: "earnedPoints", label: "Earned pts" },
   { value: "earnings", label: "Earnings" },
@@ -94,6 +103,16 @@ interface StableRow {
   prev: StableRankingsSnapshot | undefined;
   snaps: StableRankingsSnapshot[];
   cashChange: StableCashChange | null;
+  training: StableTrainingTotals;
+}
+
+function sortValue(row: StableRow, key: SortKey): number {
+  return key === "training" ? row.training.spend : row.latest[key];
+}
+
+function perPointText(totals: StableTrainingTotals): string {
+  const cpp = trainingCostPerPoint(totals);
+  return cpp === null ? "—" : formatCurrency(cpp);
 }
 
 function StableRankingsPage() {
@@ -108,6 +127,7 @@ function StableRankingsPage() {
   const day = useGameWithShallow((s) => s.day);
   const transactions = useGameWithShallow((s) => s.transactions);
   const journal = useGameWithShallow((s) => s.strategyJournal);
+  const stableTraining = useGameWithShallow((s) => s.stableTraining);
   const [horseScope, setHorseScope] = useState<"auto" | "all">("auto");
   const horseRows = useMemo(
     () =>
@@ -156,12 +176,22 @@ function StableRankingsPage() {
         prev,
         snaps,
         cashChange: stableCashChange(snaps, row.cash, day),
+        training: stableTraining?.[row.stableId] ?? EMPTY_TRAINING_TOTALS,
       };
     });
-  }, [history, horses, npcStables, playerCash, playerProfile, reputation?.score, day]);
+  }, [
+    history,
+    horses,
+    npcStables,
+    playerCash,
+    playerProfile,
+    reputation?.score,
+    day,
+    stableTraining,
+  ]);
 
   const sorted = useMemo(
-    () => [...rows].sort((a, b) => b.latest[sortKey] - a.latest[sortKey]),
+    () => [...rows].sort((a, b) => sortValue(b, sortKey) - sortValue(a, sortKey)),
     [rows, sortKey],
   );
 
@@ -261,6 +291,9 @@ function StableRankingsPage() {
                   value={formatCurrency(playerRow.latest.price)}
                   d={delta(playerRow.latest.price, playerRow.prev?.price)}
                 />
+                <Stat label="Training spend" value={formatCurrency(playerRow.training.spend)} />
+                <Stat label="Stat points" value={`+${playerRow.training.gain}`} />
+                <Stat label="Per point" value={perPointText(playerRow.training)} />
               </CardContent>
             </Card>
           ) : null}
@@ -316,6 +349,11 @@ function StableRankingsPage() {
                       <MobileStat label="Prestige" value={String(r.latest.reputation)} />
                       <MobileStat label="Wins (365d)" value={String(r.latest.wins)} />
                       <MobileCashTrend change={r.cashChange} />
+                      <MobileStat label="Training spend" value={formatCurrency(r.training.spend)} />
+                      <MobileStat
+                        label="Stat points"
+                        value={`+${r.training.gain} (${perPointText(r.training)} each)`}
+                      />
                     </span>
                   </button>
                 ))}
@@ -326,7 +364,7 @@ function StableRankingsPage() {
                 ) : null}
               </div>
               <div className="hidden max-h-[560px] overflow-auto md:block">
-                <table className="w-full min-w-[1080px] text-[11px] font-mono">
+                <table className="w-full min-w-[1320px] text-[11px] font-mono">
                   <thead className="sticky top-0 bg-slate-900">
                     <tr className="border-b border-white/10 text-left text-[10px] uppercase tracking-wide text-foreground/40">
                       <th scope="col" className="p-2 w-8 text-right">
@@ -348,6 +386,17 @@ function StableRankingsPage() {
                       </th>
                       <th scope="col" className="p-2 text-right">
                         Wins
+                      </th>
+                      <th scope="col" className="p-2 text-right">
+                        <Hint content={TRAINING_HINT}>
+                          <span tabIndex={0}>Training</span>
+                        </Hint>
+                      </th>
+                      <th scope="col" className="p-2 text-right">
+                        Stat pts
+                      </th>
+                      <th scope="col" className="p-2 text-right">
+                        Per pt
                       </th>
                       <th scope="col" className="p-2 text-right">
                         Points
@@ -418,6 +467,15 @@ function StableRankingsPage() {
                           {r.latest.wins}
                         </td>
                         <td className="p-2 text-right tabular-nums text-foreground/80">
+                          {formatCurrency(r.training.spend)}
+                        </td>
+                        <td className="p-2 text-right tabular-nums text-foreground/80">
+                          +{r.training.gain}
+                        </td>
+                        <td className="p-2 text-right tabular-nums text-foreground/80">
+                          {perPointText(r.training)}
+                        </td>
+                        <td className="p-2 text-right tabular-nums text-foreground/80">
                           {r.latest.points.toFixed(1)}
                         </td>
                         <td className="p-2 text-right tabular-nums text-foreground/80">
@@ -483,6 +541,12 @@ function StableRankingsPage() {
                   <Stat label="Prestige" value={String(selected.latest.reputation)} />
                   <Stat label="Wins (365d)" value={String(selected.latest.wins)} />
                   <Stat label="Roster value" value={formatCurrency(selected.latest.price)} />
+                  <Stat label="Training spend" value={formatCurrency(selected.training.spend)} />
+                  <Stat
+                    label="Stat points"
+                    value={`+${selected.training.gain} (${selected.training.workouts} workouts)`}
+                  />
+                  <Stat label="Per point" value={perPointText(selected.training)} />
                 </CardContent>
               </Card>
 
@@ -590,8 +654,10 @@ function HorseContributions({
       wins: t.wins + r.wins,
       cashNet: t.cashNet + r.cashNet,
       prestige: t.prestige + r.prestige,
+      workoutSpend: t.workoutSpend + r.workoutSpend,
+      statGain: t.statGain + r.statGain,
     }),
-    { wins: 0, cashNet: 0, prestige: 0 },
+    { wins: 0, cashNet: 0, prestige: 0, workoutSpend: 0, statGain: 0 },
   );
   const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}`;
   const tone = (n: number) =>
@@ -605,8 +671,8 @@ function HorseContributions({
               Your horses
             </h2>
             <p className="text-xs text-muted-foreground">
-              What each horse has added to your stable: cash after entry and jockey fees, prestige
-              and wins.
+              What each horse has added to your stable: cash after entry and jockey fees, what its
+              workouts cost and gained, prestige and wins.
             </p>
           </div>
           <PillToggleGroup
@@ -627,6 +693,12 @@ function HorseContributions({
               <Stat label="Horses" value={String(shown.length)} />
               <Stat label="Wins" value={String(total.wins)} />
               <Stat label="Cash after fees" value={signedCurrency(total.cashNet)} />
+              <Stat label="Workout cost" value={formatCurrency(total.workoutSpend)} />
+              <Stat label="Stat points" value={`+${total.statGain}`} />
+              <Stat
+                label="Cash after workouts"
+                value={signedCurrency(total.cashNet - total.workoutSpend)}
+              />
               <Stat label="Prestige" value={signed(total.prestige)} />
             </div>
             <ul className="divide-y divide-white/5">
@@ -656,6 +728,21 @@ function HorseContributions({
                       <span className="text-foreground/40">Cash </span>
                       <span className={`font-bold ${tone(r.cashNet)}`}>
                         {signedCurrency(r.cashNet)}
+                      </span>
+                    </p>
+                    <p>
+                      <span className="text-foreground/40">Workouts </span>
+                      <span className="font-bold text-foreground">
+                        {r.workouts ? `−${formatCurrency(r.workoutSpend)}` : "—"}
+                      </span>
+                      {r.workouts > 0 && (
+                        <span className="text-foreground/60"> · +{r.statGain} pts</span>
+                      )}
+                    </p>
+                    <p>
+                      <span className="text-foreground/40">After workouts </span>
+                      <span className={`font-bold ${tone(r.cashAfterTraining)}`}>
+                        {signedCurrency(r.cashAfterTraining)}
                       </span>
                     </p>
                     <p>

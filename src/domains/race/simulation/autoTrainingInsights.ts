@@ -182,3 +182,53 @@ export function buildAutoTrainingInsights(
     })
     .sort((a, b) => a.horseName.localeCompare(b.horseName));
 }
+
+/**
+ * Win-chance outlook for one horse's next entered race, however it was booked,
+ * with the chance it would have had on its stats from the start of the window.
+ * @param input - The horse, the world's horses and races, daily snapshots and today
+ * @param input.horse
+ * @param input.horses
+ * @param input.races
+ * @param input.progress
+ * @param input.day
+ * @param input.windowDays
+ */
+export function projectNextRace(input: {
+  horse: Horse;
+  horses: Horse[];
+  races: Race[];
+  progress: HorseDailyProgress;
+  day: number;
+  windowDays?: number;
+}): NextAutoRaceChance | undefined {
+  const { horse, horses, races, progress, day } = input;
+  const race = races
+    .filter(
+      (r) =>
+        !r.resolved &&
+        !r.cancelled &&
+        r.day >= day &&
+        r.entries.some((entry) => entry.horseId === horse.id),
+    )
+    .sort((a, b) => a.day - b.day || a.name.localeCompare(b.name))[0];
+  if (!race) return undefined;
+
+  const snapshots = recentSnapshots(
+    progress[horse.id],
+    day,
+    input.windowDays ?? AUTO_TRAINING_WINDOW_DAYS,
+  );
+  const baseline = snapshots.length >= 2 ? snapshots[0] : undefined;
+  const field = enteredField(race, new Map(horses.map((h) => [h.id as string, h])));
+  const winPct = winPercentage(race, horse.id, field);
+  const winPctBeforeStats = baseline ? winPercentage(race, horse.id, field, baseline) : undefined;
+  return {
+    raceId: race.id,
+    raceName: race.name,
+    day: race.day,
+    fieldSize: field.length,
+    ...(winPct !== undefined ? { winPct } : {}),
+    ...(winPctBeforeStats !== undefined ? { winPctBeforeStats } : {}),
+  };
+}

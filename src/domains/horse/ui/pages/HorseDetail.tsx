@@ -18,6 +18,7 @@ import { HorseAwardsPanel } from "@/domains/awards/ui";
 import { FounderLegacy } from "@/domains/horse/ui/FounderLegacy";
 import { CareerArcPanel } from "@/domains/horse/ui/CareerArcPanel";
 import { TrainingPanel } from "@/domains/horse/ui/TrainingPanel";
+import { HorseWorkoutsSection } from "@/domains/horse/ui/HorseWorkoutsSection";
 import { FoalDevelopmentPanel } from "@/domains/horse/ui/FoalDevelopmentPanel";
 import { PrivateTrialDialog } from "@/domains/horse/ui/PrivateTrialDialog";
 import { SyndicateDialog } from "@/domains/market/ui/SyndicateDialog";
@@ -44,7 +45,16 @@ import { useHorseActions } from "@/domains/horse/application/hooks/useHorseActio
 import { useHorseDetail } from "@/domains/horse/application/hooks/useHorseDetail";
 import { useHorses } from "@/platform/game/hooks/useCoreState";
 import { useGame } from "@/platform/game/store";
-import { Zap, FileText, Activity, TrendingUp, GitBranch, History, Dna } from "lucide-react";
+import {
+  Zap,
+  FileText,
+  Activity,
+  TrendingUp,
+  GitBranch,
+  History,
+  Dna,
+  Dumbbell,
+} from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 
 export interface HorseDetailProps {
@@ -83,6 +93,7 @@ export function HorseDetail({ horseId: propHorseId }: HorseDetailProps = {}) {
     stats: FileText,
     health: Activity,
     training: Zap,
+    workouts: Dumbbell,
     beyer: TrendingUp,
     lineage: GitBranch,
     projection: TrendingUp,
@@ -236,6 +247,8 @@ export function HorseDetail({ horseId: propHorseId }: HorseDetailProps = {}) {
                 </CardContent>
               </Card>
             </section>
+
+            <HorseWorkoutsSection horse={horse} />
 
             <HorseAnalyticsSection horse={horse} peakingMultiplier={peakingMultiplier} />
 

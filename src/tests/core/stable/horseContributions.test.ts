@@ -79,4 +79,28 @@ describe("computeHorseContributions", () => {
     expect(rows[0]?.nextRace).toEqual({ name: "Next Stakes", day: 14 });
     expect(rows[1]?.nextRace).toBeUndefined();
   });
+
+  it("sets each horse's workout cost and stat points against its race cash", () => {
+    const rows = computeHorseContributions({
+      horses: [auto, manual, rival],
+      transactions: [
+        ...tx,
+        {
+          subcategory: "training",
+          amount: -75,
+          horseId: "h1",
+          workout: { type: "speed", gains: { speed: 2 }, energy: -18 },
+        },
+        { subcategory: "training", amount: -100, horseId: "h1" },
+      ] as Transaction[],
+      reputationEvents: rep,
+      journal: [],
+      day: 10,
+    });
+    const row = rows.find((r) => r.horseId === "h1");
+
+    expect(row).toMatchObject({ workouts: 2, workoutSpend: 175, statGain: 2 });
+    expect(row?.cashAfterTraining).toBe((row?.cashNet ?? 0) - 175);
+    expect(rows.find((r) => r.horseId === "h2")).toMatchObject({ workouts: 0, workoutSpend: 0 });
+  });
 });

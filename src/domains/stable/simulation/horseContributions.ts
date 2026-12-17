@@ -27,6 +27,14 @@ export interface HorseContributionRow {
   /** Prize money minus entry and jockey fees. */
   cashNet: number;
   prestige: number;
+  /** Paid workouts on record for this horse. */
+  workouts: number;
+  /** What those workouts cost. */
+  workoutSpend: number;
+  /** Stat points they gained (workouts recorded before gains were itemised count as 0). */
+  statGain: number;
+  /** Cash after race fees and workout costs. */
+  cashAfterTraining: number;
   /** Current market value. */
   value: number;
   /** Name and day of the next auto-booked race still to run, if any. */
@@ -60,6 +68,10 @@ export function computeHorseContributions(input: HorseContributionsInput): Horse
       prize: 0,
       cashNet: 0,
       prestige: 0,
+      workouts: 0,
+      workoutSpend: 0,
+      statGain: 0,
+      cashAfterTraining: 0,
       value: horseMarketValue(h, horses),
     });
   }
@@ -73,6 +85,16 @@ export function computeHorseContributions(input: HorseContributionsInput): Horse
     row.cashNet += r.cashNet;
     row.prestige += r.prestige;
   }
+
+  for (const t of transactions) {
+    if (t.subcategory !== "training" || t.amount >= 0 || !t.horseId) continue;
+    const row = rows.get(t.horseId);
+    if (!row) continue;
+    row.workouts += 1;
+    row.workoutSpend += -t.amount;
+    for (const g of Object.values(t.workout?.gains ?? {})) row.statGain += g;
+  }
+  for (const row of rows.values()) row.cashAfterTraining = row.cashNet - row.workoutSpend;
 
   for (const e of journal) {
     if (!e.autoEntered) continue;

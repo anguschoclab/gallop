@@ -427,8 +427,10 @@ export const GAME_PHASE_DESCRIPTORS: PhaseDescriptor[] = [
       "trainingUsed",
       "expenses",
       "transactions",
+      "stableTraining",
     ],
     writes: [
+      "stableTraining",
       "impacts",
       "horses",
       "npcAIManager",

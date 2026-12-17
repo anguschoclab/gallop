@@ -104,6 +104,7 @@ export function useHorseDetail(horseId: string) {
       { id: "stats", label: "Inventory" },
       { id: "health", label: "Condition" },
       { id: "training", label: "Training" },
+      { id: "workouts", label: "Workouts" },
       { id: "beyer", label: "Analytics" },
       { id: "genetics", label: "Genetics" },
       { id: "lineage", label: "Heritage" },

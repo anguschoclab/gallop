@@ -54,5 +54,5 @@
 - [x] Race Results page: each start's finish, prize, entry fee, cash and prestige change
 - [x] Training Plan page: set workout frequency and intensity, shown against each horse's stats (verified in a played game: every-other-day plan ran on days 2, 4, 6, 8)
 - [x] Fix the automatic save so progress is never lost, with a manual save button if it fails (verified in a played game, including a forced failure and retry)
-- [ ] Stable Rankings: workout costs and stat gains, showing how training contributes to cash
-- [ ] Horse page Workouts tab: its training history, gains and projected race chance
+- [x] Stable Rankings: workout costs and stat gains for every stable, plus each of my horses' workout cost against its race cash (verified in a played game)
+- [x] Horse page Workouts section: training history, gains and projected race chance (history verified in a played game; the race-chance figure is covered by tests only)

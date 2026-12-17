@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildAutoTrainingInsights } from "@/domains/race/simulation/autoTrainingInsights";
+import {
+  buildAutoTrainingInsights,
+  projectNextRace,
+} from "@/domains/race/simulation/autoTrainingInsights";
 import type { HorseDailySnapshot } from "@/domains/horse/simulation/dailyProgress";
 import type { StrategyJournalEntry } from "@/domains/tactics/simulation/strategyJournal";
 import type { Transaction } from "@/domains/transactions/model/transactionTypes";
@@ -143,5 +146,30 @@ describe("auto-entry training insights", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.nextRace).toBeUndefined();
     expect(rows[0]?.stats.speed.change).toBeUndefined();
+  });
+});
+
+describe("projectNextRace", () => {
+  it("projects a hand-entered race and credits the chance gained from stat gains", () => {
+    const h1 = horse("h1", "Runner", 78);
+    const h2 = horse("h2", "Rival", 70);
+    const result = projectNextRace({
+      horse: h1,
+      horses: [h1, h2],
+      races: [race(12)],
+      progress: { h1: [snapshot(4, 64), snapshot(10, 78)] },
+      day: 10,
+    });
+
+    expect(result).toMatchObject({ raceId: "r1", day: 12, fieldSize: 2 });
+    expect(result?.winPct).toBeGreaterThanOrEqual(0.5);
+    expect(result?.winPct).toBeGreaterThan(result?.winPctBeforeStats ?? 1);
+  });
+
+  it("has nothing to project without an upcoming entry", () => {
+    const h1 = horse("h1", "Runner");
+    expect(
+      projectNextRace({ horse: h1, horses: [h1], races: [race(5)], progress: {}, day: 10 }),
+    ).toBeUndefined();
   });
 });

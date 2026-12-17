@@ -8,7 +8,8 @@ import { createDefaultGameState } from "@/platform/game/store/state";
 import type { TrainingIntent } from "@/platform/resolver/intents";
 import type { CashImpact } from "@/platform/resolver/impacts";
 import { h2r } from "@/tests/helpers/sampleGameState";
-import { makeUnowned } from "@/domains/horse/simulation/ownership";
+import { makeNpcOwned, makeUnowned, PLAYER_OWNER_ID } from "@/domains/horse/simulation/ownership";
+import { asNpcStableId } from "@/shared/types/branded";
 
 function run(state: GameState, intents: TrainingIntent[]) {
   const context: PipelineContext = {
@@ -78,5 +79,29 @@ describe("trainingResolutionPhase money ledger", () => {
 
     expect(result.state.transactions ?? []).toHaveLength(0);
     expect(cash.map((c) => c.entityId)).toEqual(["unowned"]);
+  });
+
+  it("keeps running training totals for the player and for each rival stable", () => {
+    const state: GameState = { ...createDefaultGameState(), day: 1, cash: 10000 };
+    state.horses = h2r([
+      createTestHorse({ id: "a", energy: 80 }),
+      createTestHorse({ id: "b", energy: 80 }),
+      createTestHorse({ id: "n", energy: 80, ownership: makeNpcOwned(asNpcStableId("rival-1")) }),
+      createTestHorse({ id: "u", energy: 80, ownership: makeUnowned() }),
+    ]);
+    state.stableTraining = { "rival-1": { workouts: 2, spend: 150, gain: 3 } };
+
+    const result = run(state, [
+      intent("a", "speed"),
+      intent("b", "rest"),
+      intent("n", "speed"),
+      intent("u", "speed"),
+    ]);
+    const tally = result.state.stableTraining ?? {};
+
+    expect(Object.keys(tally).sort()).toEqual([PLAYER_OWNER_ID, "rival-1"].sort());
+    expect(tally[PLAYER_OWNER_ID]).toMatchObject({ workouts: 1, spend: 75 });
+    expect(tally["rival-1"]).toMatchObject({ workouts: 3, spend: 225 });
+    expect(tally["rival-1"]?.gain).toBeGreaterThanOrEqual(3);
   });
 });

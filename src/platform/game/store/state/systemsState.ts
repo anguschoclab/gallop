@@ -110,6 +110,8 @@ export interface SystemsState {
   rankingsHistory?: import("@/domains/market/simulation/rankingsHistory").RankingsHistory;
   /** Daily stable-rankings snapshots (rank, points, reputation, price) per stable incl. player */
   stableRankingsHistory?: import("@/domains/stable/simulation/stableRankings").StableRankingsHistory;
+  /** Running workout count, spend and stat points gained per stable incl. player */
+  stableTraining?: import("@/domains/training/model/stableTraining").StableTrainingTally;
 
   // Breeding programs system
   /** Breeding programs for stables targeting specific archetypes */
