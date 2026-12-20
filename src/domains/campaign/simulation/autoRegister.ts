@@ -127,6 +127,7 @@ export function selectBestJockey(horse: Horse, jockeys: Jockey[]): Jockey | null
  * @param daysAhead - Number of days to look ahead (default: 7)
  * @param minCashReserve - Minimum cash to preserve (default: 5000)
  * @param goals - Stable goals used to boost race suitability scores (optional)
+ * @param bookingCapRemaining - Remaining daily automatic booking budget
  * @returns AutoRegisterResult with entries and skipped horses
  */
 export function calculateAutoRegisterEntries(
@@ -138,6 +139,7 @@ export function calculateAutoRegisterEntries(
   daysAhead: number = 7,
   minCashReserve: number = 5000,
   goals?: StableGoals,
+  bookingCapRemaining: number = Number.POSITIVE_INFINITY,
 ): AutoRegisterResult {
   const progress = goals ? goalProgress(goals, horses, cash) : undefined;
   const entries: AutoRegisterEntry[] = [];
@@ -293,6 +295,11 @@ export function calculateAutoRegisterEntries(
     const jockey = selectBestJockey(horse, jockeys);
     const transportCost = calculateTransportCostForRace(race);
     const entryCost = race.entryFee + (jockey?.ridingFee ?? 0) + transportCost;
+
+    if (runningCost + entryCost > bookingCapRemaining) {
+      skipped.push({ horseId: horse.id, horseName: horse.name, reason: "Daily race booking cap" });
+      continue;
+    }
 
     // Check budget constraint
     if (cash - runningCost - entryCost < minCashReserve) {

@@ -60,3 +60,8 @@
 - [x] Training Plan: nine-plan comparison by seven-day cost, expected stat gains and cost per point (verified in a played game)
 - [x] Finances: daily training costs for the last seven actual game days against current cash (verified in a played game)
 - [x] Training Budget page: saved daily cap, per-horse affordability and cash reserve (verified in a played game: a $75 cap produced one $75 workout)
+
+- [x] Dashboard: current training cap, daily spend and per-horse affordable workouts (played-game check)
+- [x] Fix longer-game automatic/manual saves and verify a long played game with reload (four months, days 31/61/91/121: cash, caps and training history retained)
+- [x] Training Budget: daily automatic race-booking spending cap with cash protection (campaign/daily shared cap and reserve tests pass; zero/positive cap checked in play)
+- [x] Stable: auto-entered horses with current stats and improvement (Swift Journey shown in played game; current-stat improvement tests pass)

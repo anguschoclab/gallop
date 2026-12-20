@@ -317,4 +317,34 @@ describe("saveManager", () => {
       expect(metadata).toEqual([mockMetadata]);
     });
   });
+  it("serializes automatic and manual checkpoints for the same slot", async () => {
+    let finish!: () => void;
+    mockSaveSlotState.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const first = saveManager.saveToSlot(
+      "autosave",
+      "Auto-Save",
+      { ...mockGameState, day: 120 },
+      true,
+    );
+    await vi.waitFor(() => expect(mockSaveSlotState).toHaveBeenCalledTimes(1));
+    const second = saveManager.saveToSlot(
+      "autosave",
+      "Auto-Save",
+      { ...mockGameState, day: 121 },
+      true,
+    );
+    await Promise.resolve();
+    expect(mockSaveSlotState).toHaveBeenCalledTimes(1);
+    finish();
+    await Promise.all([first, second]);
+    expect(mockSaveSlotState.mock.calls[1]?.[1].day).toBe(121);
+    expect((await saveManager.getSaveSlots()).find((slot) => slot.id === "autosave")?.gameDay).toBe(
+      121,
+    );
+  });
 });

@@ -28,6 +28,7 @@ import { generateUUID } from "@/shared/uuid/uuid";
 import {
   calculateAutoRegisterEntries,
   selectBestJockey,
+  calculateTransportCostForRace,
 } from "@/domains/campaign/simulation/autoRegister";
 import { asJockeyId } from "@/shared/types/branded";
 import { autoAdjustGoals, goalProgress } from "@/domains/stable/simulation/stableGoals";
@@ -73,11 +74,7 @@ function runDailyAutoEntry(context: PipelineContext): PipelineContext {
   const campaignHorseIds = new Set(
     (state.campaigns ?? []).filter((c) => c.autoManaged).map((c) => c.horseId),
   );
-  const pendingSpend = context.impacts.reduce(
-    (sum, imp) =>
-      imp.type === "race_entry" ? sum + ((imp as RaceEntryImpact).entryFee ?? 0) : sum,
-    0,
-  );
+  const pendingSpend = pendingBookingSpend(context);
   const pendingHorseIds = new Set(
     context.impacts
       .filter((imp) => imp.type === "race_entry")
@@ -93,11 +90,15 @@ function runDailyAutoEntry(context: PipelineContext): PipelineContext {
     horses,
     Object.values(state.races),
     state.jockeys ?? [],
-    state.cash - pendingSpend,
+    state.cash - pendingSpend - pendingCashCharges(context),
     newDay,
     7,
     5000,
     state.stableGoals,
+    Math.max(
+      0,
+      (state.userSettings?.gameplay?.trainingBudget?.raceBookingCap ?? Infinity) - pendingSpend,
+    ),
   );
   if (result.entries.length === 0) return context;
 
@@ -143,6 +144,39 @@ function runDailyAutoEntry(context: PipelineContext): PipelineContext {
     impacts: [...context.impacts, ...impacts],
     state: { ...state, strategyJournal },
   };
+}
+
+/**
+ * Full costs of player bookings already committed earlier in this day.
+ * @param context - Current day state and pending impacts
+ */
+function pendingBookingSpend(context: PipelineContext): number {
+  return context.impacts.reduce((sum, impact) => {
+    if (impact.type !== "race_entry") return sum;
+    const entry = impact as RaceEntryImpact;
+    if (context.state.horses[entry.horseId]?.ownership?.type !== "player") return sum;
+    const race = context.state.races[entry.raceId];
+    const jockey = context.state.jockeys?.find((j) => j.id === entry.jockeyId);
+    return (
+      sum +
+      (entry.entryFee ?? race?.entryFee ?? 0) +
+      (jockey?.ridingFee ?? 0) +
+      (race ? calculateTransportCostForRace(race) : 0)
+    );
+  }, 0);
+}
+
+/**
+ * Reserve already-emitted player charges without counting future income.
+ * @param context - Current day state and pending impacts
+ */
+function pendingCashCharges(context: PipelineContext): number {
+  return context.impacts.reduce((sum, impact) => {
+    if (impact.type !== "cash_change") return sum;
+    return !impact.entityId || impact.entityId === "player"
+      ? sum + Math.max(0, -impact.amount)
+      : sum;
+  }, 0);
 }
 
 const campaignSchedulerImpl = {
@@ -209,7 +243,9 @@ const campaignSchedulerImpl = {
     const entryLogs: { day: number; text: string }[] = [];
     const autoEntryImpacts: AnyImpact[] = [];
     let strategyJournal = state.strategyJournal;
-    let cashDelta = 0;
+    let bookingCommitted = pendingBookingSpend(context);
+    let cashDelta = -bookingCommitted - pendingCashCharges(context);
+    const bookingCap = state.userSettings?.gameplay?.trainingBudget?.raceBookingCap ?? Infinity;
 
     // Collect horse+race pairs already entered via pending impacts from raceEntryResolution.
     // These impacts haven't been applied to state.races yet (impactApplication runs at order 200),
@@ -252,6 +288,12 @@ const campaignSchedulerImpl = {
           // Book a jockey too, so riding fees and win cuts are charged at
           // resolution and show up in Race Results.
           const jockey = selectBestJockey(horse, state.jockeys ?? []);
+          const bookingCost =
+            race.entryFee + (jockey?.ridingFee ?? 0) + calculateTransportCostForRace(race);
+          if (bookingCommitted + bookingCost > bookingCap)
+            return { ok: false, reason: "Daily race booking cap" };
+          if (state.cash + cashDelta - bookingCost < 5000)
+            return { ok: false, reason: "Would use the $5,000 cash reserve" };
           const jockeyId = jockey ? asJockeyId(jockey.id) : undefined;
           currentRaces.set(raceId, {
             ...race,
@@ -260,7 +302,8 @@ const campaignSchedulerImpl = {
               { horseId, ownership: makePlayerOwned(), ...(jockeyId ? { jockeyId } : {}) },
             ],
           });
-          cashDelta -= race.entryFee;
+          cashDelta -= bookingCost;
+          bookingCommitted += bookingCost;
           strategyJournal = autoCreateJournalEntry(strategyJournal, {
             horseId,
             horseName: horse.name,

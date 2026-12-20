@@ -235,3 +235,70 @@ describe("runDailyAutoEntry", () => {
     expect(result.impacts.filter((i) => i.type === "race_entry")).toHaveLength(0);
   });
 });
+
+describe("shared automatic booking cap", () => {
+  function scenario(cap: number, cash = 100000, trainingCharge = 0) {
+    const horse = createTestHorse({
+      id: "cap-horse",
+      age: 4,
+      energy: 100,
+      ownership: makePlayerOwned(),
+    });
+    const other = createTestHorse({
+      id: "daily-horse",
+      age: 4,
+      energy: 100,
+      ownership: makePlayerOwned(),
+    });
+    const race = {
+      id: "cap-race",
+      name: "Cap Race",
+      day: 5,
+      distance: 1600,
+      raceClass: "Allowance",
+      entryFee: 300,
+      purse: 6000,
+      fieldSize: 8,
+      entries: [],
+      resolved: false,
+    };
+    const state = makeGameState({
+      day: 5,
+      cash,
+      horses: h2r([horse, other]),
+      races: { [race.id]: race, future: { ...race, id: "future", day: 8 } } as any,
+      jockeys: [createTestJockey({ id: "cap-jockey", ridingFee: 100 })],
+      campaigns: [
+        {
+          id: "cap-campaign",
+          horseId: horse.id,
+          autoManaged: true,
+          slots: [{ raceId: race.id, status: "planned", dayTarget: 5, dayWindow: 0 }],
+          lastReviewedDay: 5,
+          confirmedAptitudes: {},
+          flags: [],
+        } as any,
+      ],
+      userSettings: {
+        gameplay: { autoEnterRaces: true, trainingBudget: { dailyCap: null, raceBookingCap: cap } },
+      } as any,
+    }) as GameState;
+    return schedulerPhase.execute(makePipelineContext({ state, newDay: 5, impacts: trainingCharge ? [{ id: "training-charge", type: "cash_change", entityId: "player", amount: -trainingCharge } as any] : [] }) as PipelineContext);
+  }
+  it("pauses both campaign and daily entries at zero", () => {
+    expect(scenario(0).impacts.filter((i) => i.type === "race_entry")).toHaveLength(0);
+  });
+  it("lets a campaign consume the shared cap before daily entry", () => {
+    const entries = scenario(550).impacts.filter((i) => i.type === "race_entry");
+    expect(entries).toHaveLength(1);
+    expect((entries[0] as any).horseId).toBe("cap-horse");
+  });
+  it("reserves already-booked training charges before race entry", () => {
+    expect(scenario(10000, 5550, 75).impacts.filter((i) => i.type === "race_entry")).toHaveLength(
+      0,
+    );
+  });
+  it("protects the cash reserve including riding and transport", () => {
+    expect(scenario(10000, 5549).impacts.filter((i) => i.type === "race_entry")).toHaveLength(0);
+  });
+});

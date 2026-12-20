@@ -63,12 +63,12 @@ const SORT_OPTIONS: { value: DailySummarySort; label: string }[] = [
   { value: "name", label: "Name" },
 ];
 
-export function DailyStatsSummaryWidget() {
+export function DailyStatsSummaryWidget({ autoOnly = false }: { autoOnly?: boolean }) {
   const [window, setWindow] = useState<DailySummaryWindow>("day");
   const [sort, setSort] = useState<DailySummarySort>("rating");
-  const { rows, totals, hasHistory } = useDailyStatsSummary(window, sort);
+  const { rows, totals, hasHistory } = useDailyStatsSummary(window, sort, autoOnly);
 
-  if (rows.length === 0) return null;
+  if (rows.length === 0 && !autoOnly) return null;
 
   return (
     <Card className="border-border">
@@ -79,7 +79,7 @@ export function DailyStatsSummaryWidget() {
           </div>
           <div>
             <CardTitle className="text-xl font-bold font-[family-name:var(--font-display)] tracking-tight">
-              Daily Stats Summary
+              {autoOnly ? "Auto-entered horses — current stats" : "Daily Stats Summary"}
             </CardTitle>
             {hasHistory && (
               <p className="text-xs text-muted-foreground">
@@ -106,7 +106,11 @@ export function DailyStatsSummaryWidget() {
         </div>
       </CardHeader>
       <CardContent className="pt-3">
-        {!hasHistory ? (
+        {rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No auto-entered horses yet. Turn on Daily Auto-Entry and advance a day.
+          </p>
+        ) : !hasHistory ? (
           <p className="text-sm text-muted-foreground">
             Advance a day to start tracking each horse's rating, form, energy and price.
           </p>
@@ -121,6 +125,11 @@ export function DailyStatsSummaryWidget() {
                   <th scope="col" className="text-right px-2 font-normal">
                     Rating
                   </th>
+                  {autoOnly && (
+                    <th scope="col" className="text-right px-2 font-normal">
+                      Speed / Stamina / Acceleration
+                    </th>
+                  )}
                   <th scope="col" className="text-right px-2 font-normal">
                     Form
                   </th>
@@ -152,6 +161,12 @@ export function DailyStatsSummaryWidget() {
                         <Cell value={fmtNum(r.latest.ovr)}>
                           <Change d={r.changes.ovr} />
                         </Cell>
+                        {autoOnly && (
+                          <td className="text-right px-2 whitespace-nowrap">
+                            {fmtNum(r.stats.speed)} / {fmtNum(r.stats.stamina)} /{" "}
+                            {fmtNum(r.stats.acceleration)}
+                          </td>
+                        )}
                         <Cell value={fmtNum(r.latest.form)}>
                           <Change d={r.changes.form} />
                         </Cell>

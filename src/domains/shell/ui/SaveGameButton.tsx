@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Save, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
+import { useGame } from "@/platform/game/store";
 import { useSaveGame } from "@/platform/game/hooks/useSaveGame";
 
 /**
@@ -10,6 +11,8 @@ import { useSaveGame } from "@/platform/game/hooks/useSaveGame";
  */
 export function SaveGameButton() {
   const { status, saveNow } = useSaveGame();
+  const execution = useGame((s) => s.execution?.status);
+  const advancing = execution === "running" || execution === "cancelling";
   const failed = !!status.error;
   const noticeShown = useRef(false);
 
@@ -41,7 +44,7 @@ export function SaveGameButton() {
     <div className="space-y-1">
       <Button
         onClick={() => void save()}
-        disabled={status.saving}
+        disabled={status.saving || advancing}
         size="sm"
         variant={failed ? "destructive" : "outline"}
         className="w-full"
@@ -54,11 +57,13 @@ export function SaveGameButton() {
         {status.saving ? "Saving…" : failed ? "Save failed — save now" : "Save game"}
       </Button>
       <p className="text-center text-[10px] text-muted-foreground" aria-live="polite">
-        {failed
-          ? "The last save did not go through."
-          : status.lastSavedDay !== undefined
-            ? `Saved on day ${status.lastSavedDay}`
-            : "Saves automatically as you play"}
+        {advancing
+          ? "Save available when advance finishes"
+          : failed
+            ? "The last save did not go through."
+            : status.lastSavedDay !== undefined
+              ? `Saved on day ${status.lastSavedDay}`
+              : "Saves automatically as you play"}
       </p>
     </div>
   );

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
+import { renderHook, waitFor, act } from "@testing-library/react";
 
 vi.mock("@/platform/game/store", () => ({
   useGame: vi.fn(),
@@ -87,14 +87,14 @@ describe("useAutoSave", () => {
       });
     });
 
-    it("does not trigger on non-multiple-of-7 day", async () => {
+    it("saves on each settled day", async () => {
       const { rerender } = renderHook(() => useAutoSave());
 
       setupStore({ day: 5 });
       rerender();
 
       await waitFor(() => {
-        expect(saveToSlot).not.toHaveBeenCalled();
+        expect(saveToSlot).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -157,4 +157,50 @@ describe("useAutoSave", () => {
       });
     });
   });
+});
+
+it("serializes automatic checkpoints when a later day finishes mid-save", async () => {
+  let finish!: () => void;
+  (saveToSlot as any).mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const { rerender } = renderHook(() => useAutoSave());
+  setupStore({ day: 2 });
+  rerender();
+  await waitFor(() => expect(saveToSlot).toHaveBeenCalledTimes(1));
+  setupStore({ day: 3 });
+  rerender();
+  expect(saveToSlot).toHaveBeenCalledTimes(1);
+  finish();
+  await waitFor(() => expect(saveToSlot).toHaveBeenCalledTimes(2));
+  expect((saveToSlot as any).mock.calls[1][2].day).toBe(3);
+});
+
+it("retries a failed checkpoint while the player stays on the same day", async () => {
+  let retry!: () => void;
+  const original = globalThis.setTimeout;
+  const timer = vi.spyOn(globalThis, "setTimeout").mockImplementation(((
+    callback: () => void,
+    delay?: number,
+    ...args: unknown[]
+  ) => {
+    if (delay === 5000) {
+      retry = callback;
+      return 999;
+    }
+    return original(callback, delay, ...args);
+  }) as typeof setTimeout);
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  (saveToSlot as any).mockRejectedValueOnce(new Error("Storage temporarily unavailable"));
+  const { rerender } = renderHook(() => useAutoSave());
+  setupStore({ day: 2 });
+  rerender();
+  await waitFor(() => expect(errors).toHaveBeenCalled());
+  act(() => retry());
+  await waitFor(() => expect(saveToSlot).toHaveBeenCalledTimes(2));
+  timer.mockRestore();
+  errors.mockRestore();
 });

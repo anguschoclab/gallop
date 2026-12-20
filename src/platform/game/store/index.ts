@@ -400,7 +400,8 @@ export const useGame = create<StoreType>()(
         PERSISTED_KEYS.forEach((key) => {
           (partial as unknown as Record<string, unknown>)[key] = state[key];
         });
-        return partial;
+        // Pass the revision to the write coordinator only; META_KEYS excludes it from disk.
+        return { ...partial, engineRevision: state.engineRevision };
       },
     },
   ),

@@ -21,6 +21,7 @@ import { PlayerPrestigePanel } from "@/domains/prestige/ui/PlayerPrestigePanel";
 import { ApprenticeTracker } from "@/domains/apprentice/ui/ApprenticeTracker";
 import { TutorialNextActionBanner } from "@/domains/tutorial/ui/TutorialNextActionBanner";
 import { DebtBanner } from "@/domains/dashboard/ui/DebtBanner";
+import { TrainingBudgetDashboard } from "@/domains/dashboard/ui/TrainingBudgetDashboard";
 import { DailyStatsSummaryWidget } from "@/domains/dashboard/ui/DailyStatsSummaryWidget";
 import { deriveNextAction } from "@/domains/dashboard/simulation/nextAction";
 import { useNextActionBanner } from "@/domains/dashboard/application/hooks/useNextActionBanner";
@@ -133,6 +134,8 @@ function Dashboard() {
 
       {/* Urgent Messages */}
       <UrgentMessagesStrip messages={urgentMessages} />
+
+      <TrainingBudgetDashboard />
 
       {/* Daily stats summary */}
       <DailyStatsSummaryWidget />

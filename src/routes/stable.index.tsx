@@ -16,5 +16,21 @@ const stableSearchSchema = z.object({
 
 export const Route = createFileRoute("/stable/")({
   validateSearch: zodValidator(stableSearchSchema),
+  head: () => ({
+    meta: [
+      { title: "Our Horses — Gallop" },
+      {
+        name: "description",
+        content: "Track your stable roster, auto-entered horses and current stats.",
+      },
+      { property: "og:title", content: "Our Horses — Gallop" },
+      {
+        property: "og:description",
+        content: "Track your stable roster, auto-entered horses and current stats.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: lazyRouteComponent(() => import("@/domains/stable/ui/pages/StablePage")),
 });

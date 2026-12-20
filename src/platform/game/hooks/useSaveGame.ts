@@ -20,10 +20,14 @@ import {
  * Auto-Save slot. Rejects, with the status marked failed, if either write fails.
  */
 export async function saveGameNow(): Promise<void> {
-  const state = pickPersistedState(useGame.getState());
+  const live = useGame.getState();
+  if (live.execution?.status === "running" || live.execution?.status === "cancelling") {
+    throw new Error("Wait for the current advance to finish before saving.");
+  }
+  const state = pickPersistedState(live);
   markSaving();
   try {
-    await saveCoordinator.enqueue(state);
+    await saveCoordinator.enqueue({ ...state, engineRevision: live.engineRevision });
     markSaved(state.day, "working");
   } catch (error) {
     markSaveFailed(error, "working");

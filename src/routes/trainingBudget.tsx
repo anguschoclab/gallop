@@ -79,6 +79,7 @@ function TrainingBudgetPage() {
     autoEntryOn,
     campaigns,
     dailyCap,
+    raceBookingCap,
     update,
   } = useGameWithShallow((s) => ({
     horses: s.horses,
@@ -92,6 +93,7 @@ function TrainingBudgetPage() {
     autoEntryOn: s.userSettings?.gameplay?.autoEnterRaces === true,
     campaigns: s.campaigns,
     dailyCap: s.userSettings?.gameplay?.trainingBudget?.dailyCap ?? null,
+    raceBookingCap: s.userSettings?.gameplay?.trainingBudget?.raceBookingCap ?? null,
     update: s.updateGameplaySettings,
   }));
 
@@ -146,7 +148,7 @@ function TrainingBudgetPage() {
     const raw = new FormData(event.currentTarget).get("daily-cap");
     const parsed = typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
     const normalized = normalizeDailyCap(parsed);
-    if (normalized !== null) update({ trainingBudget: { dailyCap: normalized } });
+    if (normalized !== null) update({ trainingBudget: { dailyCap: normalized, raceBookingCap } });
   };
 
   return (
@@ -195,7 +197,7 @@ function TrainingBudgetPage() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => update({ trainingBudget: { dailyCap: null } })}
+              onClick={() => update({ trainingBudget: { dailyCap: null, raceBookingCap } })}
             >
               No daily cap
             </Button>
@@ -205,6 +207,58 @@ function TrainingBudgetPage() {
               ? "No cap is set. Automatic workouts can spend freely, but always leave the $5,000 cash reserve."
               : `Automatic workouts stop after ${formatCurrency(dailyCap)} in one day. A $0 cap pauses them.`}{" "}
             The $5,000 reserve still applies in both cases.
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm uppercase tracking-wide">
+            Automatic race booking cap
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <form
+            key={raceBookingCap ?? "no-booking-cap"}
+            className="flex flex-wrap items-end gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const raw = new FormData(event.currentTarget).get("race-booking-cap");
+              const cap = normalizeDailyCap(Number(raw));
+              if (cap !== null) update({ trainingBudget: { dailyCap, raceBookingCap: cap } });
+            }}
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="race-booking-cap">Automatic race bookings per day ($)</Label>
+              <Input
+                id="race-booking-cap"
+                name="race-booking-cap"
+                type="number"
+                min={0}
+                step={1}
+                required
+                defaultValue={raceBookingCap ?? 500}
+                className="w-40"
+              />
+            </div>
+            <Button type="submit">Save race booking cap</Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => update({ trainingBudget: { dailyCap, raceBookingCap: null } })}
+            >
+              No race booking cap
+            </Button>
+          </form>
+          <p className="text-sm text-muted-foreground">
+            {raceBookingCap === null
+              ? "No race booking cap is set."
+              : `Current cap: ${formatCurrency(raceBookingCap)} per booking day.`}{" "}
+            Daily Auto-Entry and auto-managed campaigns share this budget, including entry fees,
+            riding fees and transport. A $0 cap pauses new automatic entries; manual entries and
+            existing bookings stay unchanged. Bookings always leave the $5,000 reserve, without
+            counting future winnings. Percentage jockey fees depend on race results and are not
+            included.
           </p>
         </CardContent>
       </Card>
@@ -231,8 +285,9 @@ function TrainingBudgetPage() {
             Affordable training on day {view.nextDay}
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Horses are allocated cash and cap in name order, matching the automatic planner. Every
-            booked workout leaves at least {formatCurrency(view.reserve)} in cash.
+            This next-day estimate allocates cash and cap in name order. Live automatic training
+            uses the stable roster order, so the selected horses can differ when the budget is
+            tight. Every booked workout leaves at least {formatCurrency(view.reserve)} in cash.
           </p>
         </CardHeader>
         <CardContent>

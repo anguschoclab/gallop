@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useHorses } from "@/platform/game/hooks/useCoreState";
 import { useAwards, useNpcStables } from "@/platform/game/hooks/useSystemsState";
 import { AutoRegisterButton } from "@/domains/stable/ui";
+import { DailyStatsSummaryWidget } from "@/domains/dashboard/ui/DailyStatsSummaryWidget";
 import { StableRosterView } from "@/domains/stable/ui/StableRosterView";
 import { RivalArchivesView } from "@/domains/stable/ui/RivalArchivesView";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
@@ -212,6 +213,7 @@ function StablePage() {
         </div>
 
         <TabsContent value="roster" className="mt-0 space-y-3">
+          <DailyStatsSummaryWidget autoOnly />
           <PaceTendencyFilter
             tendency={tendency}
             onTendency={(t) =>

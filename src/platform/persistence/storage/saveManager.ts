@@ -64,6 +64,21 @@ export async function saveToSlot(
   state: GameState,
   isAutoSave: boolean = false,
 ): Promise<void> {
+  const snapshot = pickPersistedState(state);
+  const write = slotWriteChain.then(() => writeSaveToSlot(slotId, name, snapshot, isAutoSave));
+  slotWriteChain = write.catch(() => {});
+  await write;
+}
+
+// Serialize manual and automatic checkpoints so an older write cannot finish last.
+let slotWriteChain: Promise<void> = Promise.resolve();
+
+async function writeSaveToSlot(
+  slotId: string,
+  name: string,
+  state: GameState,
+  isAutoSave: boolean,
+): Promise<void> {
   const storageKey = `gallop_save_${slotId}`;
   // Callers pass the live store, which carries its actions; only the saved
   // fields can be written, and only they may come back on load.

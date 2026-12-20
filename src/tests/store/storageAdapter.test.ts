@@ -289,6 +289,19 @@ describe("store/storage.ts", () => {
       expect(mockSaveBuckets).toHaveBeenCalledTimes(1);
     });
 
+    it("keeps saving later days after a high-revision manual checkpoint", async () => {
+      saveCoordinator.arm();
+      const state = { ...makeMockGameState(), day: 120, engineRevision: 119 };
+      await saveCoordinator.enqueue(state);
+      await createIdbStorage().setItem("test", {
+        state: { ...state, day: 121, cash: 12345, engineRevision: 120 },
+      });
+      await saveCoordinator.flush();
+      expect(mockSaveBuckets).toHaveBeenCalledTimes(2);
+      expect(mockSaveBuckets.mock.calls[1]?.[0].meta).toMatchObject({ day: 121, cash: 12345 });
+      expect(mockSaveBuckets.mock.calls[1]?.[0].meta).not.toHaveProperty("engineRevision");
+    });
+
     it("setItem catches and logs errors", async () => {
       saveCoordinator.arm();
       mockSaveBuckets.mockRejectedValue(new Error("IDB write failed"));

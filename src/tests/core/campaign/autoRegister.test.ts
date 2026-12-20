@@ -385,3 +385,78 @@ describe("calculateAutoRegisterEntries", () => {
     expect(result.entries[0].jockeyId).toBe("j-affinity");
   });
 });
+
+describe("automatic race booking budget", () => {
+  it("counts entry, riding and transport costs against the daily cap", () => {
+    const blocked = calculateAutoRegisterEntries(
+      [mkHorse()],
+      [mkRace()],
+      [mkJockey()],
+      50000,
+      5,
+      7,
+      5000,
+      undefined,
+      549,
+    );
+    expect(blocked.entries).toHaveLength(0);
+    expect(blocked.skipped[0]?.reason).toBe("Daily race booking cap");
+    const allowed = calculateAutoRegisterEntries(
+      [mkHorse()],
+      [mkRace()],
+      [mkJockey()],
+      50000,
+      5,
+      7,
+      5000,
+      undefined,
+      550,
+    );
+    expect(allowed.totalCost).toBe(550);
+    expect(allowed.entries).toHaveLength(1);
+  });
+  it("shares the cap across horses and pauses new bookings at zero", () => {
+    const horses = [mkHorse(), mkHorse({ id: "h2" })];
+    expect(
+      calculateAutoRegisterEntries(
+        horses,
+        [mkRace()],
+        [mkJockey()],
+        50000,
+        5,
+        7,
+        5000,
+        undefined,
+        550,
+      ).entries,
+    ).toHaveLength(1);
+    expect(
+      calculateAutoRegisterEntries(
+        horses,
+        [mkRace()],
+        [mkJockey()],
+        50000,
+        5,
+        7,
+        5000,
+        undefined,
+        0,
+      ).entries,
+    ).toHaveLength(0);
+  });
+  it("protects cash even when the cap allows a booking", () => {
+    const result = calculateAutoRegisterEntries(
+      [mkHorse()],
+      [mkRace()],
+      [mkJockey()],
+      5549,
+      5,
+      7,
+      5000,
+      undefined,
+      10000,
+    );
+    expect(result.entries).toHaveLength(0);
+    expect(result.remainingCash).toBe(5549);
+  });
+});
