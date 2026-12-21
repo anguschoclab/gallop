@@ -112,6 +112,8 @@ export interface SystemsState {
   stableRankingsHistory?: import("@/domains/stable/simulation/stableRankings").StableRankingsHistory;
   /** Running workout count, spend and stat points gained per stable incl. player */
   stableTraining?: import("@/domains/training/model/stableTraining").StableTrainingTally;
+  /** Seven-day Training Plan projections per player horse, settled against real stat changes */
+  trainingForecasts?: import("@/domains/training/model/trainingForecast").TrainingForecastLog;
 
   // Breeding programs system
   /** Breeding programs for stables targeting specific archetypes */

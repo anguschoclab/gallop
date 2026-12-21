@@ -149,6 +149,8 @@ export function calculateAutoRegisterEntries(
   const enteredHorseIds = new Set<string>();
   const playerEntryCountByRace = new Map<string, number>();
   for (const race of races) {
+    // A cancelled race keeps its entries; they must not hold a horse out of new races.
+    if (race.cancelled) continue;
     let playerCount = 0;
     for (const entry of race.entries) {
       enteredHorseIds.add(entry.horseId);

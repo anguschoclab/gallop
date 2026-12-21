@@ -81,6 +81,19 @@ describe("calculateTransportCostForRace", () => {
 describe("calculateAutoRegisterEntries", () => {
   const baseDay = 5;
 
+  it("enters a horse again after the race it was entered in is cancelled", () => {
+    const horse = mkHorse();
+    const entry = { horseId: horse.id, ownership: makePlayerOwned() } as Race["entries"][number];
+    const cancelled = mkRace({ id: "gone", day: baseDay + 2, entries: [entry], cancelled: true });
+    const open = mkRace({ id: "open", day: baseDay + 3 });
+    const run = (races: Race[]) =>
+      calculateAutoRegisterEntries([horse], races, [mkJockey()], 250000, baseDay, 7, 5000);
+
+    expect(run([cancelled, open]).entries.map((e) => e.raceId)).toEqual(["open"]);
+    // Still held out while its race is going ahead.
+    expect(run([{ ...cancelled, cancelled: false }, open]).entries).toHaveLength(0);
+  });
+
   it("returns entries when cash=$250k, entryFee=$300, jockeyFee=$100, transport=$150, minReserve=$5k", () => {
     const horse = mkHorse();
     const race = mkRace({ day: baseDay + 3 });

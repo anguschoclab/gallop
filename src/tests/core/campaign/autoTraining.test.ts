@@ -51,6 +51,17 @@ describe("planAutoTraining", () => {
     expect(res[0]?.trainingType).toBe("stamina");
   });
 
+  it("books no workout when every stat is within half a point of its ceiling", () => {
+    const nearCap = mkHorse({
+      stats: { ...mkHorse().stats, speed: 89.6, stamina: 89.7, acceleration: 90 },
+    });
+    expect(plan([nearCap])).toHaveLength(0);
+    const roomForOne = mkHorse({
+      stats: { ...mkHorse().stats, speed: 89.5, stamina: 89.7, acceleration: 90 },
+    });
+    expect(plan([roomForOne])[0]?.trainingType).toBe("speed");
+  });
+
   it("rests the horse on race day and the day before, and works it earlier", () => {
     expect(plan([mkHorse()], [mkRace(10)])).toHaveLength(0);
     expect(plan([mkHorse()], [mkRace(11)])).toHaveLength(0);

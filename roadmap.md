@@ -65,3 +65,10 @@
 - [x] Fix longer-game automatic/manual saves and verify a long played game with reload (four months, days 31/61/91/121: cash, caps and training history retained)
 - [x] Training Budget: daily automatic race-booking spending cap with cash protection (campaign/daily shared cap and reserve tests pass; zero/positive cap checked in play)
 - [x] Stable: auto-entered horses with current stats and improvement (Swift Journey shown in played game; current-stat improvement tests pass)
+
+- [x] Training Plan: track each horse's real stat gains against the seven-day projection over several races (played four weeks: 12 weeks checked across four horses; races-in-week listing covered by tests only, no race ran)
+- [x] Stable: progress overview counting horses improving, stalled or declining (shown in a played game; counts covered by tests)
+- [x] Found and fixed: a horse whose auto-entered race was cancelled was never auto-entered again
+- [x] Found and fixed: horses within half a point of their ceiling kept paying for workouts that gained nothing
+- [ ] Found: in a small-world test game every race the player's horses were auto-entered in was cancelled for lack of other runners (rivals never joined), so no race ran in four weeks
+- [ ] Found: real workout gains ran about double the seven-day projection in a played game (+6.8 real vs +3.5 projected) — projections leave out facility/staff bonuses

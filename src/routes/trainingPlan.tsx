@@ -32,6 +32,8 @@ import {
   mostGainsPlan,
 } from "@/domains/training/simulation/trainingPlanComparison";
 import { lastWorkoutDays } from "@/domains/training/simulation/workoutLedger";
+import { buildForecastAccuracy } from "@/domains/training/simulation/trainingForecastView";
+import { TrainingForecastAccuracy } from "@/domains/training/ui/TrainingForecastAccuracy";
 import { TrainingPlanComparison } from "@/domains/training/ui/TrainingPlanComparison";
 
 const TITLE = "Training Plan — Workout Frequency & Intensity";
@@ -130,6 +132,7 @@ function TrainingPlanPage() {
     races,
     transactions,
     progress,
+    forecasts,
     day,
     cash,
     facilities,
@@ -142,6 +145,7 @@ function TrainingPlanPage() {
     races: s.races,
     transactions: s.transactions,
     progress: s.horseDailyProgress,
+    forecasts: s.trainingForecasts,
     day: s.day,
     cash: s.cash,
     facilities: s.facilities,
@@ -202,6 +206,11 @@ function TrainingPlanPage() {
         ),
       }),
     [playerHorses, races, day, cash, dailyCap, transactions, facilities, pregnancies],
+  );
+
+  const accuracy = useMemo(
+    () => buildForecastAccuracy(forecasts, playerHorses, day),
+    [forecasts, playerHorses, day],
   );
 
   const setHorse = (horseId: string, plan: HorseTrainingPlan | null) => {
@@ -320,6 +329,8 @@ function TrainingPlanPage() {
         bestValueLabel={bestValuePlan(comparison)?.label}
         mostGainsLabel={mostGainsPlan(comparison)?.label}
       />
+
+      <TrainingForecastAccuracy summary={accuracy} />
 
       <Card>
         <CardHeader className="space-y-1">

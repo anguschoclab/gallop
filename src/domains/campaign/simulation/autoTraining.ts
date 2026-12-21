@@ -23,6 +23,8 @@ export const AUTO_TRAIN_MIN_ENERGY = 70;
 export const AUTO_TRAIN_TAPER_DAYS = 1;
 /** Cash left untouched by automatic workouts (same reserve as daily auto-entry). */
 export const AUTO_TRAIN_CASH_RESERVE = 5000;
+/** A stat this close to its ceiling cannot gain a whole point, so it is not worth a workout. */
+export const AUTO_TRAIN_MIN_GAP = 0.5;
 
 const TRAINABLE = ["speed", "stamina", "acceleration"] as const;
 export type AutoTrainingType = (typeof TRAINABLE)[number];
@@ -87,7 +89,8 @@ function daysToNextRace(horseId: string, races: Race[], day: number): number | n
 }
 
 /**
- * The basic stat furthest below the horse's current ceiling, or null when all are at it.
+ * The basic stat furthest below the horse's current ceiling, or null when none has room
+ * for a whole point (a smaller gap rounds to no gain, so the workout would be wasted).
  * @param horse
  * @param allowed
  */
@@ -102,7 +105,7 @@ export function pickAutoTrainingType(
   for (const stat of TRAINABLE) {
     if (allowed.length > 0 && !allowed.includes(stat)) continue;
     const gap = ceiling - horse.stats[stat];
-    if (gap > bestGap) {
+    if (gap >= AUTO_TRAIN_MIN_GAP && gap > bestGap) {
       bestGap = gap;
       best = stat;
     }

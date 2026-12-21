@@ -153,6 +153,7 @@ export const PERSISTED_KEYS: PersistedStateKey[] = [
   "rankingsHistory",
   "stableRankingsHistory",
   "stableTraining",
+  "trainingForecasts",
   "strategyJournal",
   "stableGoals",
   // Bloodstock exchange: open orders, trade tape and price history
