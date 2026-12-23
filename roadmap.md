@@ -68,6 +68,8 @@
 
 - [x] Training Plan: track each horse's real stat gains against the seven-day projection over several races (played four weeks: 12 weeks checked across four horses; races-in-week listing covered by tests only, no race ran)
 - [x] Stable: progress overview counting horses improving, stalled or declining (shown in a played game; counts covered by tests)
+- [x] Stable: split the progress overview into speed, stamina and acceleration so each horse's improving stat is visible (played game: real seven-day changes shown for every active horse)
+- [x] Race Results: show each horse's projected race-day stats as a range with a most-likely value (played future entry; non-zero bounds covered by projection and insight tests)
 - [x] Found and fixed: a horse whose auto-entered race was cancelled was never auto-entered again
 - [x] Found and fixed: horses within half a point of their ceiling kept paying for workouts that gained nothing
 - [ ] Found: in a small-world test game every race the player's horses were auto-entered in was cancelled for lack of other runners (rivals never joined), so no race ran in four weeks

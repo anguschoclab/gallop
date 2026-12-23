@@ -16,13 +16,22 @@ import {
   projectStableTraining,
   raceDayKey,
   type HorseTrainingProjection,
+  type TrainingProjectionInput,
 } from "@/domains/training/simulation/trainingProjection";
+import type { PlannedStat } from "@/domains/training/model/workoutOutcomes";
 import { lastWorkoutDays } from "@/domains/training/simulation/workoutLedger";
 import { calculateHeadToHeadOdds } from "@/domains/race/simulation/headToHead";
 import { isPlayerOwned } from "@/domains/horse/simulation/ownership";
 
+export interface RaceDayStatRange {
+  low: number;
+  likely: number;
+  high: number;
+}
+
 export interface RaceDayPlanProjection {
   stats: HorseTrainingProjection["stats"];
+  statRanges: Record<PlannedStat, RaceDayStatRange>;
   energy: number;
   workouts: number;
   spend: number;
@@ -128,38 +137,56 @@ export function buildTrainingRaceDayInsights(
   );
   const lastRaceDay = Math.max(input.day, ...captureDays.values());
   const shouldProject = planOn || input.automaticTrainingActive;
-  const projection = shouldProject
-    ? projectStableTraining({
-        horses: projectedHorses,
-        races: input.races,
-        day: input.day,
-        days: lastRaceDay - input.day,
-        cash: input.cash,
-        planFor: (horseId) =>
-          planOn ? resolveHorsePlan(input.trainingPlan, horseId) : DEFAULT_HORSE_PLAN,
-        lastWorkoutDay: lastWorkoutDays(input.transactions, input.day + 1, 30),
-        ...(input.availableTypes ? { availableTypes: input.availableTypes } : {}),
-        ...(input.pregnantDamIds ? { pregnantDamIds: input.pregnantDamIds } : {}),
-        ...(input.dailyCap !== null && input.dailyCap !== undefined
-          ? { dailyCap: input.dailyCap }
-          : {}),
-        captureDays,
-      })
+  const projectionInput: TrainingProjectionInput = {
+    horses: projectedHorses,
+    races: input.races,
+    day: input.day,
+    days: lastRaceDay - input.day,
+    cash: input.cash,
+    planFor: (horseId) =>
+      planOn ? resolveHorsePlan(input.trainingPlan, horseId) : DEFAULT_HORSE_PLAN,
+    lastWorkoutDay: lastWorkoutDays(input.transactions, input.day + 1, 30),
+    ...(input.availableTypes ? { availableTypes: input.availableTypes } : {}),
+    ...(input.pregnantDamIds ? { pregnantDamIds: input.pregnantDamIds } : {}),
+    ...(input.dailyCap !== null && input.dailyCap !== undefined
+      ? { dailyCap: input.dailyCap }
+      : {}),
+    captureDays,
+  };
+  const projection = shouldProject ? projectStableTraining(projectionInput) : undefined;
+  const lowProjection = shouldProject
+    ? projectStableTraining({ ...projectionInput, gainScenario: "minimum" })
+    : undefined;
+  const highProjection = shouldProject
+    ? projectStableTraining({ ...projectionInput, gainScenario: "maximum" })
     : undefined;
   const raceMap = new Map(input.races.map((race) => [race.id, race]));
 
   return rows.map((row) => {
     const plan = planOn ? resolveHorsePlan(input.trainingPlan, row.horseId) : DEFAULT_HORSE_PLAN;
     const race = row.nextRace ? raceMap.get(row.nextRace.raceId) : undefined;
-    const raceProjection =
-      row.nextRace && projection
-        ? projection.raceDays[raceDayKey(row.horseId, row.nextRace.day)]
-        : undefined;
+    const key = row.nextRace ? raceDayKey(row.horseId, row.nextRace.day) : undefined;
+    const raceProjection = key && projection ? projection.raceDays[key] : undefined;
+    const lowRaceProjection = key && lowProjection ? lowProjection.raceDays[key] : undefined;
+    const highRaceProjection = key && highProjection ? highProjection.raceDays[key] : undefined;
     let raceDay: RaceDayPlanProjection | undefined;
-    if (race && row.nextRace && raceProjection) {
+    if (race && row.nextRace && raceProjection && lowRaceProjection && highRaceProjection) {
       const winPct = projectedWinPercentage(race, row.horseId, input.horses, raceProjection);
+      const statRange = (stat: PlannedStat): RaceDayStatRange => ({
+        low: lowRaceProjection.stats[stat],
+        likely: Math.min(
+          highRaceProjection.stats[stat],
+          Math.max(lowRaceProjection.stats[stat], raceProjection.stats[stat]),
+        ),
+        high: highRaceProjection.stats[stat],
+      });
       raceDay = {
         stats: raceProjection.stats,
+        statRanges: {
+          speed: statRange("speed"),
+          stamina: statRange("stamina"),
+          acceleration: statRange("acceleration"),
+        },
         energy: raceProjection.energy,
         workouts: raceProjection.workouts,
         spend: raceProjection.spend,

@@ -87,15 +87,27 @@ function RaceDayPlan({ row }: { row: TrainingRaceDayRow }) {
         Race-day stats under this plan
       </div>
       <div className="mt-2 grid grid-cols-3 gap-2">
-        {PLANNED_STATS.map((stat) => (
-          <div key={stat}>
-            <div className="text-[10px] capitalize text-muted-foreground">{stat}</div>
-            <div className="font-mono text-xs">
-              {row.stats[stat].value.toFixed(0)} → {raceDay.stats[stat].toFixed(1)}
+        {PLANNED_STATS.map((stat) => {
+          const range = raceDay.statRanges[stat];
+          return (
+            <div key={stat} className="rounded-md bg-background/50 p-2">
+              <div className="text-[10px] capitalize text-muted-foreground">{stat}</div>
+              <div className="mt-1 font-mono text-xs tabular-nums">
+                {range.low.toFixed(1)}–{range.high.toFixed(1)}
+              </div>
+              <div className="mt-0.5 text-[10px] font-medium">
+                Most likely {range.likely.toFixed(1)}
+              </div>
+              <div className="text-[10px] text-muted-foreground">
+                Now {row.stats[stat].value.toFixed(1)}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
+      <p className="mt-2 text-[10px] text-muted-foreground">
+        Range: no projected workout gains to every scheduled gain succeeding.
+      </p>
       <p className="mt-2 text-xs text-muted-foreground">
         Energy {Math.round(raceDay.energy)}% · {raceDay.workouts} planned{" "}
         {raceDay.workouts === 1 ? "workout" : "workouts"} · {formatCurrency(raceDay.spend)}
@@ -122,11 +134,11 @@ export function AutoTrainingInsights({ rows }: { rows: TrainingRaceDayRow[] }) {
             <Dumbbell className="h-4 w-4 text-primary" /> Training Plan &amp; race day
           </CardTitle>
           <p className="text-xs text-muted-foreground">
-            Seven-day training history, then each horse&apos;s projected stats and win chance on its
-            next race day under your current plan.
+            Seven-day training history, then each horse&apos;s race-day stat range, most likely
+            value and win chance under your current plan.
           </p>
         </div>
-        <Hint content="Race-day projections apply your frequency, intensity, energy floors, race-day taper, current cash and daily budget. Stat gains and daily energy recovery are estimates; real workouts use the game's seeded outcomes. Win chance compares the entered horses using speed, stamina, acceleration, form, distance and surface aptitude. The separate seven-day effect substitutes the horse's first stat snapshot while holding current form and every other runner constant. Workout totals include automatic and manual training.">
+        <Hint content="Race-day projections apply your frequency, intensity, energy floors, race-day taper, current cash and daily budget. Each stat range runs from no projected workout gains to every scheduled gain succeeding; the most likely value uses expected gains. Daily energy recovery is estimated and real workouts use the game's seeded outcomes. Win chance compares the entered horses using speed, stamina, acceleration, form, distance and surface aptitude. The separate seven-day effect substitutes the horse's first stat snapshot while holding current form and every other runner constant. Workout totals include automatic and manual training.">
           <button type="button" className="w-fit text-xs text-primary hover:underline">
             How training affects the chance
           </button>

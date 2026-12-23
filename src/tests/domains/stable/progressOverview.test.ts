@@ -48,6 +48,31 @@ describe("stable progress overview", () => {
     expect(overview.untracked.map((h) => h.horseId)).toEqual(["fresh"]);
   });
 
+  it("separates each horse's speed, stamina and acceleration trends", () => {
+    const original = horse("mixed");
+    const mixed = {
+      ...original,
+      stats: {
+        ...original.stats,
+        speed: original.stats.speed + 2,
+        stamina: original.stats.stamina - 1,
+        acceleration: original.stats.acceleration + 0.04,
+      },
+    };
+    const baseline = {
+      ...snap(original, 23, 0),
+      speed: original.stats.speed,
+      stamina: original.stats.stamina,
+      acceleration: original.stats.acceleration,
+    };
+    const overview = buildProgressOverview([mixed], { mixed: [baseline] }, 30);
+    const row = overview.horses[0];
+
+    expect(row?.stats.speed).toMatchObject({ change: 2, trend: "improving" });
+    expect(row?.stats.stamina).toMatchObject({ change: -1, trend: "declining" });
+    expect(row?.stats.acceleration).toMatchObject({ change: 0, trend: "stalled" });
+  });
+
   it("leaves out rival, retired and consigned horses", () => {
     const overview = buildProgressOverview(
       [

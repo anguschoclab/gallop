@@ -57,6 +57,30 @@ describe("projectStableTraining", () => {
     expect(result.costPerPoint).toBeGreaterThan(0);
   });
 
+  it("bounds expected race-day stats with no-gain and all-gain outcomes", () => {
+    const input = {
+      horses: [horse("h1")],
+      races: [race(14)],
+      day: 10,
+      days: 4,
+      cash: 50_000,
+      planFor: () => ({ frequency: "daily", intensity: "standard" }) as const,
+      captureDays: new Map([["h1", 14]]),
+    };
+    const low = projectStableTraining({ ...input, gainScenario: "minimum" });
+    const likely = projectStableTraining(input);
+    const high = projectStableTraining({ ...input, gainScenario: "maximum" });
+    const key = raceDayKey("h1", 14);
+
+    expect(low.raceDays[key]?.stats.stamina).toBe(60);
+    expect(likely.raceDays[key]?.stats.stamina).toBeGreaterThan(60);
+    expect(high.raceDays[key]?.stats.stamina).toBeGreaterThan(
+      likely.raceDays[key]?.stats.stamina ?? 0,
+    );
+    expect(low.raceDays[key]?.spend).toBe(likely.raceDays[key]?.spend);
+    expect(high.raceDays[key]?.spend).toBe(likely.raceDays[key]?.spend);
+  });
+
   it("captures race-day stats after tapering the day before and on race day", () => {
     const result = projectStableTraining({
       horses: [horse("h1")],

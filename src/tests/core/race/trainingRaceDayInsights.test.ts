@@ -56,6 +56,11 @@ describe("buildTrainingRaceDayInsights", () => {
     expect(rows[0]).toMatchObject({ horseId: "mine", managedBy: "training_plan" });
     expect(rows[0]?.nextRace?.raceDay?.workouts).toBe(2);
     expect(rows[0]?.nextRace?.raceDay?.stats.stamina).toBeGreaterThan(60);
+    expect(rows[0]?.nextRace?.raceDay?.statRanges.stamina).toMatchObject({ low: 60 });
+    expect(rows[0]?.nextRace?.raceDay?.statRanges.stamina.likely).toBeGreaterThan(60);
+    expect(rows[0]?.nextRace?.raceDay?.statRanges.stamina.high).toBeGreaterThan(
+      rows[0]?.nextRace?.raceDay?.statRanges.stamina.likely ?? 0,
+    );
     expect(rows[0]?.nextRace?.raceDay?.winPct).toBeGreaterThan(
       rows[0]?.nextRace?.raceDay?.winPctWithoutPlan ?? 0,
     );
@@ -82,5 +87,10 @@ describe("buildTrainingRaceDayInsights", () => {
     expect(rows[0]?.nextRace?.raceDay?.workouts).toBe(0);
     expect(rows[0]?.nextRace?.raceDay?.spend).toBe(0);
     expect(rows[0]?.nextRace?.raceDay?.stats.stamina).toBe(60);
+    expect(rows[0]?.nextRace?.raceDay?.statRanges.stamina).toEqual({
+      low: 60,
+      likely: 60,
+      high: 60,
+    });
   });
 });

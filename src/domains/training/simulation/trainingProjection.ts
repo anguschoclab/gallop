@@ -55,6 +55,8 @@ export interface TrainingProjectionInput {
   dailyCap?: number;
   /** Race day to capture for a horse. */
   captureDays?: ReadonlyMap<string, number>;
+  /** Expected gains by default; bounds assume no gains or every gain succeeds. */
+  gainScenario?: "expected" | "minimum" | "maximum";
 }
 
 interface WorkingHorse {
@@ -89,9 +91,15 @@ function asHorse(working: WorkingHorse): Horse {
  * Expected stat points from one workout, before applying them to the horse.
  * @param horse - Horse receiving the projected workout
  * @param trainingType - Workout being estimated
+ * @param scenario - Expected gains, no gains, or every scheduled gain succeeding
  */
-export function estimateWorkoutGains(horse: Horse, trainingType: string): ProjectedStats {
+export function estimateWorkoutGains(
+  horse: Horse,
+  trainingType: string,
+  scenario: "expected" | "minimum" | "maximum" = "expected",
+): ProjectedStats {
   const result = zeroStats();
+  if (scenario === "minimum") return result;
   const profile = WORKOUT_OUTCOMES[trainingType] ?? WORKOUT_OUTCOMES.speed!;
   const ceiling = horse.potential * Math.min(1, horse.age / horse.peakAge);
   const successChance = Math.min(1, Math.max(0, 0.65 * horse.trainability));
@@ -99,6 +107,7 @@ export function estimateWorkoutGains(horse: Horse, trainingType: string): Projec
     if (stat === "jumping") return 0;
     const gap = Math.max(0, ceiling - horse.stats[stat]);
     if (gap <= 0) return 0;
+    if (scenario === "maximum") return Math.round(Math.min(gap, 2) * bonus);
     const one = Math.round(Math.min(gap, 1) * bonus);
     const two = Math.round(Math.min(gap, 2) * bonus);
     return successChance * (0.8 * one + 0.2 * two);
@@ -108,10 +117,11 @@ export function estimateWorkoutGains(horse: Horse, trainingType: string): Projec
     result[profile.primary] = expectedGain(profile.primary, profile.gainBonus);
   }
   if (profile.secondary) {
+    const gap = Math.max(0, ceiling - horse.stats[profile.secondary]);
     result[profile.secondary] =
-      successChance *
-      0.4 *
-      Math.round(Math.min(Math.max(0, ceiling - horse.stats[profile.secondary]), 1));
+      scenario === "maximum"
+        ? Math.round(Math.min(gap, 1))
+        : successChance * 0.4 * Math.round(Math.min(gap, 1));
   }
   return result;
 }
@@ -189,7 +199,11 @@ export function projectStableTraining(input: TrainingProjectionInput): StableTra
       row.energy = horse.energy;
 
       if (assessment.ok) {
-        const gains = estimateWorkoutGains(asHorse(horse), assessment.trainingType);
+        const gains = estimateWorkoutGains(
+          asHorse(horse),
+          assessment.trainingType,
+          input.gainScenario,
+        );
         const ceiling =
           horse.source.potential * Math.min(1, horse.source.age / horse.source.peakAge);
         for (const stat of PLANNED_STATS) {
